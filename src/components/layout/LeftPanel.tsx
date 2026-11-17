@@ -631,11 +631,11 @@ const LeftPanel = () => {
                             <InteractiveIcon
                                 defaultIcon={navCollapseIcon}
                                 hoverIcon={isSidebarOpen ? navCollapseIconHover : navExpandIconHover}
-                                activeIcon=""
+                                activeIcon=""  
                                 isActive={false}
                                 alt=""
                                 className="interactive-icon hover-image"
-                                renderAs="img"
+                                renderAs="img" 
                                 tooltip=""
                             />
                         </button>

@@ -418,7 +418,7 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
                             clientMessageId: response.data.clientMessageId ?? clientMessageId,
                             fromEmail: currentUserEmail,
                             fromName: currentUserEmail.split('@')[0],
-                            toEmails: data.to ?? [],
+                            toEmails: data.to ?? [],                  
                             subject: data.subject ?? '',
                             bodyPreview,
                             sentAt: new Date().toISOString(),
@@ -511,9 +511,11 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
                             <a type="button" className={`fs-12 link-ap ${isBccOpen ? 'active-cc-bcc' : ''}`} onClick={toggleBcc}>BCC</a>
                         </div>
                     </div>
+
                     {errors.to && (
                         <div className="invalid-feedback d-block mb-2">{errors.to.message}</div>
                     )}
+
                     <Collapse in={isCcOpen} timeout={200}>
                         <div id="composeCcSection" className="collapse show">
                             <div className="new-input-group new-input-group-border profile-cc-add">
@@ -567,7 +569,7 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
                                                         options={contacts}
                                                         onInputChange={searchContacts}
                                                         onOpen={fetchContacts}
-                                                        onClose={resetContactSuggestions}
+                                                        onClose={resetContactSuggestions}                     
                                                         onLoadMore={loadMoreContacts}
                                                         hasMore={hasMoreContacts}
                                                         isLoading={isLoadingContacts}

@@ -23,6 +23,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { adminSettingsSchema, type AdminSettingsFormValues } from './adminSettings.schema';
 
+const AI_RULE_PROMPT_MAX = 2000;
+
 const AdminSettings = () => {
     const navigate = useNavigate();
     const { settingPayLoad, setSettingPayLoad, setAdminBoxTitle } = useAdmin();
@@ -59,10 +61,12 @@ const AdminSettings = () => {
     const skipExtensionBlurRef = useRef(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [aiRulePrompt, setAiRulePrompt] = useState('');
     const [hoursEnabled, setHoursEnabled] = useState(false);
     const [timeZone, setTimeZone] = useState(DEFAULT_TIME_ZONE);
     const [standardDays, setStandardDays] = useState<StandardHoursDayRow[]>(buildDefaultStandardHoursDays);
-    const isUserSettings = Boolean(settingPayLoad && !settingPayLoad.isAdmin);
+    const isUserSettings = Boolean(settingPayLoad?.userId && !settingPayLoad.isAdmin);
+    const isDefaultSettings = Boolean(settingPayLoad?.isAdmin);
 
     const syncFileExtensions = (next: string[]) => {
         fileExtensionsRef.current = next;
@@ -105,7 +109,7 @@ const AdminSettings = () => {
             try {
                 const response: Response = await getAdminSettings(settingPayLoad);
 
-                if (isMounted && response.statusCode === 200) {
+                if (isMounted && response.statusCode === 200 && response.data) {
                     // Filter out dangerous extensions from backend data
                     const filteredExtensions = response.data.allowedFileTypes?.filter((ext: string) => !isDangerousExtension(ext)) || [];
                     fileExtensionsRef.current = filteredExtensions;
@@ -144,6 +148,10 @@ const AdminSettings = () => {
                     );
                     setShowPassword(false);
                     setShowConfirmPassword(false);
+                    const savedRule = settingPayLoad?.isAdmin && typeof response.data.aiRulePrompt === 'string'
+                        ? response.data.aiRulePrompt
+                        : '';
+                    setAiRulePrompt(savedRule.slice(0, AI_RULE_PROMPT_MAX));
 
                     reset({
                         name: response.data.userName,
@@ -154,7 +162,7 @@ const AdminSettings = () => {
                         receive: response.data.receiveFromOutsideDomain,
                         both: response.data.both,
                         aiFeatures: response.data.aiFeatures,
-                        status: response.data.status,
+                        status: typeof response.data.status === 'boolean' ? response.data.status : true,
                         password: '',
                         confirmPassword: '',
                     });
@@ -266,6 +274,7 @@ const AdminSettings = () => {
             timeZone,
             standardHours: buildStandardHoursPayload(hoursEnabled, standardDays),
             ...(isUserSettings && password ? { password } : {}),
+            ...(isDefaultSettings ? { aiRulePrompt: aiRulePrompt.trim().slice(0, AI_RULE_PROMPT_MAX) } : {}),
         }
         const response = await adminSaveSettings(payload);
         if (response.statusCode === 200) {
@@ -276,7 +285,8 @@ const AdminSettings = () => {
             }
         }
         else {
-            showError("Error while save settings")
+            const message = response?.data?.message || response?.message;
+            showError(typeof message === 'string' && message.trim() ? message : "Error while save settings");
         }
     }
 
@@ -404,10 +414,10 @@ const AdminSettings = () => {
                         <div className="form-group form-row mb-2">
                             <label className="control-label" htmlFor="fileExtensionInput">
                                 Allowed file extensions
-                            </label>
+                            </label>         
                             <div className="input-control">
                                 <div className="admin-file-extension-combo" ref={fileExtensionComboRef}>
-                                    <input
+                                    <input                          
                                         type="text"
                                         className="form-control"
                                         id="fileExtensionInput"
@@ -449,7 +459,7 @@ const AdminSettings = () => {
                                                         return (
                                                             <li key={extension}>
                                                                 <button
-                                                                    type="button"
+                                                                    type="button"         
                                                                     className="admin-file-extension-combo__option"
                                                                     role="option"
                                                                     onClick={() => selectSuggestedExtension(extension)}
@@ -571,7 +581,7 @@ const AdminSettings = () => {
                                         render={({ field }) => (
                                             <input
                                                 type="checkbox"
-                                                checked={field.value}
+                                                checked={field.value}           
                                                 onChange={(e) => field.onChange(e.target.checked)}
                                                 ref={field.ref}
                                                 name={field.name}
@@ -603,6 +613,32 @@ const AdminSettings = () => {
                                 </div>
                             </div>
                         </div>
+                        {isDefaultSettings && (
+                            <div className="admin-setting-section">
+                                <h6 className="admin-setting-section-title">Default rule</h6>
+                                <p className="admin-standard-hours-modal__hint" id="ai-rule-prompt-hint">
+                                    One rule for everyone. Apply it to a group from Rule Violations. Clear this field and save to remove the rule.
+                                </p>
+                                <div className="form-group form-row">
+                                    <label className="control-label" htmlFor="ai-rule-prompt">Rule</label>
+                                    <div className="input-control">
+                                        <textarea
+                                            id="ai-rule-prompt"
+                                            className="form-control admin-ai-rule-prompt"
+                                            rows={4}
+                                            maxLength={AI_RULE_PROMPT_MAX}
+                                            placeholder="Example: Do not send customer account numbers or passwords."
+                                            aria-describedby="ai-rule-prompt-hint ai-rule-prompt-count"
+                                            value={aiRulePrompt}
+                                            onChange={(event) => setAiRulePrompt(event.target.value.slice(0, AI_RULE_PROMPT_MAX))}
+                                        />
+                                        <span className="admin-ai-rule-count" id="ai-rule-prompt-count">
+                                            {aiRulePrompt.length}/{AI_RULE_PROMPT_MAX}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                         {isUserSettings && (
                             <div className="admin-setting-section">
                                 <h6 className="admin-setting-section-title">Change password</h6>
@@ -699,12 +735,13 @@ const AdminSettings = () => {
             </div>
             <div className="admin-setting-box__footer">
                 <SubmitButton
-                    className="btn-new mb-0 send-btn d-flex align-items-center loading-spinner"
+                    className="btn-new mb-0 send-btn d-flex align-items-center loading-spinner"            
                     onClick={handleSubmit(onSubmit, (errors: any) => {
                         console.log('SUBMIT BLOCKED BY ERRORS:', errors);
                         showError("Please fix the validation errors before submitting");
                     })}
-                >Save</SubmitButton>
+                > Save
+                </SubmitButton>
                 <button className="btn-new mb-0" type="button" onClick={redirectToDashboard}>
                     Cancel
                 </button>

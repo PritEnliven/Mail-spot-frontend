@@ -35,6 +35,9 @@ const AdminLeftPanel = () => {
         if (location.pathname.includes('/admin/out-of-hours-mail')) {
             return 'outOfHoursMail';
         }
+        if (location.pathname.includes('/admin/ai-rule-mail')) {
+            return 'aiRuleMail';
+        }
         // Editing a user opens /admin/settings, but keep User Management selected
         if (location.pathname.includes('/admin/settings') && !isEditingUser) {
             return 'settings';
@@ -49,6 +52,8 @@ const AdminLeftPanel = () => {
             setAdminBoxTitle('Outside Domain Emails');
         } else if (nextId === 'outOfHoursMail') {
             setAdminBoxTitle('Out of Hours Emails');
+        } else if (nextId === 'aiRuleMail') {
+            setAdminBoxTitle('Rule Violations');
         } else if (nextId === 'settings') {
             setAdminBoxTitle('Settings (Default)');
         } else if (!isEditingUser) {
@@ -80,7 +85,15 @@ const AdminLeftPanel = () => {
                 isAdmin: true,
             });
             navigate('/admin/out-of-hours-mail');
-        } 
+        }
+        else if (boxId === 'aiRuleMail') {
+            setSettingPayLoad({
+                userId: null,
+                role: 'admin',
+                isAdmin: true,
+            });
+            navigate('/admin/ai-rule-mail');
+        }
         else {
             navigate(`/admin/dashboard`);
         }

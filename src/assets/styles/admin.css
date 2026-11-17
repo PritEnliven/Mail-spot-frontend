@@ -4803,8 +4803,34 @@ hr {
   box-shadow: 0 1px 3px 0 #0000001f;
 }
 
+.admin-outside-mail__tab-match {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.admin-outside-mail__tab-match::before {
+  content: attr(data-match);
+  height: 0;
+  line-height: 0;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .admin-outside-mail__hint {
   padding: 10px 0 0;
+}
+
+.admin-outside-mail__rule {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #212121;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .admin-outside-mail__toolbar {
@@ -5265,6 +5291,336 @@ h6.admin-setting-section-title {
   font-weight: 500;
   line-height: normal;
   color: #212121;
+}
+
+.admin-ai-rule-prompt {
+  min-height: 96px;
+  height: 96px;
+}
+
+.modal-dialog .form-group .form-control.admin-ai-rule-prompt--apply {
+  min-height: 180px;
+  height: 180px;
+}
+
+.admin-ai-rule-count {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  color: #717d84;
+  text-align: right;
+}
+
+.admin-group-rule-current {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #d0d9de;
+  border-radius: 6px;
+  background: #f5f5f5;
+}
+
+.admin-group-rule-current__prompt {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #212121;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.admin-group-rule-current__meta {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #717d84;
+}
+
+.admin-group-rule-current__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-group-rule-modal .modal-dialog {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.admin-group-rule-modal .modal-content {
+  border: 1px solid #d0d9de;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.admin-group-rule-modal__body {
+  max-height: min(70vh, 640px);
+  overflow: auto;
+  padding: 16px;
+}
+
+.admin-group-rule-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #d0d9de;
+}
+
+.admin-group-rule-modal__toolbar,
+.admin-group-rule-form__actions,
+.admin-group-rule-list__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-group-rule-modal__toolbar {
+  margin-bottom: 12px;
+}
+
+.admin-group-rule-modal__toolbar .form-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-group-rule-form {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.admin-group-rule-form__actions {
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.admin-group-rule-form__actions--split {
+  justify-content: space-between;
+}
+
+.admin-group-rule-form__actions-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.admin-rule-delete {
+  color: #c0392b;
+  border-color: #c0392b;
+  background: #fff;
+}
+
+.admin-group-rule-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #d0d9de;
+}
+
+.admin-group-rule-list__name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #212121;
+}
+
+.admin-group-rule-list__meta {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #717d84;
+}
+
+.admin-group-rule-picker__box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px;
+  border: 1px solid #bbc0c4;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.admin-group-rule-picker__box:focus-within {
+  border-color: #0097ef;
+}
+
+.admin-group-rule-picker__input {
+  flex: 1 1 140px;
+  min-width: 120px;
+  height: 28px;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 6px;
+  background: transparent;
+}
+
+.admin-group-rule-chip {
+  margin: 0;
+  background: #e3f2fb;
+  border-color: #0097ef;
+  color: #0097ef;
+}
+
+.admin-group-rule-picker .admin-file-extension-combo__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.admin-group-rule-picker__detail {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #717d84;
+}
+
+.admin-group-rule-preview {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 6px;
+  background: #f5f5f5;
+}
+
+.admin-group-rule-preview__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-group-rule-preview__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #212121;
+}
+
+.admin-group-rule-preview__note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #717d84;
+}
+
+.admin-group-rule-preview__link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0097ef;
+  cursor: pointer;
+}
+
+.admin-group-rule-preview__people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.admin-group-rule-person {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid #d0d9de;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #212121;
+}
+
+.admin-group-rule-toggle-hint {
+  margin: 2px 0 0;
+}
+
+.admin-group-rule-sidebar-action {
+  padding: 8px 12px 12px;
+}
+
+.admin-group-rule-sidebar-action .btn-new,
+.admin-rule-create {
+  width: 100%;
+}
+
+.admin-rule-create {
+  color: #0097ef;
+  border-color: #0097ef;
+  background: #fff;
+}
+
+.admin-rule-view-tabs {
+  display: flex;
+  width: calc(100% - 24px);
+  margin: 8px 12px 12px;
+}
+
+.admin-rule-view-tabs .admin-outside-mail__tab {
+  flex: 1;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.admin-rule-mail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.admin-rule-mail-head__copy {
+  min-width: 0;
+}
+
+.admin-rule-mail-head__meta,
+.admin-rule-mail-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-rule-mail-head__meta {
+  margin-top: 8px;
+}
+
+.admin-rule-mail-chip,
+.admin-rule-mail-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.admin-rule-mail-chip {
+  background: #e3f2fb;
+  color: #0097ef;
+}
+
+.admin-rule-mail-status {
+  background: #e8f7ee;
+  color: #1f8a4c;
 }
 
 .admin-standard-hours-modal .modal-dialog {

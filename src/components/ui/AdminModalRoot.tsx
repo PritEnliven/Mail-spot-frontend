@@ -14,7 +14,7 @@ function AdminModalRoot() {
     return (
         <>
             {activeModals.map((modal, index) => {
-                const zIndex = BASE_Z_INDEX + index * Z_INDEX_STEP;
+                const zIndex = Math.max(BASE_Z_INDEX + index * Z_INDEX_STEP, Number(modal.props?.zIndex) || 0);
 
                 switch (modal.type) {
                     case 'deleteConfirmation':
@@ -24,6 +24,7 @@ function AdminModalRoot() {
                                     modalId={modal.id}
                                     zIndex={zIndex}
                                     onConfirm={modal.props?.onConfirm}
+                                    message={modal.props?.message}
                                 />
                             </Suspense>
                         );

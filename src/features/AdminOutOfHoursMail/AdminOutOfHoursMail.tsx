@@ -443,7 +443,7 @@ const AdminOutOfHoursMail = () => {
                                     className={`admin-outside-mail__tab ${direction === 'sent' ? 'active' : ''}`}
                                     onClick={() => changeDirection('sent')}
                                 >
-                                    Sent
+                                    <span className="admin-outside-mail__tab-match" data-match="Sent outside">Sent</span>
                                 </button>
                                 <button
                                     type="button"
@@ -452,7 +452,7 @@ const AdminOutOfHoursMail = () => {
                                     className={`admin-outside-mail__tab ${direction === 'received' ? 'active' : ''}`}
                                     onClick={() => changeDirection('received')}
                                 >
-                                    Received
+                                    <span className="admin-outside-mail__tab-match" data-match="Received outside">Received</span>
                                 </button>
                             </div>
                             <div className="admin-outside-mail__toolbar-end">

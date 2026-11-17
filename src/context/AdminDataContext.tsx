@@ -6,6 +6,8 @@ import outsideMailIconHover from "@images/mail-icon-active.svg";
 import outsideMailIcon from "@images/mail-icon.svg";
 import settingsIconHover from "@images/setting-icon-active.svg";
 import settingsIcon from "@images/setting-icon.svg";
+import ruleViolationIconActive from "@images/rule-violation-icon-active.svg";
+import ruleViolationIcon from "@images/rule-violation-icon.svg";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 interface AdminSettingsType {
@@ -35,6 +37,13 @@ const sidebarOptions = [
         icon: clockIcon,
         activeIcon: clockIconHover,
         boxKey: 'outOfHoursMail'
+    },
+    {
+        id: 'aiRuleMail',
+        label: 'Rule Violations',
+        icon: ruleViolationIcon,
+        activeIcon: ruleViolationIconActive,
+        boxKey: 'aiRuleMail'
     },
     {
         id: 'settings',

@@ -224,10 +224,12 @@ function AdminStandardHours({ modalId, zIndex, userId, userName, onSaved }: Admi
                 return;
             }
             showError(apiErrorMessage(response, 'Failed to save standard hours'));
-        } catch (error) {
+        } 
+        catch (error) {
             console.error('Failed to save standard hours', error);
             showError('Failed to save standard hours');
-        } finally {
+        } 
+        finally {
             setSaving(false);
         }
     };

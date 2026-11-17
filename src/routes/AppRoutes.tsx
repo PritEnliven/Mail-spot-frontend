@@ -25,6 +25,7 @@ const AdminLayout = lazyWithRetry(() => import('@components/layout/adminLayout/A
 const AdminDashboard = lazyWithRetry(() => import('@features/AdminDashboard/AdminDashboard'));
 const AdminOutsideMail = lazyWithRetry(() => import('@features/AdminOutsideMail/AdminOutsideMail'));
 const AdminOutOfHoursMail = lazyWithRetry(() => import('@features/AdminOutOfHoursMail/AdminOutOfHoursMail'));
+const AdminAiRuleMail = lazyWithRetry(() => import('@features/AdminAiRuleMail/AdminAiRuleMail'));
 
 // Admin protected route component
 const AdminProtectedRoute = () => {
@@ -63,6 +64,7 @@ const AppRoutes = () => {
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="outside-mail" element={<AdminOutsideMail />} />
             <Route path="out-of-hours-mail" element={<AdminOutOfHoursMail />} />
+            <Route path="ai-rule-mail" element={<AdminAiRuleMail />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
         </Route>

@@ -1,5 +1,5 @@
 
-import { getData, postData } from '../apiService';
+import { deleteData, getData, postData, putData } from '../apiService';
 
 interface loginPayload {
     username: string;
@@ -35,6 +35,7 @@ interface adminSaveSettingsPayload {
     timeZone?: string
     standardHours?: StandardHoursConfig
     password?: string
+    aiRulePrompt?: string
 }
 
 async function adminLogin(payload: loginPayload) {
@@ -52,6 +53,41 @@ interface GetUserListParams {
     limit: number;
     /** true = only users with hours enabled; false = without hours; omit = all */
     standardHoursEnabled?: boolean;
+    search?: string;
+}
+
+interface AdminListParams {
+    search?: string;
+    page?: number;
+    limit?: number;
+}
+
+interface AdminGroupWritePayload {
+    name?: string;
+    memberIds?: string[];
+    prompt?: string;
+    excludedUserIds?: string[];
+    includeFutureMembers?: boolean;
+}
+
+interface CreateAdminGroupPayload {
+    name: string;
+    memberIds?: string[];
+    prompt: string;
+    includeFutureMembers?: boolean;
+    excludedUserIds?: string[];
+}
+
+interface ApplyAiGroupRulePayload {
+    prompt: string;
+    groupIds: string[];
+    excludedUserIds?: string[];
+    includeFutureMembers?: boolean;
+}
+
+interface PreviewAiGroupRulePayload {
+    groupIds: string[];
+    excludedUserIds?: string[];
 }
 
 type OutsideMailType = 'sent' | 'received';
@@ -96,7 +132,7 @@ interface GetOutOfHoursMailParams {
     limit?: number;
 }
 
-async function adminGetUserList({ page, limit, standardHoursEnabled }: GetUserListParams) {
+async function adminGetUserList({ page, limit, standardHoursEnabled, search }: GetUserListParams) {
     try {
         const response = await getData('admin/getUserList', {
             params: {
@@ -105,6 +141,7 @@ async function adminGetUserList({ page, limit, standardHoursEnabled }: GetUserLi
                 ...(standardHoursEnabled === undefined
                     ? {}
                     : { standardHoursEnabled }),
+                ...(search ? { search } : {}),
             },
         });
         return response;
@@ -143,12 +180,15 @@ async function loginAdminAsUser(payload: loginAdminAsUserPayload) {
 
 async function getAdminSettings(payload: getAdminSettingsPayload) {
     try {
-        const response = await getData('admin/getAdminSettings', {
-            headers: {
-                'role': payload.role,
-                userId: payload.userId ?? null
-            }
-        });
+        const headers: Record<string, string> = {
+            role: payload.role,
+        };
+        // Omit userId for default settings. Sending null becomes the header
+        // string "null", and the API then looks up a user that does not exist.
+        if (payload.userId) {
+            headers.userId = payload.userId;
+        }
+        const response = await getData('admin/getAdminSettings', { headers });
         return response;
     } catch (error: any) {
         return error;
@@ -230,6 +270,48 @@ async function adminSaveUserStandardHours(payload: SaveUserStandardHoursPayload)
     }
 }
 
+async function adminGetAiRuleUsers({ search, page = 1, limit = 50 }: GetOutsideMailUsersParams = {}) {
+    try {
+        const response = await getData('admin/getAiRuleUsers', {
+            params: {
+                ...(search ? { search } : {}),
+                page,
+                limit,
+            },
+        });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminGetAiRuleMail({
+    userId,
+    search = '',
+    page = 1,
+    limit = 25,
+}: Omit<GetOutsideMailParams, 'type'>) {
+    try {
+        const response = await getData('admin/getAiRuleMail', {
+            params: { userId, search, page, limit },
+        });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminGetAiRuleMailEmail(userId: string, id: string) {
+    try {
+        const response = await getData('admin/getAiRuleMailEmail', {
+            params: { userId, id },
+        });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
 async function adminGetOutOfHoursMail({
     userId,
     type = 'all',
@@ -240,6 +322,167 @@ async function adminGetOutOfHoursMail({
     try {
         const response = await getData('admin/getOutOfHoursMail', {
             params: { userId, type, search, page, limit },
+        });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminGetGroups({ search, page = 1, limit = 50 }: AdminListParams = {}) {
+    try {
+        const response = await getData('admin/groups', {
+            params: {
+                ...(search ? { search } : {}),
+                page,
+                limit,
+            },
+        });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminCreateGroup(payload: CreateAdminGroupPayload) {
+    try {
+        const response = await postData('admin/groups', payload);
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminGetGroup(id: string) {
+    try {
+        const response = await getData(`admin/groups/${encodeURIComponent(id)}`);
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminUpdateGroup(id: string, payload: AdminGroupWritePayload) {
+    try {
+        const response = await putData(`admin/groups/${encodeURIComponent(id)}`, payload);
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminDeleteGroup(id: string) {
+    try {
+        const response = await deleteData(`admin/groups/${encodeURIComponent(id)}`, {});
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminAddGroupMembers(id: string, memberIds: string[]) {
+    try {
+        const response = await postData(`admin/groups/${encodeURIComponent(id)}/members`, { memberIds });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminRemoveGroupMembers(id: string, memberIds: string[]) {
+    try {
+        const response = await deleteData(`admin/groups/${encodeURIComponent(id)}/members`, { memberIds });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminPreviewAiGroupRule(payload: PreviewAiGroupRulePayload) {
+    try {
+        const response = await postData('admin/aiGroupRule/preview', payload);
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminApplyAiGroupRule(payload: ApplyAiGroupRulePayload) {
+    try {
+        const response = await postData('admin/aiGroupRule/apply', payload);
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminGetAiGroupRule() {
+    try {
+        const response = await getData('admin/aiGroupRule');
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminDeleteAiGroupRule(id: string) {
+    try {
+        const response = await deleteData(`admin/aiGroupRule/${encodeURIComponent(id)}`, {});
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminSearchAiGroupExcludeUsers({ search, limit = 20 }: { search?: string; limit?: number } = {}) {
+    try {
+        const response = await getData('admin/aiGroupRule/excludeUsers', {
+            params: {
+                ...(search ? { search } : {}),
+                limit,
+            },
+        });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminGetAiGroupRuleGroups({ search, page = 1, limit = 50 }: AdminListParams = {}) {
+    try {
+        const response = await getData('admin/aiGroupRule/groups', {
+            params: {
+                ...(search ? { search } : {}),
+                page,
+                limit,
+            },
+        });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminGetAiGroupRuleMail({
+    groupId,
+    search = '',
+    page = 1,
+    limit = 25,
+}: { groupId: string; search?: string; page?: number; limit?: number }) {
+    try {
+        const response = await getData('admin/aiGroupRule/mail', {
+            params: { groupId, search, page, limit },
+        });
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
+async function adminGetAiGroupRuleMailEmail(userId: string, id: string) {
+    try {
+        const response = await getData('admin/aiGroupRule/mailEmail', {
+            params: { userId, id },
         });
         return response;
     } catch (error: any) {
@@ -260,6 +503,24 @@ async function adminGetOutOfHoursMailEmail(userId: string, id: string) {
 
 
 export {
+    adminAddGroupMembers,
+    adminApplyAiGroupRule,
+    adminCreateGroup,
+    adminDeleteAiGroupRule,
+    adminDeleteGroup,
+    adminGetAiGroupRule,
+    adminGetAiGroupRuleGroups,
+    adminGetAiGroupRuleMail,
+    adminGetAiGroupRuleMailEmail,
+    adminGetAiRuleMail,
+    adminGetAiRuleMailEmail,
+    adminGetAiRuleUsers,
+    adminGetGroup,
+    adminGetGroups,
+    adminPreviewAiGroupRule,
+    adminRemoveGroupMembers,
+    adminSearchAiGroupExcludeUsers,
+    adminUpdateGroup,
     adminGetOutOfHoursMail,
     adminGetOutOfHoursMailEmail,
     adminGetOutsideMail,
@@ -276,8 +537,10 @@ export {
     resetPasswordByAdmin,
 };
 export type {
+    ApplyAiGroupRulePayload,
     OutOfHoursMailType,
     OutsideMailType,
+    PreviewAiGroupRulePayload,
     SaveUserStandardHoursPayload,
     StandardHoursConfig,
     StandardHoursDay,
