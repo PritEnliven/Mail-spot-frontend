@@ -1,8 +1,12 @@
 import Select2Wrapper, { type SingleOption } from '@components/ui/form/Select2Wrapper';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
+import { useFlatpickrMonthDropdown } from '@components/ui/useFlatpickrMonthDropdown';
 import { useScreen } from '@context/ScreenContext';
 import chevronLeftIconBig from '@images/chevron-left-icon-big.svg';
 import chevronRightIconBig from '@images/chevron-right-icon-big.svg';
+import dateIcon from '@images/date-icon-16.svg';
+import functionIcon from '@images/function-icon.svg';
+import functionIconHover from '@images/function-icon-hover.svg';
 import searchIcon from '@images/search-icon.svg';
 import viewIcon from '@images/view-icon.svg';
 import viewIconHover from '@images/view-icon-hover.svg';
@@ -11,15 +15,18 @@ import {
     adminGetOutsideMailUsers,
     type OutsideMailType,
 } from '@services/adminService/adminService';
-import { useEffect, useRef, useState } from 'react';
+import { formatDate, TimeFormat } from '@utils/dateUtil';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import OutsideMailDialog, { type OutsideMailPreview } from './OutsideMailDialog';
+
+const Flatpickr = lazy(() => import('react-flatpickr'));
 
 const MAIL_PAGE_SIZE_OPTIONS: SingleOption[] = [
     { label: '10', value: '10' },
-    { label: '25', value: '25' }, 
-    { label: '50', value: '50' },           
+    { label: '25', value: '25' },
+    { label: '50', value: '50' },
     { label: '100', value: '100' },
-];                                          
+];
 
 const USER_PAGE_LIMIT = 50;
 const SEARCH_DELAY_MS = 400;
@@ -42,6 +49,23 @@ const apiErrorMessage = (response: any, fallback: string): string =>
     || response?.message
     || response?.error
     || fallback;
+
+const toApiDate = (date: Date): string => formatDate(date, TimeFormat.YYYYMMDD) as string;
+
+const parseApiDate = (value: string): Date | null => {
+    if (!value) return null;
+    const date = new Date(`${value}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const datesFromApiBounds = (start: string, end: string): Date[] => {
+    const startDate = parseApiDate(start);
+    const endDate = parseApiDate(end);
+    if (startDate && endDate) return [startDate, endDate];
+    if (startDate) return [startDate];
+    if (endDate) return [endDate];
+    return [];
+};
 
 const normalizeUser = (raw: any): OutsideMailUser | null => {
     const id = typeof raw?.id === 'string' ? raw.id.trim() : '';
@@ -106,7 +130,6 @@ const AdminOutsideMail = () => {
     const userQueryRef = useRef(userQuery);
     const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
     const [detailUser, setDetailUser] = useState<OutsideMailUser | null>(null);
-    // Mirrors mailbox isMailListOpen: on ≤992, hide users list while a user's emails are open.
     const [isUserListOpen, setIsUserListOpen] = useState(true);
     const [direction, setDirection] = useState<OutsideMailType>('sent');
     const [emails, setEmails] = useState<OutsideMailMessage[]>([]);
@@ -114,15 +137,41 @@ const AdminOutsideMail = () => {
     const [emailError, setEmailError] = useState('');
     const [mailSearch, setMailSearch] = useState('');
     const [mailQuery, setMailQuery] = useState('');
+    const [mailDomainDraft, setMailDomainDraft] = useState('');
+    const [mailAddressDraft, setMailAddressDraft] = useState('');
+    const [mailSubjectDraft, setMailSubjectDraft] = useState('');
+    const [mailDateRangeDraft, setMailDateRangeDraft] = useState<Date[]>([]);
+    const [mailDomain, setMailDomain] = useState('');
+    const [mailAddress, setMailAddress] = useState('');
+    const [mailSubject, setMailSubject] = useState('');
+    const [mailStartDate, setMailStartDate] = useState('');
+    const [mailEndDate, setMailEndDate] = useState('');
+    const [mailFilterError, setMailFilterError] = useState('');
+    const [isMailFilterOpen, setIsMailFilterOpen] = useState(false);
     const [pageSize, setPageSize] = useState(MAIL_PAGE_SIZE_OPTIONS[0].value);
     const [mailPage, setMailPage] = useState(1);
     const [mailTotal, setMailTotal] = useState(0);
     const [openEmail, setOpenEmail] = useState<OutsideMailMessage | null>(null);
     const mailQueryRef = useRef(mailQuery);
+    const mailFilterRef = useRef<HTMLDivElement | null>(null);
+    const mountMailFilterMonthDropdown = useFlatpickrMonthDropdown(0);
+    const mountMailFilterMonthDropdownRef = useRef(mountMailFilterMonthDropdown);
+    mountMailFilterMonthDropdownRef.current = mountMailFilterMonthDropdown;
+
+    const mailFilterDateOptions = useMemo(() => ({
+        mode: 'range' as const,
+        dateFormat: 'd-m-Y',
+        allowInput: true,
+        closeOnSelect: false,
+        onReady: (_dates: Date[], _str: string, instance: any) => {
+            mountMailFilterMonthDropdownRef.current(instance);
+        },
+    }), []);
 
     userQueryRef.current = userQuery;
     mailQueryRef.current = mailQuery;
 
+    const hasMailFilters = !!mailDomain || !!mailAddress || !!mailSubject || !!mailStartDate || !!mailEndDate;
     const pageSizeNum = Number(pageSize) || 25;
     const userTotalPages = Math.max(1, Math.ceil(userTotal / USER_PAGE_LIMIT) || 1);
     const mailTotalPages = Math.max(1, Math.ceil(mailTotal / pageSizeNum) || 1);
@@ -146,6 +195,20 @@ const AdminOutsideMail = () => {
         }, SEARCH_DELAY_MS);
         return () => clearTimeout(handle);
     }, [mailSearch]);
+
+    useEffect(() => {
+        if (!isMailFilterOpen) return;
+        const onPointerDown = (event: MouseEvent) => {
+            const target = event.target as Element | null;
+            if (!target) return;
+            if (target.closest('.flatpickr-calendar')) return;
+            if (!mailFilterRef.current?.contains(target)) {
+                setIsMailFilterOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', onPointerDown);
+        return () => document.removeEventListener('mousedown', onPointerDown);
+    }, [isMailFilterOpen]);
 
     useEffect(() => {
         let cancelled = false;
@@ -215,10 +278,15 @@ const AdminOutsideMail = () => {
                     userId: selectedUserId,
                     type: direction,
                     search: mailQuery,
+                    domain: mailDomain || undefined,
+                    address: mailAddress || undefined,
+                    subject: mailSubject || undefined,
+                    startDate: mailStartDate || undefined,
+                    endDate: mailEndDate || undefined,
                     page: mailPage,
                     limit: pageSizeNum,
                 });
-                
+
                 if (cancelled) return;
 
                 if (response?.statusCode && response.statusCode !== 200) {
@@ -240,16 +308,14 @@ const AdminOutsideMail = () => {
 
                 const maxPage = Math.max(1, Math.ceil(total / pageSizeNum) || 1);
                 if (mailPage > maxPage) setMailPage(maxPage);
-            } 
-            catch (error) {
+            } catch (error) {
                 console.error('Failed to load outside mail', error);
                 if (!cancelled) {
                     setEmails([]);
                     setMailTotal(0);
                     setEmailError('Outside-domain emails could not be loaded.');
                 }
-            } 
-            finally {
+            } finally {
                 if (!cancelled) setEmailsLoading(false);
             }
         };
@@ -258,9 +324,8 @@ const AdminOutsideMail = () => {
         return () => {
             cancelled = true;
         };
-    }, [selectedUserId, direction, mailQuery, mailPage, pageSizeNum]);
+    }, [selectedUserId, direction, mailQuery, mailDomain, mailAddress, mailSubject, mailStartDate, mailEndDate, mailPage, pageSizeNum]);
 
-    // Keep email detail visible when shrinking past 992 with a user selected (mailbox-style).
     useEffect(() => {
         if (!isDesktop && selectedUserId) {
             setIsUserListOpen(false);
@@ -270,6 +335,20 @@ const AdminOutsideMail = () => {
         }
     }, [isDesktop, selectedUserId]);
 
+    const clearMailFiltersState = () => {
+        setMailDomainDraft('');
+        setMailAddressDraft('');
+        setMailSubjectDraft('');
+        setMailDateRangeDraft([]);
+        setMailDomain('');
+        setMailAddress('');
+        setMailSubject('');
+        setMailStartDate('');
+        setMailEndDate('');
+        setMailFilterError('');
+        setIsMailFilterOpen(false);
+    };
+
     const selectUser = (user: OutsideMailUser) => {
         if (user.id !== selectedUserId) {
             setSelectedUserId(user.id);
@@ -278,6 +357,7 @@ const AdminOutsideMail = () => {
             setMailSearch('');
             setMailQuery('');
             setMailPage(1);
+            clearMailFiltersState();
             setEmails([]);
             setMailTotal(0);
             setEmailError('');
@@ -297,8 +377,59 @@ const AdminOutsideMail = () => {
         setMailPage(1);
     };
 
-    const emptyCopy = mailQuery ? 'No emails match this search.' : EMPTY_MAIL_MESSAGE;
+    const syncMailFilterDraft = () => {
+        setMailDomainDraft(mailDomain);
+        setMailAddressDraft(mailAddress);
+        setMailSubjectDraft(mailSubject);
+        setMailDateRangeDraft(datesFromApiBounds(mailStartDate, mailEndDate));
+        setMailFilterError('');
+    };
 
+    const toggleMailFilter = () => {
+        if (isMailFilterOpen) {
+            setIsMailFilterOpen(false);
+            return;
+        }
+        syncMailFilterDraft();
+        setIsMailFilterOpen(true);
+    };
+
+    const resetMailFilters = () => {
+        clearMailFiltersState();
+        setMailPage(1);
+    };
+
+    const applyMailFilters = () => {
+        const nextDomain = mailDomainDraft.trim();
+        const nextAddress = mailAddressDraft.trim();
+        const nextSubject = mailSubjectDraft.trim();
+        const dates = mailDateRangeDraft.filter((date) => date instanceof Date && !Number.isNaN(date.getTime()));
+
+        let nextStart = '';
+        let nextEnd = '';
+        if (dates.length === 1) {
+            nextStart = toApiDate(dates[0]);
+        } else if (dates.length >= 2) {
+            nextStart = toApiDate(dates[0]);
+            nextEnd = toApiDate(dates[1]);
+        }
+
+        if (nextStart && nextEnd && nextStart > nextEnd) {
+            setMailFilterError('Start date cannot be after end date.');
+            return;
+        }
+
+        setMailFilterError('');
+        setMailDomain(nextDomain);
+        setMailAddress(nextAddress);
+        setMailSubject(nextSubject);
+        setMailStartDate(nextStart);
+        setMailEndDate(nextEnd);
+        setMailPage(1);
+        setIsMailFilterOpen(false);
+    };
+
+    const emptyCopy = mailQuery || hasMailFilters ? 'No emails match this search.' : EMPTY_MAIL_MESSAGE;
     const isDetailOpen = !isDesktop && !isUserListOpen && !!selectedUserId;
 
     return (
@@ -404,15 +535,108 @@ const AdminOutsideMail = () => {
                                 </button>
                             </div>
                             <div className="admin-outside-mail__toolbar-end">
-                                <div className="admin-outside-mail__email-search">
+                                <div className="admin-outside-mail__email-search admin-outside-mail__email-search--filter" ref={mailFilterRef}>
                                     <img src={searchIcon} alt="" />
                                     <input
                                         type="search"
                                         className="form-control"
-                                        placeholder="Search this page"
+                                        placeholder="Search emails"
                                         value={mailSearch}
                                         onChange={(event) => setMailSearch(event.target.value)}
                                     />
+                                    <button
+                                        type="button"
+                                        className={`btn btnic btn-grey dropdown-toggle t-filter-btn hover-link admin-rule-user-filter-btn${isMailFilterOpen || hasMailFilters ? ' active' : ''}`}
+                                        onClick={toggleMailFilter}
+                                        aria-expanded={isMailFilterOpen}
+                                        aria-label="Show search options"
+                                    >
+                                        <InteractiveIcon
+                                            defaultIcon={functionIcon}
+                                            hoverIcon={functionIconHover}
+                                            activeIcon=""
+                                            isActive={false}
+                                            alt=""
+                                            className="interactive-icon hover-image"
+                                            renderAs="img"
+                                            tooltip="Show search options"
+                                        />
+                                    </button>
+                                    <div className={`dropdown-menu more-list admin-rule-user-filter-menu admin-rule-mail-filter-menu${isMailFilterOpen ? ' show' : ''}`}>
+                                        <form
+                                            onSubmit={(event) => {
+                                                event.preventDefault();
+                                                applyMailFilters();
+                                            }}
+                                        >
+                                            <div className="filter-body">
+                                                <div className="form-group form-row">
+                                                    <label className="control-label" htmlFor="outside-mail-domain-filter">Domain</label>
+                                                    <div className="input-control">
+                                                        <input
+                                                            id="outside-mail-domain-filter"
+                                                            type="search"
+                                                            className="form-control"
+                                                            placeholder="e.g. gmail.com"
+                                                            value={mailDomainDraft}
+                                                            onChange={(event) => setMailDomainDraft(event.target.value)}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="form-group form-row">
+                                                    <label className="control-label" htmlFor="outside-mail-address-filter">Email</label>
+                                                    <div className="input-control">
+                                                        <input
+                                                            id="outside-mail-address-filter"
+                                                            type="search"
+                                                            className="form-control"
+                                                            placeholder="Sender or receiver"
+                                                            value={mailAddressDraft}
+                                                            onChange={(event) => setMailAddressDraft(event.target.value)}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="form-group form-row">
+                                                    <label className="control-label" htmlFor="outside-mail-subject-filter">Subject</label>
+                                                    <div className="input-control">
+                                                        <input
+                                                            id="outside-mail-subject-filter"
+                                                            type="search"
+                                                            className="form-control"
+                                                            placeholder="Filter by subject"
+                                                            value={mailSubjectDraft}
+                                                            onChange={(event) => setMailSubjectDraft(event.target.value)}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="form-group form-row">
+                                                    <label className="control-label">Date</label>
+                                                    <div className="input-icon-add">
+                                                        <img src={dateIcon} alt="" className="input-icon-1" />
+                                                        <Suspense fallback={<input className="form-control" placeholder="Loading date picker..." readOnly />}>
+                                                            <Flatpickr
+                                                                value={mailDateRangeDraft}
+                                                                onChange={(dates, _dateStr, instance) => {
+                                                                    setMailDateRangeDraft(dates);
+                                                                    if (dates.length === 2) instance.close();
+                                                                }}
+                                                                options={mailFilterDateOptions}
+                                                                className="form-control DateRangePickerStaticTop"
+                                                                placeholder="Select date range"
+                                                            />
+                                                        </Suspense>
+                                                    </div>
+                                                </div>
+                                                {mailFilterError && (
+                                                    <p className="admin-rule-user-filter-error">{mailFilterError}</p>
+                                                )}
+                                            </div>
+                                            <div className="filter-footer">
+                                                <button type="button" className="btn-new" onClick={resetMailFilters}>Reset</button>
+                                                <button type="submit" className="btn-new btn-new-bg">Search</button>
+                                            </div>
+                                        </form>
+                                    </div>
                                 </div>
                                 <div className="admin-page-size">
                                     <div className="input-control" style={{ width: '68px' }}>

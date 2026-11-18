@@ -39,7 +39,7 @@ const formatMailDate = (value: string | null): string => {
         dateStyle: 'full',
         timeStyle: 'short',
     }).format(date);
-};
+}; 
 
 const readDetail = (response: any): Partial<AiRuleMailPreview> | null => {
     if (response?.statusCode && response.statusCode !== 200) return null;
@@ -73,7 +73,7 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
     const [loading, setLoading] = useState(true);
     const [bodyError, setBodyError] = useState('');
 
-    useEffect(() => {
+    useEffect(() => {                                           
         let cancelled = false;
         setDetail(email);
         const load = async () => {
@@ -128,7 +128,7 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
     return (
         <BaseModal
             isOpen
-            onClose={onClose}
+            onClose={onClose} 
             zIndex={1060}
             closeOnBackdrop
             closeOnEsc

@@ -4526,23 +4526,43 @@ hr {
 }
 
 .admin-outside-mail__user-search {
+  position: relative;
   padding: 12px;
   border-bottom: 1px solid #d0d9de;
 }
 
-.admin-outside-mail__user-search img,
-.admin-outside-mail__email-search img {
+.admin-outside-mail__user-search > img {
   position: absolute;
   left: 22px;
+  top: 28px;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.admin-outside-mail__email-search > img {
+  position: absolute;
+  left: 10px;
   top: 50%;
   transform: translateY(-50%);
   width: 20px;
   height: 20px;
   z-index: 1;
+  pointer-events: none;
 }
 
-.admin-outside-mail__email-search img {
-  left: 10px;
+.admin-outside-mail__email-search .admin-rule-user-filter-btn img,
+.admin-outside-mail__email-search .admin-rule-user-filter-btn .interactive-icon {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: 20px;
+  height: 20px;
+  pointer-events: auto;
+  z-index: auto;
 }
 
 .admin-outside-mail__user-search .form-control,
@@ -4558,10 +4578,144 @@ hr {
   box-shadow: 0px 1px 3px 0px #0000001f inset;
 }
 
+.admin-outside-mail__user-search--filter > .form-control {
+  padding-right: 36px;
+}
+
+.admin-outside-mail__user-search--filter:has(.admin-rule-user-filter-menu.show) > .form-control {
+  border-radius: 6px 6px 0 0;
+  border-bottom-color: #d0d9de;
+}
+
 .admin-outside-mail__user-search .form-control:focus,
 .admin-outside-mail__email-search .form-control:focus {
   border-color: #0097ef;
   box-shadow: 0 0 0 3px #e3f2fb;
+}
+
+.admin-rule-user-filter-btn {
+  position: absolute;
+  right: 16px;
+  top: 28px;
+  transform: translateY(-50%);
+  border-radius: 50% !important;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.admin-rule-user-filter-btn.dropdown-toggle::after {
+  content: none;
+}
+
+.admin-rule-user-filter-btn.active,
+.admin-rule-user-filter-btn[aria-expanded="true"] {
+  background-color: #e3f2fb;
+}
+
+.admin-rule-user-filter-menu.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(12px + 32px);
+  left: 12px;
+  right: 12px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #bbc0c4;
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  background: #fff;
+  box-shadow: 0px 1px 3px 0px #00000029;
+  z-index: 20;
+}
+
+.admin-rule-user-filter-menu.dropdown-menu.show {
+  display: block;
+}
+
+.admin-rule-user-filter-menu .filter-body {
+  padding: 15px 15px 0 15px;
+  overflow: auto;
+  max-height: 320px;
+}
+
+.admin-rule-user-filter-menu .form-group.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.admin-rule-user-filter-menu .control-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #212121;
+}
+
+.admin-rule-user-filter-menu .input-control .form-control,
+.admin-rule-user-filter-menu .input-icon-add .form-control {
+  height: 32px;
+  padding: 6px 10px;
+  border: 1px solid #bbc0c4;
+  border-radius: 5px;
+  font-size: 13px;
+  color: #212121;
+  box-shadow: 0px 1px 3px 0px #0000001f inset;
+}
+
+.admin-rule-user-filter-menu .form-group:has(.input-icon-add) .form-control {
+  padding-left: 32px;
+}
+
+.admin-rule-user-filter-menu .input-control .form-control:focus,
+.admin-rule-user-filter-menu .input-icon-add .form-control:focus {
+  border-color: #0097ef;
+  box-shadow: 0 0 0 3px #e3f2fb;
+}
+
+.admin-rule-user-filter-menu .input-icon-add {
+  position: relative;
+  min-height: 32px;
+}
+
+.admin-rule-user-filter-menu .input-icon-add .input-icon-1 {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(7px, -50%);
+  width: 16px;
+  height: 16px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.admin-rule-mail-filter-menu + .flatpickr-calendar,
+.flatpickr-calendar.open {
+  z-index: 40;
+}
+
+.admin-rule-user-filter-error {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #c62828;
+}
+
+.admin-rule-user-filter-menu .filter-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 16px 16px;
+}
+
+.admin-rule-user-filter-menu .filter-footer .btn-new-bg {
+  min-width: 72px;
 }
 
 .admin-outside-mail__user-list {
@@ -4838,6 +4992,7 @@ hr {
   align-items: center;
   gap: 12px;
   padding: 10px 0 12px;
+  overflow: visible;
 }
 
 .admin-outside-mail__toolbar-end {
@@ -4846,6 +5001,7 @@ hr {
   gap: 12px;
   margin-left: auto;
   min-width: 0;
+  overflow: visible;
 }
 
 .admin-outside-mail__toolbar .admin-page-size {
@@ -4856,6 +5012,39 @@ hr {
   width: 280px;
   max-width: 280px;
   min-width: 0;
+  z-index: 5;
+}
+
+.admin-outside-mail__email-search--filter {
+  width: 320px;
+  max-width: 320px;
+}
+
+.admin-outside-mail__email-search--filter > .form-control {
+  padding-right: 36px;
+}
+
+.admin-outside-mail__email-search--filter:has(.admin-rule-mail-filter-menu.show) > .form-control {
+  border-radius: 6px 6px 0 0;
+  border-bottom-color: #d0d9de;
+}
+
+.admin-outside-mail__email-search .admin-rule-user-filter-btn {
+  right: 4px;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  display: inline-flex;
+  visibility: visible;
+  opacity: 1;
+}
+
+.admin-outside-mail__email-search .admin-rule-mail-filter-menu.dropdown-menu {
+  top: 100%;
+  left: 0;
+  right: 0;
+  min-width: 280px;
 }
 
 .admin-pagination-row {
@@ -5131,7 +5320,8 @@ hr {
     margin-left: 0;
   }
 
-  .admin-outside-mail__email-search {
+  .admin-outside-mail__email-search,
+  .admin-outside-mail__email-search--filter {
     flex: 1;
     width: auto;
     max-width: none;

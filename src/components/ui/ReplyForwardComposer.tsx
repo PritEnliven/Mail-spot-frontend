@@ -273,7 +273,7 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
         if (!email || isInitialized) return;
 
         const recipients = getRecipients(type, email);
-        
+
         const subject = getSubject(type, email);
 
         const quotedBody = getBody(type, email);
@@ -302,10 +302,10 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
         let updatedBody = "";
 
         if (quotedIndex !== -1) {
-            updatedBody =  
-                signatureHtml +  
+            updatedBody =
+                signatureHtml +
                 currentBody;
-        } 
+        }
         else {
             updatedBody =
                 signatureHtml +
@@ -366,7 +366,7 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
             } catch (error) {
                 console.error('Failed to schedule reply/forward:', error);
             }
-        } 
+        }
         else {
             // Regular reply/forward sending
             // Create FormData object
@@ -418,7 +418,7 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
                             clientMessageId: response.data.clientMessageId ?? clientMessageId,
                             fromEmail: currentUserEmail,
                             fromName: currentUserEmail.split('@')[0],
-                            toEmails: data.to ?? [],                  
+                            toEmails: data.to ?? [],
                             subject: data.subject ?? '',
                             bodyPreview,
                             sentAt: new Date().toISOString(),
@@ -569,7 +569,7 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
                                                         options={contacts}
                                                         onInputChange={searchContacts}
                                                         onOpen={fetchContacts}
-                                                        onClose={resetContactSuggestions}                     
+                                                        onClose={resetContactSuggestions}
                                                         onLoadMore={loadMoreContacts}
                                                         hasMore={hasMoreContacts}
                                                         isLoading={isLoadingContacts}
@@ -766,11 +766,10 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
                                                     >
                                                         <Dropdown.Item
                                                             as="div"
-                                                            className={`dropdown-item d-flex justify-content-between align-items-center ${
-                                                                selectedSignatureId === signature._id
+                                                            className={`dropdown-item d-flex justify-content-between align-items-center ${selectedSignatureId === signature._id
                                                                     ? 'active-line-t'
                                                                     : ''
-                                                            }`}
+                                                                }`}
                                                             onClick={() => handleSignatureSelectWrapper(signature)}
                                                         >
                                                             {signature.name || 'Untitled Signature'}
@@ -901,11 +900,10 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
                                                 <Dropdown.Item
                                                     key={signature._id}
                                                     as="div"
-                                                    className={`dropdown-item d-flex align-items-center ${
-                                                        selectedSignatureId === signature._id
+                                                    className={`dropdown-item d-flex align-items-center ${selectedSignatureId === signature._id
                                                             ? 'active-line-t'
                                                             : ''
-                                                    }`}
+                                                        }`}
                                                     onClick={() => handleSignatureSelectWrapper(signature)}
                                                 >
                                                     <img

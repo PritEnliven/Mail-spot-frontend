@@ -1,10 +1,14 @@
 import Select2Wrapper, { type SingleOption } from '@components/ui/form/Select2Wrapper';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
+import { useFlatpickrMonthDropdown } from '@components/ui/useFlatpickrMonthDropdown';
 import { showError, showSuccess } from '@components/ui/toast/toastNotification';
 import { useAdminUI } from '@context/AdminUIContext';
 import { useScreen } from '@context/ScreenContext';
 import chevronLeftIconBig from '@images/chevron-left-icon-big.svg';
 import chevronRightIconBig from '@images/chevron-right-icon-big.svg';
+import dateIcon from '@images/date-icon-16.svg';
+import functionIcon from '@images/function-icon.svg';
+import functionIconHover from '@images/function-icon-hover.svg';
 import searchIcon from '@images/search-icon.svg';
 import trashIcon from '@images/trash-icon.svg';
 import trashIconHover from '@images/trash-icon-hover.svg';
@@ -19,10 +23,13 @@ import {
     adminGetGroups,
     getAdminSettings,
 } from '@services/adminService/adminService';
-import { useEffect, useRef, useState } from 'react';
+import { formatDate, TimeFormat } from '@utils/dateUtil';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import AiRuleMailDialog, { type AiRuleMailPreview } from './AiRuleMailDialog';
 import ManageGroupsModal from './ManageGroupsModal';
 import { apiErrorMessage, isSuccess, readGroups, readId, type RuleGroup } from './groupRuleModel';
+
+const Flatpickr = lazy(() => import('react-flatpickr'));
 
 const MAIL_PAGE_SIZE_OPTIONS: SingleOption[] = [
     { label: '10', value: '10' },
@@ -42,7 +49,45 @@ interface ViolationUser {
     email: string;
     initial: string;
     violationCount: number;
+    groupName: string;
+    groupNames: string[];
 }
+
+const parseOptionalCount = (value: string): number | undefined => {
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+    if (!/^\d+$/.test(trimmed)) return undefined;
+    return Number(trimmed);
+};
+
+const toApiDate = (date: Date): string => formatDate(date, TimeFormat.YYYYMMDD) as string;
+
+const parseApiDate = (value: string): Date | null => {
+    if (!value) return null;
+    const date = new Date(`${value}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const datesFromApiBounds = (start: string, end: string): Date[] => {
+    const startDate = parseApiDate(start);
+    const endDate = parseApiDate(end);
+    if (startDate && endDate) return [startDate, endDate];
+    if (startDate) return [startDate];
+    if (endDate) return [endDate];
+    return [];
+};
+
+const normalizeGroupNames = (raw: any): string[] => {
+    if (Array.isArray(raw?.groupNames)) {
+        return raw.groupNames
+            .filter((name: unknown): name is string => typeof name === 'string' && name.trim() !== '')
+            .map((name: string) => name.trim());
+    }
+    if (typeof raw?.groupName === 'string' && raw.groupName.trim()) {
+        return raw.groupName.split(',').map((name: string) => name.trim()).filter(Boolean);
+    }
+    return [];
+};
 
 const normalizeViolationUser = (raw: any): ViolationUser | null => {
     const id = readId(raw);
@@ -50,12 +95,18 @@ const normalizeViolationUser = (raw: any): ViolationUser | null => {
     const name = typeof raw?.name === 'string' ? raw.name.trim() : '';
     const email = typeof raw?.email === 'string' ? raw.email.trim() : '';
     const initialSource = typeof raw?.initial === 'string' ? raw.initial.trim() : '';
+    const groupNames = normalizeGroupNames(raw);
+    const groupName = typeof raw?.groupName === 'string' && raw.groupName.trim()
+        ? raw.groupName.trim()
+        : groupNames.join(', ');
     return {
         id,
         name: name || email || 'User',
         email,
         initial: (initialSource || name || email || 'U').charAt(0).toUpperCase(),
         violationCount: Number(raw?.violationCount) || 0,
+        groupName,
+        groupNames,
     };
 };
 
@@ -106,9 +157,18 @@ const AdminAiRuleMail = () => {
     const [usersError, setUsersError] = useState('');
     const [userSearch, setUserSearch] = useState('');
     const [userQuery, setUserQuery] = useState('');
+    const [userGroupNameDraft, setUserGroupNameDraft] = useState('');
+    const [userMinViolationsDraft, setUserMinViolationsDraft] = useState('');
+    const [userMaxViolationsDraft, setUserMaxViolationsDraft] = useState('');
+    const [userGroupName, setUserGroupName] = useState('');
+    const [userMinViolations, setUserMinViolations] = useState<number | undefined>(undefined);
+    const [userMaxViolations, setUserMaxViolations] = useState<number | undefined>(undefined);
+    const [userFilterError, setUserFilterError] = useState('');
+    const [isUserFilterOpen, setIsUserFilterOpen] = useState(false);
     const [userPage, setUserPage] = useState(1);
     const [userTotal, setUserTotal] = useState(0);
     const userQueryRef = useRef('');
+    const userFilterRef = useRef<HTMLDivElement | null>(null);
     const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
     const [detailUser, setDetailUser] = useState<ViolationUser | null>(null);
     const [deletingGroup, setDeletingGroup] = useState(false);
@@ -132,6 +192,15 @@ const AdminAiRuleMail = () => {
     const [ruleMessage, setRuleMessage] = useState('');
     const [mailSearch, setMailSearch] = useState('');
     const [mailQuery, setMailQuery] = useState('');
+    const [mailSubjectDraft, setMailSubjectDraft] = useState('');
+    const [mailEmailDraft, setMailEmailDraft] = useState('');
+    const [mailDateRangeDraft, setMailDateRangeDraft] = useState<Date[]>([]);
+    const [mailSubject, setMailSubject] = useState('');
+    const [mailEmail, setMailEmail] = useState('');
+    const [mailStartDate, setMailStartDate] = useState('');
+    const [mailEndDate, setMailEndDate] = useState('');
+    const [mailFilterError, setMailFilterError] = useState('');
+    const [isMailFilterOpen, setIsMailFilterOpen] = useState(false);
     const [pageSize, setPageSize] = useState(MAIL_PAGE_SIZE_OPTIONS[1].value);
     const [mailPage, setMailPage] = useState(1);
     const [mailTotal, setMailTotal] = useState(0);
@@ -139,10 +208,27 @@ const AdminAiRuleMail = () => {
     const [groupListVersion, setGroupListVersion] = useState(0);
     const [mailListVersion, setMailListVersion] = useState(0);
     const mailQueryRef = useRef(mailQuery);
+    const mailFilterRef = useRef<HTMLDivElement | null>(null);
+    const mountMailFilterMonthDropdown = useFlatpickrMonthDropdown(0);
+    const mountMailFilterMonthDropdownRef = useRef(mountMailFilterMonthDropdown);
+    mountMailFilterMonthDropdownRef.current = mountMailFilterMonthDropdown;
+
+    const mailFilterDateOptions = useMemo(() => ({
+        mode: 'range' as const,
+        dateFormat: 'd-m-Y',
+        allowInput: true,
+        closeOnSelect: false,
+        onReady: (_dates: Date[], _str: string, instance: any) => {
+            mountMailFilterMonthDropdownRef.current(instance);
+        },
+    }), []);
 
     groupQueryRef.current = groupQuery;
     userQueryRef.current = userQuery;
     mailQueryRef.current = mailQuery;
+
+    const hasUserFilters = !!userGroupName || userMinViolations !== undefined || userMaxViolations !== undefined;
+    const hasMailFilters = !!mailSubject || !!mailEmail || !!mailStartDate || !!mailEndDate;
 
     const pageSizeNum = Number(pageSize) || 25;
     const groupTotalPages = Math.max(1, Math.ceil(groupTotal / GROUP_PAGE_LIMIT) || 1);
@@ -179,6 +265,39 @@ const AdminAiRuleMail = () => {
         }, SEARCH_DELAY_MS);
         return () => clearTimeout(handle);
     }, [mailSearch]);
+
+    useEffect(() => {
+        if (!isUserFilterOpen) return;
+        const onPointerDown = (event: MouseEvent) => {
+            const target = event.target as Node | null;
+            if (!target || !userFilterRef.current?.contains(target)) {
+                setIsUserFilterOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', onPointerDown);
+        return () => document.removeEventListener('mousedown', onPointerDown);
+    }, [isUserFilterOpen]);
+
+    useEffect(() => {
+        if (!isMailFilterOpen) return;
+        const onPointerDown = (event: MouseEvent) => {
+            const target = event.target as Element | null;
+            if (!target) return;
+            if (target.closest('.flatpickr-calendar')) return;
+            if (!mailFilterRef.current?.contains(target)) {
+                setIsMailFilterOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', onPointerDown);
+        return () => document.removeEventListener('mousedown', onPointerDown);
+    }, [isMailFilterOpen]);
+
+    useEffect(() => {
+        if (view !== 'users') {
+            setIsUserFilterOpen(false);
+            setIsMailFilterOpen(false);
+        }
+    }, [view]);
 
     useEffect(() => {
         let cancelled = false;
@@ -267,23 +386,39 @@ const AdminAiRuleMail = () => {
 
     useEffect(() => {
         if (view !== 'users') return;
+        if (userFilterError) return;
         let cancelled = false;
         const loadUsers = async () => {
             setUsersLoading(true);
             setUsersError('');
             try {
+                const exactViolations = userMinViolations !== undefined
+                    && userMaxViolations !== undefined
+                    && userMinViolations === userMaxViolations
+                    ? userMinViolations
+                    : undefined;
                 const response = await adminGetAiRuleUsers({
                     search: userQuery || undefined,
+                    groupName: userGroupName || undefined,
+                    ...(exactViolations !== undefined
+                        ? { violations: exactViolations }
+                        : {
+                            ...(userMinViolations !== undefined ? { minViolations: userMinViolations } : {}),
+                            ...(userMaxViolations !== undefined ? { maxViolations: userMaxViolations } : {}),
+                        }),
                     page: userPage,
                     limit: GROUP_PAGE_LIMIT,
                 });
+
                 if (cancelled) return;
+
                 if (!isSuccess(response)) {
                     setUsers([]);
                     setUserTotal(0);
                     setUsersError(apiErrorMessage(response, 'Users could not be loaded.'));
                     return;
                 }
+                
                 const rows = Array.isArray(response?.data?.users) ? response.data.users : (Array.isArray(response?.data) ? response.data : []);
                 const nextUsers = rows.map(normalizeViolationUser).filter((user: ViolationUser | null): user is ViolationUser => !!user);
                 const total = Number(response?.data?.total ?? nextUsers.length) || 0;
@@ -306,7 +441,7 @@ const AdminAiRuleMail = () => {
         return () => {
             cancelled = true;
         };
-    }, [view, userQuery, userPage, groupListVersion]);
+    }, [view, userQuery, userGroupName, userMinViolations, userMaxViolations, userFilterError, userPage, groupListVersion]);
 
     useEffect(() => {
         if (!selectedId) {
@@ -334,6 +469,10 @@ const AdminAiRuleMail = () => {
                     : await adminGetAiRuleMail({
                         userId: activeId,
                         search: mailQuery,
+                        subject: mailSubject || undefined,
+                        email: mailEmail || undefined,
+                        startDate: mailStartDate || undefined,
+                        endDate: mailEndDate || undefined,
                         page: mailPage,
                         limit: pageSizeNum,
                     });
@@ -386,25 +525,42 @@ const AdminAiRuleMail = () => {
         return () => {
             cancelled = true;
         };
-    }, [view, selectedId, mailQuery, mailPage, pageSizeNum, mailListVersion]);
+    }, [view, selectedId, mailQuery, mailSubject, mailEmail, mailStartDate, mailEndDate, mailPage, pageSizeNum, mailListVersion]);
 
     useEffect(() => {
         if (!isDesktop && selectedId) setIsUserListOpen(false);
         if (isDesktop) setIsUserListOpen(true);
     }, [isDesktop, selectedId]);
 
+    const clearMailFiltersState = () => {
+        setMailSubjectDraft('');
+        setMailEmailDraft('');
+        setMailDateRangeDraft([]);
+        setMailSubject('');
+        setMailEmail('');
+        setMailStartDate('');
+        setMailEndDate('');
+        setMailFilterError('');
+        setIsMailFilterOpen(false);
+    };
+
+    const resetMailSearchState = () => {
+        setMailSearch('');
+        setMailQuery('');
+        setMailPage(1);
+        clearMailFiltersState();
+        setEmails([]);
+        setMailTotal(0);
+        setEmailError('');
+        setRuleConfigured(true);
+        setRuleMessage('');
+    };
+
     const selectGroup = (group: RuleGroup) => {
         if (group.id !== selectedGroupId) {
             setSelectedGroupId(group.id);
             setDetailGroup(group);
-            setMailSearch('');
-            setMailQuery('');
-            setMailPage(1);
-            setEmails([]);
-            setMailTotal(0);
-            setEmailError('');
-            setRuleConfigured(true);
-            setRuleMessage('');
+            resetMailSearchState();
         }
         if (!isDesktop) setIsUserListOpen(false);
     };
@@ -413,14 +569,7 @@ const AdminAiRuleMail = () => {
         if (user.id !== selectedUserId) {
             setSelectedUserId(user.id);
             setDetailUser(user);
-            setMailSearch('');
-            setMailQuery('');
-            setMailPage(1);
-            setEmails([]);
-            setMailTotal(0);
-            setEmailError('');
-            setRuleConfigured(true);
-            setRuleMessage('');
+            resetMailSearchState();
         }
         if (!isDesktop) setIsUserListOpen(false);
     };
@@ -428,14 +577,110 @@ const AdminAiRuleMail = () => {
     const changeView = (next: ViolationView) => {
         if (next === view) return;
         setView(next);
-        setMailSearch('');
-        setMailQuery('');
+        resetMailSearchState();
+    };
+
+    const syncUserFilterDraft = () => {
+        setUserGroupNameDraft(userGroupName);
+        setUserMinViolationsDraft(userMinViolations === undefined ? '' : String(userMinViolations));
+        setUserMaxViolationsDraft(userMaxViolations === undefined ? '' : String(userMaxViolations));
+        setUserFilterError('');
+    };
+
+    const toggleUserFilter = () => {
+        if (isUserFilterOpen) {
+            setIsUserFilterOpen(false);
+            return;
+        }
+        syncUserFilterDraft();
+        setIsUserFilterOpen(true);
+    };
+
+    const resetUserFilters = () => {
+        setUserGroupNameDraft('');
+        setUserMinViolationsDraft('');
+        setUserMaxViolationsDraft('');
+        setUserGroupName('');
+        setUserMinViolations(undefined);
+        setUserMaxViolations(undefined);
+        setUserFilterError('');
+        setUserPage(1);
+        setIsUserFilterOpen(false);
+    };
+
+    const applyUserFilters = () => {
+        const nextGroup = userGroupNameDraft.trim();
+        const minRaw = userMinViolationsDraft.trim();
+        const maxRaw = userMaxViolationsDraft.trim();
+
+        if ((minRaw && !/^\d+$/.test(minRaw)) || (maxRaw && !/^\d+$/.test(maxRaw))) {
+            setUserFilterError('Violation counts must be whole numbers.');
+            return;
+        }
+
+        const nextMin = parseOptionalCount(minRaw);
+        const nextMax = parseOptionalCount(maxRaw);
+
+        if (nextMin !== undefined && nextMax !== undefined && nextMin > nextMax) {
+            setUserFilterError('Minimum violations cannot be greater than maximum.');
+            return;
+        }
+
+        setUserFilterError('');
+        setUserGroupName(nextGroup);
+        setUserMinViolations(nextMin);
+        setUserMaxViolations(nextMax);
+        setUserPage(1);
+        setIsUserFilterOpen(false);
+    };
+
+    const syncMailFilterDraft = () => {
+        setMailSubjectDraft(mailSubject);
+        setMailEmailDraft(mailEmail);
+        setMailDateRangeDraft(datesFromApiBounds(mailStartDate, mailEndDate));
+        setMailFilterError('');
+    };
+
+    const toggleMailFilter = () => {
+        if (isMailFilterOpen) {
+            setIsMailFilterOpen(false);
+            return;
+        }
+        syncMailFilterDraft();
+        setIsMailFilterOpen(true);
+    };
+
+    const resetMailFilters = () => {
+        clearMailFiltersState();
         setMailPage(1);
-        setEmails([]);
-        setMailTotal(0);
-        setEmailError('');
-        setRuleConfigured(true);
-        setRuleMessage('');
+    };
+
+    const applyMailFilters = () => {
+        const nextSubject = mailSubjectDraft.trim();
+        const nextEmail = mailEmailDraft.trim();
+        const dates = mailDateRangeDraft.filter((date) => date instanceof Date && !Number.isNaN(date.getTime()));
+
+        let nextStart = '';
+        let nextEnd = '';
+        if (dates.length === 1) {
+            nextStart = toApiDate(dates[0]);
+        } else if (dates.length >= 2) {
+            nextStart = toApiDate(dates[0]);
+            nextEnd = toApiDate(dates[1]);
+        }
+
+        if (nextStart && nextEnd && nextStart > nextEnd) {
+            setMailFilterError('Start date cannot be after end date.');
+            return;
+        }
+
+        setMailFilterError('');
+        setMailSubject(nextSubject);
+        setMailEmail(nextEmail);
+        setMailStartDate(nextStart);
+        setMailEndDate(nextEnd);
+        setMailPage(1);
+        setIsMailFilterOpen(false);
     };
 
     const forgetGroup = (groupId: string) => {
@@ -484,7 +729,7 @@ const AdminAiRuleMail = () => {
         ? (ruleMessage || (view === 'groups'
             ? 'No rule is applied to this group.'
             : 'No default rule yet. Add one in Settings.'))
-        : mailQuery
+        : mailQuery || hasMailFilters
             ? 'No emails match this search.'
             : view === 'groups'
                 ? 'No emails in this group have broken the rule yet.'
@@ -493,7 +738,7 @@ const AdminAiRuleMail = () => {
     return (
         <div className={`admin-outside-mail ${isDetailOpen ? 'admin-outside-mail--detail' : ''}`}>
             <aside className="admin-outside-mail__users">
-                <div className="admin-outside-mail__user-search">
+                <div className={`admin-outside-mail__user-search${view === 'users' ? ' admin-outside-mail__user-search--filter' : ''}`} ref={userFilterRef}>
                     <img src={searchIcon} alt="" />
                     <input
                         type="search"
@@ -502,6 +747,91 @@ const AdminAiRuleMail = () => {
                         value={view === 'groups' ? groupSearch : userSearch}
                         onChange={(event) => (view === 'groups' ? setGroupSearch(event.target.value) : setUserSearch(event.target.value))}
                     />
+                    {view === 'users' && (
+                        <>
+                            <button
+                                type="button"
+                                className={`btn btnic btn-grey dropdown-toggle t-filter-btn hover-link admin-rule-user-filter-btn${isUserFilterOpen || hasUserFilters ? ' active' : ''}`}
+                                onClick={toggleUserFilter}
+                                aria-expanded={isUserFilterOpen}
+                                aria-label="Show search options"
+                            >
+                                <InteractiveIcon
+                                    defaultIcon={functionIcon}
+                                    hoverIcon={functionIconHover}
+                                    activeIcon=""
+                                    isActive={false}
+                                    alt=""
+                                    className="interactive-icon hover-image"
+                                    renderAs="img"
+                                    tooltip="Show search options"
+                                />
+                            </button>
+                            <div className={`dropdown-menu more-list admin-rule-user-filter-menu${isUserFilterOpen ? ' show' : ''}`}>
+                                <form
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        applyUserFilters();
+                                    }}
+                                >
+                                    <div className="filter-body">
+                                        <div className="form-group form-row">
+                                            <label className="control-label" htmlFor="ai-rule-user-group-filter">Group</label>
+                                            <div className="input-control">
+                                                <input
+                                                    id="ai-rule-user-group-filter"
+                                                    type="search"
+                                                    className="form-control"
+                                                    placeholder="Filter by group name"
+                                                    value={userGroupNameDraft}
+                                                    onChange={(event) => setUserGroupNameDraft(event.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="form-group form-row">
+                                            <label className="control-label" htmlFor="ai-rule-user-min-violations">Min violations</label>
+                                            <div className="input-control">
+                                                <input
+                                                    id="ai-rule-user-min-violations"
+                                                    type="number"
+                                                    className="form-control"
+                                                    min={0}
+                                                    step={1}
+                                                    inputMode="numeric"
+                                                    placeholder="At least"
+                                                    value={userMinViolationsDraft}
+                                                    onChange={(event) => setUserMinViolationsDraft(event.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="form-group form-row">
+                                            <label className="control-label" htmlFor="ai-rule-user-max-violations">Max violations</label>
+                                            <div className="input-control">
+                                                <input
+                                                    id="ai-rule-user-max-violations"
+                                                    type="number"
+                                                    className="form-control"
+                                                    min={0}
+                                                    step={1}
+                                                    inputMode="numeric"
+                                                    placeholder="At most"
+                                                    value={userMaxViolationsDraft}
+                                                    onChange={(event) => setUserMaxViolationsDraft(event.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                        {userFilterError && (
+                                            <p className="admin-rule-user-filter-error">{userFilterError}</p>
+                                        )}
+                                    </div>
+                                    <div className="filter-footer">
+                                        <button type="button" className="btn-new" onClick={resetUserFilters}>Reset</button>
+                                        <button type="submit" className="btn-new btn-new-bg">Search</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </>
+                    )}
                 </div>
                 <div className="admin-outside-mail__tabs admin-rule-view-tabs" role="tablist" aria-label="Violation list">
                     <button type="button" role="tab" aria-selected={view === 'users'} className={`admin-outside-mail__tab${view === 'users' ? ' active' : ''}`} onClick={() => changeView('users')}>
@@ -543,7 +873,9 @@ const AdminAiRuleMail = () => {
                     ) : usersError ? (
                         <p className="admin-outside-mail__empty">{usersError}</p>
                     ) : users.length === 0 ? (
-                        <p className="admin-outside-mail__empty">No users with violations</p>
+                        <p className="admin-outside-mail__empty">
+                            {hasUserFilters || userQuery ? 'No users match these filters' : 'No users with violations'}
+                        </p>
                     ) : (
                         users.map((user) => (
                             <button
@@ -558,6 +890,7 @@ const AdminAiRuleMail = () => {
                                     <span className="mail-received-subject">
                                         {user.email}
                                         {violationLabel(user.violationCount) ? ` · ${violationLabel(user.violationCount)}` : ''}
+                                        {user.groupName ? ` · ${user.groupName}` : ''}
                                     </span>
                                 </span>
                             </button>
@@ -637,7 +970,10 @@ const AdminAiRuleMail = () => {
                         </div>
                         <div className="admin-outside-mail__toolbar">
                             <div className="admin-outside-mail__toolbar-end">
-                                <div className="admin-outside-mail__email-search">
+                                <div
+                                    className={`admin-outside-mail__email-search${view === 'users' ? ' admin-outside-mail__email-search--filter' : ''}`}
+                                    ref={mailFilterRef}
+                                >
                                     <img src={searchIcon} alt="" />
                                     <input
                                         type="search"
@@ -646,6 +982,90 @@ const AdminAiRuleMail = () => {
                                         value={mailSearch}
                                         onChange={(event) => setMailSearch(event.target.value)}
                                     />
+                                    {view === 'users' && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                className={`btn btnic btn-grey dropdown-toggle t-filter-btn hover-link admin-rule-user-filter-btn${isMailFilterOpen || hasMailFilters ? ' active' : ''}`}
+                                                onClick={toggleMailFilter}
+                                                aria-expanded={isMailFilterOpen}
+                                                aria-label="Show search options"
+                                            >
+                                                <InteractiveIcon
+                                                    defaultIcon={functionIcon}
+                                                    hoverIcon={functionIconHover}
+                                                    activeIcon=""
+                                                    isActive={false}
+                                                    alt=""
+                                                    className="interactive-icon hover-image"
+                                                    renderAs="img"
+                                                    tooltip="Show search options"
+                                                />
+                                            </button>
+                                            <div className={`dropdown-menu more-list admin-rule-user-filter-menu admin-rule-mail-filter-menu${isMailFilterOpen ? ' show' : ''}`}>
+                                                <form
+                                                    onSubmit={(event) => {
+                                                        event.preventDefault();
+                                                        applyMailFilters();
+                                                    }}
+                                                >
+                                                    <div className="filter-body">
+                                                        <div className="form-group form-row">
+                                                            <label className="control-label" htmlFor="ai-rule-mail-subject-filter">Subject</label>
+                                                            <div className="input-control">
+                                                                <input
+                                                                    id="ai-rule-mail-subject-filter"
+                                                                    type="search"
+                                                                    className="form-control"
+                                                                    placeholder="Filter by subject"
+                                                                    value={mailSubjectDraft}
+                                                                    onChange={(event) => setMailSubjectDraft(event.target.value)}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div className="form-group form-row">
+                                                            <label className="control-label" htmlFor="ai-rule-mail-email-filter">Email</label>
+                                                            <div className="input-control">
+                                                                <input
+                                                                    id="ai-rule-mail-email-filter"
+                                                                    type="search"
+                                                                    className="form-control"
+                                                                    placeholder="Sender or receiver"
+                                                                    value={mailEmailDraft}
+                                                                    onChange={(event) => setMailEmailDraft(event.target.value)}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div className="form-group form-row">
+                                                            <label className="control-label">Date</label>
+                                                            <div className="input-icon-add">
+                                                                <img src={dateIcon} alt="" className="input-icon-1" />
+                                                                <Suspense fallback={<input className="form-control" placeholder="Loading date picker..." readOnly />}>
+                                                                    <Flatpickr
+                                                                        value={mailDateRangeDraft}
+                                                                        onChange={(dates, _dateStr, instance) => {
+                                                                            setMailDateRangeDraft(dates);
+                                                                            if (dates.length === 2) instance.close();
+                                                                        }}
+                                                                        options={mailFilterDateOptions}
+                                                                        className="form-control DateRangePickerStaticTop"
+                                                                        placeholder="Select date range"
+                                                                    />
+                                                                </Suspense>
+                                                            </div>
+                                                        </div>
+                                                        {mailFilterError && (
+                                                            <p className="admin-rule-user-filter-error">{mailFilterError}</p>
+                                                        )}
+                                                    </div>
+                                                    <div className="filter-footer">
+                                                        <button type="button" className="btn-new" onClick={resetMailFilters}>Reset</button>
+                                                        <button type="submit" className="btn-new btn-new-bg">Search</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
                                 <div className="admin-page-size">
                                     <div className="input-control" style={{ width: '68px' }}>

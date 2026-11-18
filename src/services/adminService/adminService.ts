@@ -116,12 +116,38 @@ interface GetOutsideMailUsersParams {
     limit?: number;
 }
 
+interface GetAiRuleUsersParams {
+    search?: string;
+    page?: number;
+    limit?: number;
+    groupName?: string;
+    violations?: number;
+    minViolations?: number;
+    maxViolations?: number;
+}
+
 interface GetOutsideMailParams {
     userId: string;
     type: OutsideMailType;
     search?: string;
     page?: number;
     limit?: number;
+    domain?: string;
+    address?: string;
+    subject?: string;
+    startDate?: string;
+    endDate?: string;
+}
+
+interface GetAiRuleMailParams {
+    userId: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    subject?: string;
+    email?: string;
+    startDate?: string;
+    endDate?: string;
 }
 
 interface GetOutOfHoursMailParams {
@@ -130,6 +156,9 @@ interface GetOutOfHoursMailParams {
     search?: string;
     page?: number;
     limit?: number;
+    subject?: string;
+    startDate?: string;
+    endDate?: string;
 }
 
 async function adminGetUserList({ page, limit, standardHoursEnabled, search }: GetUserListParams) {
@@ -219,10 +248,32 @@ async function adminGetOutsideMailUsers({ search, page = 1, limit = 50 }: GetOut
     }
 }
 
-async function adminGetOutsideMail({ userId, type, search = '', page = 1, limit = 25 }: GetOutsideMailParams) {
+async function adminGetOutsideMail({
+    userId,
+    type,
+    search = '',
+    page = 1,
+    limit = 25,
+    domain,
+    address,
+    subject,
+    startDate,
+    endDate,
+}: GetOutsideMailParams) {
     try {
         const response = await getData('admin/getOutsideMail', {
-            params: { userId, type, search, page, limit },
+            params: {
+                userId,
+                type,
+                search,
+                page,
+                limit,
+                ...(domain ? { domain } : {}),
+                ...(address ? { address } : {}),
+                ...(subject ? { subject } : {}),
+                ...(startDate ? { startDate } : {}),
+                ...(endDate ? { endDate } : {}),
+            },
         });
         return response;
     } catch (error: any) {
@@ -270,11 +321,23 @@ async function adminSaveUserStandardHours(payload: SaveUserStandardHoursPayload)
     }
 }
 
-async function adminGetAiRuleUsers({ search, page = 1, limit = 50 }: GetOutsideMailUsersParams = {}) {
+async function adminGetAiRuleUsers({
+    search,
+    page = 1,
+    limit = 50,
+    groupName,
+    violations,
+    minViolations,
+    maxViolations,
+}: GetAiRuleUsersParams = {}) {
     try {
         const response = await getData('admin/getAiRuleUsers', {
             params: {
                 ...(search ? { search } : {}),
+                ...(groupName ? { groupName } : {}),
+                ...(typeof violations === 'number' && Number.isFinite(violations) ? { violations } : {}),
+                ...(typeof minViolations === 'number' && Number.isFinite(minViolations) ? { minViolations } : {}),
+                ...(typeof maxViolations === 'number' && Number.isFinite(maxViolations) ? { maxViolations } : {}),
                 page,
                 limit,
             },
@@ -290,10 +353,23 @@ async function adminGetAiRuleMail({
     search = '',
     page = 1,
     limit = 25,
-}: Omit<GetOutsideMailParams, 'type'>) {
+    subject,
+    email,
+    startDate,
+    endDate,
+}: GetAiRuleMailParams) {
     try {
         const response = await getData('admin/getAiRuleMail', {
-            params: { userId, search, page, limit },
+            params: {
+                userId,
+                search,
+                page,
+                limit,
+                ...(subject ? { subject } : {}),
+                ...(email ? { email } : {}),
+                ...(startDate ? { startDate } : {}),
+                ...(endDate ? { endDate } : {}),
+            },
         });
         return response;
     } catch (error: any) {
@@ -318,10 +394,22 @@ async function adminGetOutOfHoursMail({
     search = '',
     page = 1,
     limit = 25,
+    subject,
+    startDate,
+    endDate,
 }: GetOutOfHoursMailParams) {
     try {
         const response = await getData('admin/getOutOfHoursMail', {
-            params: { userId, type, search, page, limit },
+            params: {
+                userId,
+                type,
+                search,
+                page,
+                limit,
+                ...(subject ? { subject } : {}),
+                ...(startDate ? { startDate } : {}),
+                ...(endDate ? { endDate } : {}),
+            },
         });
         return response;
     } catch (error: any) {
