@@ -1,4 +1,5 @@
 import { clearAllToasts, showError, suppressAllToasts } from '@components/ui/toast/toastNotification';
+import { getTenant } from '@utils/tenantUtil';
 import axios from 'axios';
 
 // Network error notification throttling
@@ -130,6 +131,10 @@ const ApiInterceptor = {
     localStorage.removeItem('username');
     localStorage.removeItem('userId');
     localStorage.removeItem('id');
+    // Org workspace keys
+    localStorage.removeItem('ms_org_slug');
+    localStorage.removeItem('ms_onboarding_required');
+    localStorage.removeItem('ms_org_name');
     sessionStorage.removeItem('activeAccountId');
     sessionStorage.removeItem('activeAccountEmail');
   },
@@ -147,7 +152,11 @@ const ApiInterceptor = {
   }
 };
 
-const isAdminApiRequest = (url = '') => /(^|\/)admin(\/|$)/.test(url);
+// Matches routes that belong to the BACKEND admin panel:
+//   admin/login, admin/dashboard, admin/users, admin/loginAdminAsUser …
+// Must NOT match org-scoped routes like org/admin/users, org/admin/users/bulk, etc.
+// Rule: the path must start with "admin" (after stripping a leading slash).
+const isAdminApiRequest = (url = '') => /^(\/)?admin(\/|$)/.test(url.replace(/^\//, ''));
 
 // Exact credential login only — must NOT match loginAdminAsUser
 const isCredentialLoginRequest = (url = '') =>
@@ -194,25 +203,50 @@ const redirectToLogin = (isAdmin: boolean) => {
 // Initialize the interceptor
 ApiInterceptor.init();
 
-// Request Interceptor (attach token)
-api.interceptors.request.use(
-  (config: any) => {
-    const url = config.url || '';
-    const isFormData = typeof FormData !== 'undefined' && config.data instanceof FormData;
+// ─── Mode 3: X-Org-Slug header ───────────────────────────────────────────────
+// Prefer getTenant() (hostname / VITE_FALLBACK_TENANT).
+// On personal hosts (enliven.localhost, bare localhost) getTenant() is null —
+// do NOT send a stale ms_org_slug from a previous org session.
+// ms_org_slug is only used as a last resort when getTenant() is null AND the
+// host has no subdomain (bare IP), for manual org-slug login during LAN testing.
+const attachOrgSlugHeader = (config: any) => {
+  const fromHost = getTenant();
+  const host = window.location.hostname.toLowerCase();
+  const rootDomain = ((import.meta.env.VITE_TENANT_ROOT_DOMAIN as string | undefined) || '').trim().toLowerCase();
+  const onPersonalHost =
+    host === 'localhost' ||
+    host === rootDomain ||
+    (rootDomain && host === `enliven.${rootDomain}`) ||
+    host === 'enliven.localhost';
 
+  const orgSlug = fromHost || (onPersonalHost ? null : localStorage.getItem('ms_org_slug'));
+  if (!orgSlug) return;
+  if (typeof config.headers?.set === 'function') {
+    config.headers.set('X-Org-Slug', orgSlug);
+  } else {
+    config.headers = { ...config.headers, 'X-Org-Slug': orgSlug };
+  }
+};
+
+// Request Interceptor (attach token)
+api.interceptors.request.use(                         
+  (config: any) => {
+    const url = config.url || '';                
+    const isFormData = typeof FormData !== 'undefined' && config.data instanceof FormData;
+                   
     // Admin APIs (including loginAdminAsUser) must use adminToken, not user token
     const token = isAdminApiRequest(url)
-      ? localStorage.getItem('adminToken')
+      ? localStorage.getItem('adminToken')                    
       : localStorage.getItem('token');
 
-    if (isFormData && config.headers) {
-      if (typeof config.headers.delete === 'function') {
-        config.headers.delete('Content-Type');
-      } else {
-        delete config.headers['Content-Type'];
+    if (isFormData && config.headers) {          
+      if (typeof config.headers.delete === 'function') {    
+        config.headers.delete('Content-Type');   
+      } else {                                      
+        delete config.headers['Content-Type'];      
         delete config.headers['content-type'];
       }
-    }
+    } 
 
     if (token) {
       if (typeof config.headers?.set === 'function') {
@@ -235,6 +269,11 @@ api.interceptors.request.use(
           'x-active-account-id': _activeAccountId,
         };
       }
+    }
+
+    // Local dev Mode 3: attach X-Org-Slug for all non-admin requests
+    if (!isAdminApiRequest(url)) {
+      attachOrgSlugHeader(config);
     }
 
     return config;
@@ -296,8 +335,8 @@ api.interceptors.response.use(
 
     const url = error.config?.url || '';
     const method = error.config?.method || '';
-    const isAuthFormRequest =
-      isCredentialLoginRequest(url) ||
+    const isAuthFormRequest =  
+      isCredentialLoginRequest(url) ||  
       isLoginAsUserRequest(url) ||
       isAccountLinkPostRequest(url, method);
 
@@ -349,7 +388,7 @@ api.interceptors.response.use(
       ...error.response.data,
       message: getErrorMessage(error.response.data, 'Something went wrong'),
       statusCode:
-        error.response.data?.statusCode ||
+        error.response.data?.statusCode ||      
         error.response.status,
     });
   }
@@ -381,6 +420,11 @@ export const putData = async <T = any>(endpoint: string, data: any, config?: any
 
 export const deleteData = async <T = any>(endpoint: string, data: any): Promise<T> => {
   const response = await api.delete(endpoint, { data });
+  return response.data;
+};
+
+export const patchData = async <T = any>(endpoint: string, data: any, config?: any): Promise<T> => {
+  const response = await api.patch(endpoint, data, config);
   return response.data;
 };
 

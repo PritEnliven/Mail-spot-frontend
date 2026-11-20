@@ -109,10 +109,12 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
                     bodyText: next.bodyText || current.bodyText,
                     date: next.date || current.date,
                 }));
-            } catch (error) {
+            }                                                   
+            catch (error) {
                 console.error('Failed to load AI rule email', error);
                 if (!cancelled) setBodyError('This email could not be loaded.');
-            } finally {
+            } 
+            finally {
                 if (!cancelled) setLoading(false);
             }
         };
@@ -121,11 +123,11 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
             cancelled = true;
         };
     }, [userId, email.id]);
-
+                                                                
     const htmlBody = looksLikeHtml(detail.body) ? detail.body : '';
     const plainBody = detail.bodyText || (!htmlBody ? detail.body : '');
 
-    return (
+    return (                                                     
         <BaseModal
             isOpen
             onClose={onClose} 
@@ -160,7 +162,7 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
                             <button type="button" className="btn-close hover-link btn icon-hover-effect" onClick={onClose} aria-label="Close">
                                 <InteractiveIcon
                                     defaultIcon={closeIcon}
-                                    hoverIcon={closeIconHover}
+                                    hoverIcon={closeIconHover}    
                                     activeIcon=""
                                     isActive={false}
                                     alt=""
@@ -181,10 +183,10 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
                                 {loading && !plainBody && !htmlBody ? (
                                     <p className="admin-outside-mail-dialog__status">Loading email…</p>
                                 ) : htmlBody ? (
-                                    <EmailBody html={htmlBody} />
-                                ) : plainBody ? (
+                                    <EmailBody html={htmlBody} />                               
+                                ) : plainBody ? (              
                                     <p className="admin-outside-mail-dialog__plain">{plainBody}</p>
-                                ) : (
+                                ) : (                           
                                     <p className="admin-outside-mail-dialog__status">
                                         {bodyError || 'No message body is stored for this email.'}
                                     </p>

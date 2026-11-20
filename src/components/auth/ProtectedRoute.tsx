@@ -23,6 +23,13 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     );
   }
 
+  // If the user has not completed onboarding (org-invited users),
+  // block access to the main app and redirect to the onboarding flow.
+  const onboardingRequired = localStorage.getItem('ms_onboarding_required') === 'true';
+  if (onboardingRequired) {
+    return <Navigate to="/register" replace state={{ from: location }} />;
+  }
+
   return <>{children}</>;
 };
 

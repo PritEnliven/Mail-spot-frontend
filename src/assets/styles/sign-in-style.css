@@ -541,32 +541,35 @@ hr {
 }
 
 
-/* .register .power-add {
+.register .power-add {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
     flex-direction: column;
-} */
+    height: 100vh;
+    overflow: hidden;
+}
 
 .register .power-by-box {
     padding: 20px;
-}
-/* .login-box-main-wrapper-register{
-    height: calc(100dvh - 80px);
-} */
-
-.login-main-right-section{
-     height: calc(100dvh - 211px);
-     
+    flex-shrink: 0;
 }
 
-/* .register .login-main-right-section{
-    height: calc(100dvh - 211px);
-    align-items: center;
-     overflow: auto;
-} */
-.login-box-main{
-    max-height: 500px;
+.register .login-box-main-wrapper-register {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.register .login-main-right-section {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    overflow: auto;
+}
+
+.login-box-main {
+    max-height: none;
     margin: auto !important;
     display: flex;
     flex-direction: column;

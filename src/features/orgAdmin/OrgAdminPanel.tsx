@@ -1,0 +1,770 @@
+import { showError, showSuccess } from "@components/ui/toast/toastNotification";
+import { useAuth } from "@context/AuthContext";
+import {
+  addOrgUser,
+  bulkAddOrgUsers,
+  changeOrgUserRole,
+  getOrgDefaults,
+  getOrgUsers,
+  removeOrgUser,
+  type OrgDefaults,
+  type OrgMember,
+} from "@services/org/orgAdminService";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+// ─── Shared style helpers ─────────────────────────────────────────────────────
+
+const Badge = ({
+  children,
+  color,
+}: {
+  children: React.ReactNode;
+  color: "blue" | "green" | "gray" | "red" | "orange";
+}) => {
+  const colorMap: Record<string, React.CSSProperties> = {
+    blue:   { background: "#dbeafe", color: "#1d4ed8" },
+    green:  { background: "#dcfce7", color: "#166534" },
+    gray:   { background: "#f3f4f6", color: "#374151" },
+    red:    { background: "#fee2e2", color: "#b91c1c" },
+    orange: { background: "#ffedd5", color: "#c2410c" },
+  };
+  return (
+    <span style={{ ...colorMap[color], borderRadius: 6, padding: "2px 8px", fontSize: "0.72rem", fontWeight: 600, display: "inline-block" }}>
+      {children}
+    </span>
+  );
+};
+
+const Field = ({
+  label,
+  required,
+  error,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  error?: string;
+  children: React.ReactNode;
+}) => (
+  <div className="form-group mb-3">
+    <label className={`control-label${required ? " required" : ""}`} style={{ display: "block", marginBottom: 4, fontSize: "0.82rem", fontWeight: 500 }}>
+      {label}
+    </label>
+    {children}
+    {error && <span className="invalid-feedback" style={{ display: "block" }}>{error}</span>}
+  </div>
+);
+
+const Input = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
+  <input {...props} className={`form-control${props.className ? " " + props.className : ""}`} />
+);
+
+const Select = ({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { label: string; value: string }[] }) => (
+  <select className="form-control" value={value} onChange={e => onChange(e.target.value)} style={{ height: 38 }}>
+    {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+  </select>
+);
+
+const SECURE_OPTIONS = [
+  { label: "SSL / TLS (recommended)", value: "tls" },
+  { label: "STARTTLS", value: "starttls" },
+  { label: "None", value: "none" },
+];
+
+const SectionTitle = ({ children }: { children: React.ReactNode }) => (
+  <p style={{ fontSize: "0.75rem", fontWeight: 700, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.06em", margin: "16px 0 8px", borderBottom: "1px solid #f3f4f6", paddingBottom: 4 }}>
+    {children}
+  </p>
+);
+
+// ─── Add User Modal ───────────────────────────────────────────────────────────
+
+interface AddUserModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+interface ImapForm { imapHost: string; imapPort: string; imapSecureType: string; appPassword: string }
+interface SmtpForm  { smtpHost: string; smtpPort: string; smtpSecureType: string; smtpUsername: string; smtpPassword: string }
+
+const emptyImap = (): ImapForm => ({ imapHost: "", imapPort: "993",  imapSecureType: "tls", appPassword: "" });
+const emptySmtp = (): SmtpForm  => ({ smtpHost: "", smtpPort: "465",  smtpSecureType: "tls", smtpUsername: "", smtpPassword: "" });
+
+const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) => {
+  const [email, setEmail]       = useState("");
+  const [username, setUsername] = useState("");
+  const [imap, setImap]         = useState<ImapForm>(emptyImap());
+  const [smtp, setSmtp]         = useState<SmtpForm>(emptySmtp());
+  const [loading, setLoading]   = useState(false);
+  const [defaultsLoading, setDefaultsLoading] = useState(false);
+  const [errors, setErrors]     = useState<Record<string, string>>({});
+  const [showPwd, setShowPwd]   = useState(false);
+  const [showSmtpPwd, setShowSmtpPwd] = useState(false);
+
+  // Fetch org defaults when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    setDefaultsLoading(true);
+    getOrgDefaults()
+      .then((res: any) => {
+        // Response shape: { statusCode, data: { success, imap, smtp } }
+        const d: OrgDefaults | undefined = res?.data ?? res;
+        if (d?.imap && d?.smtp) {
+          setImap(prev => ({
+            ...prev,
+            imapHost:       d.imap.imapHost       ?? prev.imapHost,
+            imapPort:       String(d.imap.imapPort ?? prev.imapPort),
+            imapSecureType: d.imap.imapSecureType  ?? prev.imapSecureType,
+          }));
+          setSmtp(prev => ({
+            ...prev,
+            smtpHost:       d.smtp.smtpHost        ?? prev.smtpHost,
+            smtpPort:       String(d.smtp.smtpPort  ?? prev.smtpPort),
+            smtpSecureType: d.smtp.smtpSecureType   ?? prev.smtpSecureType,
+          }));
+        }
+      })
+      .finally(() => setDefaultsLoading(false));
+  }, [isOpen]);
+
+  const reset = () => {
+    setEmail(""); setUsername(""); setImap(emptyImap()); setSmtp(emptySmtp());
+    setErrors({}); setShowPwd(false); setShowSmtpPwd(false);
+  };
+
+  const handleClose = () => { reset(); onClose(); };
+
+  // Did the admin fill in IMAP or SMTP? (determines if we include the blocks)
+  const hasImapData = imap.appPassword.trim() || imap.imapHost.trim();
+  const hasSmtpData = smtp.smtpPassword.trim() || smtp.smtpHost.trim();
+
+  const validate = (): boolean => {
+    const e: Record<string, string> = {};
+    if (!email.trim()) e.email = "Email is required";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "Invalid email";
+    if (hasImapData) {
+      if (!imap.imapHost.trim()) e.imapHost = "IMAP host is required when providing credentials";
+      if (!imap.appPassword.trim()) e.appPassword = "App password is required";
+    }
+    if (hasSmtpData) {
+      if (!smtp.smtpHost.trim()) e.smtpHost = "SMTP host is required when providing credentials";
+      if (!smtp.smtpPassword.trim()) e.smtpPassword = "SMTP password is required";
+    }
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setLoading(true);
+    try {
+      const payload: any = {
+        email: email.trim(),
+        username: username.trim() || undefined,
+      };
+
+      // Include imap/smtp only when the admin provided credentials
+      if (hasImapData && imap.appPassword.trim()) {
+        payload.imap = {
+          imapHost:       imap.imapHost.trim(),
+          imapPort:       Number(imap.imapPort) || 993,
+          imapSecureType: imap.imapSecureType,
+          appPassword:    imap.appPassword.trim(),
+        };
+      }
+      if (hasSmtpData && smtp.smtpPassword.trim()) {
+        payload.smtp = {
+          smtpHost:       smtp.smtpHost.trim(),
+          smtpPort:       Number(smtp.smtpPort) || 465,
+          smtpSecureType: smtp.smtpSecureType,
+          smtpUsername:   smtp.smtpUsername.trim() || email.trim(),
+          smtpPassword:   smtp.smtpPassword.trim(),
+        };
+      }
+
+      const res = await addOrgUser(payload);
+      if (res?.success || res?.statusCode === 201) {
+        const preConfigured = !!(payload.imap && payload.smtp);
+        showSuccess(preConfigured
+          ? "User added. Mailbox pre-configured — they can sign in directly."
+          : "User added. Welcome email sent — they'll set up their mailbox on first sign-in.");
+        reset();
+        onSuccess();
+        onClose();
+      } else if (res?.statusCode === 409) {
+        showError("This user is already a member.");
+      } else {
+        showError(res?.message || res?.data?.error || "Failed to add user");
+      }
+    } catch (err: any) {
+      showError(err?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal show d-block" style={{ background: "rgba(0,0,0,0.45)", zIndex: 1055 }}>
+      <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" style={{ maxWidth: 520 }}>
+        <div className="modal-content">
+          <div className="modal-header">
+            <h5 className="modal-title">Add User</h5>
+            <button type="button" className="btn-close" onClick={handleClose} />
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="modal-body" style={{ maxHeight: "70vh", overflowY: "auto" }}>
+
+              {/* ── Basic info ── */}
+              <SectionTitle>Account</SectionTitle>
+              <Field label="Email" required error={errors.email}>
+                <Input type="email" placeholder="alice@example.com" value={email}
+                  onChange={e => { setEmail(e.target.value); setErrors(p => ({ ...p, email: "" })); }} />
+              </Field>
+              <Field label="Username (optional)">
+                <Input type="text" placeholder="alice" value={username}
+                  onChange={e => setUsername(e.target.value)} />
+              </Field>
+
+              {/* ── IMAP ── */}
+              <SectionTitle>
+                IMAP Configuration
+                <span style={{ marginLeft: 6, fontWeight: 400, fontSize: "0.72rem", textTransform: "none", color: "#9ca3af" }}>
+                  — optional. Leave blank to let user configure on first sign-in.
+                </span>
+              </SectionTitle>
+              {defaultsLoading && (
+                <p style={{ fontSize: "0.78rem", color: "#6b7280" }}>Loading defaults…</p>
+              )}
+
+              <div style={{ display: "flex", gap: 10 }}>
+                <div style={{ flex: 2 }}>
+                  <Field label="IMAP Host" error={errors.imapHost}>
+                    <Input type="text" placeholder="imap.example.com" value={imap.imapHost}
+                      onChange={e => { setImap(p => ({ ...p, imapHost: e.target.value })); setErrors(p => ({ ...p, imapHost: "" })); }} />
+                  </Field>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Field label="Port">
+                    <Input type="number" placeholder="993" value={imap.imapPort}
+                      onChange={e => setImap(p => ({ ...p, imapPort: e.target.value }))} />
+                  </Field>
+                </div>
+              </div>
+
+              <Field label="Security Type">
+                <Select value={imap.imapSecureType} onChange={v => setImap(p => ({ ...p, imapSecureType: v }))} options={SECURE_OPTIONS} />
+              </Field>
+
+              <Field label="App Password (IMAP)" error={errors.appPassword}>
+                <div style={{ position: "relative" }}>
+                  <Input type={showPwd ? "text" : "password"} placeholder="imap-app-password" value={imap.appPassword}
+                    style={{ paddingRight: 40 }}
+                    onChange={e => { setImap(p => ({ ...p, appPassword: e.target.value })); setErrors(p => ({ ...p, appPassword: "" })); }} />
+                  <button type="button" onClick={() => setShowPwd(v => !v)}
+                    style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#6b7280", fontSize: "0.78rem" }}>
+                    {showPwd ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </Field>
+
+              {/* ── SMTP ── */}
+              <SectionTitle>
+                SMTP Configuration
+                <span style={{ marginLeft: 6, fontWeight: 400, fontSize: "0.72rem", textTransform: "none", color: "#9ca3af" }}>
+                  — optional.
+                </span>
+              </SectionTitle>
+
+              <div style={{ display: "flex", gap: 10 }}>
+                <div style={{ flex: 2 }}>
+                  <Field label="SMTP Host" error={errors.smtpHost}>
+                    <Input type="text" placeholder="smtp.example.com" value={smtp.smtpHost}
+                      onChange={e => { setSmtp(p => ({ ...p, smtpHost: e.target.value })); setErrors(p => ({ ...p, smtpHost: "" })); }} />
+                  </Field>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Field label="Port">
+                    <Input type="number" placeholder="465" value={smtp.smtpPort}
+                      onChange={e => setSmtp(p => ({ ...p, smtpPort: e.target.value }))} />
+                  </Field>
+                </div>
+              </div>
+
+              <Field label="Security Type">
+                <Select value={smtp.smtpSecureType} onChange={v => setSmtp(p => ({ ...p, smtpSecureType: v }))} options={SECURE_OPTIONS} />
+              </Field>
+
+              <Field label="SMTP Username (defaults to email)">
+                <Input type="text" placeholder="alice@example.com" value={smtp.smtpUsername}
+                  onChange={e => setSmtp(p => ({ ...p, smtpUsername: e.target.value }))} />
+              </Field>
+
+              <Field label="SMTP Password" error={errors.smtpPassword}>
+                <div style={{ position: "relative" }}>
+                  <Input type={showSmtpPwd ? "text" : "password"} placeholder="smtp-password" value={smtp.smtpPassword}
+                    style={{ paddingRight: 40 }}
+                    onChange={e => { setSmtp(p => ({ ...p, smtpPassword: e.target.value })); setErrors(p => ({ ...p, smtpPassword: "" })); }} />
+                  <button type="button" onClick={() => setShowSmtpPwd(v => !v)}
+                    style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "#6b7280", fontSize: "0.78rem" }}>
+                    {showSmtpPwd ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </Field>
+
+              {/* Config hint */}
+              <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 8, padding: "10px 14px", fontSize: "0.78rem", color: "#0369a1", marginTop: 4 }}>
+                <strong>Tip:</strong> Providing IMAP &amp; SMTP passwords lets the user sign straight into their inbox.
+                Leaving them blank sends a welcome email asking the user to configure their mailbox on first sign-in.
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button type="button" className="btn-new" onClick={handleClose}>Cancel</button>
+              <button type="submit" className="btn-new btn-new-bg" disabled={loading}>
+                {loading ? "Adding…" : "Add User"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── CSV Import Modal ─────────────────────────────────────────────────────────
+
+interface CsvModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+}
+
+interface BulkResult {
+  added: Array<{ email: string; username: string; existing: boolean }>;
+  failed: Array<{ email: string; reason?: string }>;
+  message: string;
+}
+
+interface SharedServerForm {
+  imapHost: string; imapPort: string; imapSecureType: string;
+  smtpHost: string; smtpPort: string; smtpSecureType: string;
+}
+
+const emptyShared = (): SharedServerForm => ({
+  imapHost: "", imapPort: "993", imapSecureType: "tls",
+  smtpHost: "", smtpPort: "465", smtpSecureType: "tls",
+});
+
+const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) => {
+  const [file, setFile]         = useState<File | null>(null);
+  const [shared, setShared]     = useState<SharedServerForm>(emptyShared());
+  const [loading, setLoading]   = useState(false);
+  const [result, setResult]     = useState<BulkResult | null>(null);
+  const [defaultsLoading, setDefaultsLoading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  // Fetch org defaults when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    setDefaultsLoading(true);
+    getOrgDefaults()
+      .then((res: any) => {
+        // Response shape: { statusCode, data: { success, imap, smtp } }
+        const d: OrgDefaults | undefined = res?.data ?? res;
+        if (d?.imap && d?.smtp) {
+          setShared(prev => ({
+            ...prev,
+            imapHost:       d.imap.imapHost       ?? prev.imapHost,
+            imapPort:       String(d.imap.imapPort  ?? prev.imapPort),
+            imapSecureType: d.imap.imapSecureType  ?? prev.imapSecureType,
+            smtpHost:       d.smtp.smtpHost        ?? prev.smtpHost,
+            smtpPort:       String(d.smtp.smtpPort  ?? prev.smtpPort),
+            smtpSecureType: d.smtp.smtpSecureType  ?? prev.smtpSecureType,
+          }));
+        }
+      })
+      .finally(() => setDefaultsLoading(false));
+  }, [isOpen]);
+
+  const reset = () => {
+    setFile(null); setResult(null); setShared(emptyShared());
+    if (fileRef.current) fileRef.current.value = "";
+  };
+  const handleClose = () => { reset(); onClose(); };
+
+  const hasSharedServers = shared.imapHost.trim() || shared.smtpHost.trim();
+
+  const handleUpload = async () => {
+    if (!file) { showError("Please select a CSV file"); return; }
+    setLoading(true);
+    try {
+      const sharedPayload = hasSharedServers ? {
+        imapHost:       shared.imapHost.trim(),
+        imapPort:       Number(shared.imapPort) || 993,
+        imapSecureType: shared.imapSecureType,
+        smtpHost:       shared.smtpHost.trim(),
+        smtpPort:       Number(shared.smtpPort) || 465,
+        smtpSecureType: shared.smtpSecureType,
+      } : undefined;
+
+      const res = await bulkAddOrgUsers(file, sharedPayload);
+      if (res?.success) {
+        setResult({ added: res.added ?? [], failed: res.failed ?? [], message: res.message ?? "" });
+        onSuccess();
+      } else {
+        showError(res?.message || "Bulk import failed");
+      }
+    } catch (err: any) {
+      showError(err?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal show d-block" style={{ background: "rgba(0,0,0,0.45)", zIndex: 1055 }}>
+      <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" style={{ maxWidth: 560 }}>
+        <div className="modal-content">
+          <div className="modal-header">
+            <h5 className="modal-title">Import Users via CSV</h5>
+            <button type="button" className="btn-close" onClick={handleClose} />
+          </div>
+
+          <div className="modal-body" style={{ maxHeight: "75vh", overflowY: "auto" }}>
+            {!result ? (
+              <>
+                {/* ── Shared server settings ── */}
+                <SectionTitle>
+                  Shared Mail Server Settings
+                  <span style={{ marginLeft: 6, fontWeight: 400, fontSize: "0.72rem", textTransform: "none", color: "#9ca3af" }}>
+                    — optional. Applied to all imported users.
+                  </span>
+                </SectionTitle>
+                {defaultsLoading && <p style={{ fontSize: "0.78rem", color: "#6b7280" }}>Loading defaults…</p>}
+
+                <div style={{ display: "flex", gap: 10 }}>
+                  <div style={{ flex: 2 }}>
+                    <Field label="IMAP Host">
+                      <Input type="text" placeholder="imap.example.com" value={shared.imapHost}
+                        onChange={e => setShared(p => ({ ...p, imapHost: e.target.value }))} />
+                    </Field>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <Field label="Port">
+                      <Input type="number" placeholder="993" value={shared.imapPort}
+                        onChange={e => setShared(p => ({ ...p, imapPort: e.target.value }))} />
+                    </Field>
+                  </div>
+                </div>
+                <Field label="IMAP Security">
+                  <Select value={shared.imapSecureType} onChange={v => setShared(p => ({ ...p, imapSecureType: v }))} options={SECURE_OPTIONS} />
+                </Field>
+
+                <div style={{ display: "flex", gap: 10 }}>
+                  <div style={{ flex: 2 }}>
+                    <Field label="SMTP Host">
+                      <Input type="text" placeholder="smtp.example.com" value={shared.smtpHost}
+                        onChange={e => setShared(p => ({ ...p, smtpHost: e.target.value }))} />
+                    </Field>
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <Field label="Port">
+                      <Input type="number" placeholder="465" value={shared.smtpPort}
+                        onChange={e => setShared(p => ({ ...p, smtpPort: e.target.value }))} />
+                    </Field>
+                  </div>
+                </div>
+                <Field label="SMTP Security">
+                  <Select value={shared.smtpSecureType} onChange={v => setShared(p => ({ ...p, smtpSecureType: v }))} options={SECURE_OPTIONS} />
+                </Field>
+
+                {/* ── CSV file + format ── */}
+                <SectionTitle>CSV File</SectionTitle>
+                <p style={{ fontSize: "0.82rem", color: "#6b7280", marginBottom: 8 }}>
+                  Expected columns:
+                </p>
+                <pre style={{ background: "#f9fafb", borderRadius: 8, padding: "10px 14px", fontSize: "0.78rem", marginBottom: 12, border: "1px solid #e5e7eb", overflowX: "auto" }}>
+{`email,username,appPassword,smtpPassword
+alice@acme.com,alice,alice_imap_pass,alice_smtp_pass
+bob@acme.com,bob,bob_imap_pass,bob_smtp_pass
+charlie@acme.com`}
+                </pre>
+                <p style={{ fontSize: "0.75rem", color: "#9ca3af", marginBottom: 12 }}>
+                  <strong>appPassword</strong> = per-user IMAP app password &nbsp;|&nbsp;
+                  <strong>smtpPassword</strong> = per-user SMTP password &nbsp;|&nbsp;
+                  username, appPassword, smtpPassword are optional.
+                </p>
+
+                {hasSharedServers && (
+                  <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 8, padding: "10px 14px", fontSize: "0.78rem", color: "#0369a1", marginBottom: 12 }}>
+                    <strong>Server settings will be shared</strong> across all imported users.
+                    Per-user passwords come from the CSV columns.
+                  </div>
+                )}
+
+                <Field label="Select CSV File (.csv)">
+                  <input ref={fileRef} type="file" accept=".csv" className="form-control"
+                    onChange={e => setFile(e.target.files?.[0] ?? null)} />
+                </Field>
+              </>
+            ) : (
+              /* ── Results summary ── */
+              <div>
+                <p style={{ fontWeight: 600, marginBottom: 12, fontSize: "0.9rem" }}>{result.message}</p>
+                {result.added.length > 0 && (
+                  <div className="mb-3">
+                    <p style={{ color: "#166534", fontWeight: 600 }}>✓ Added: {result.added.length} users</p>
+                    <ul style={{ fontSize: "0.8rem", color: "#374151", paddingLeft: 20, margin: 0 }}>
+                      {result.added.map(u => (
+                        <li key={u.email}>
+                          {u.email}{u.username ? ` (${u.username})` : ""}
+                          {u.existing && <span style={{ color: "#6b7280", marginLeft: 4 }}>— already existed</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {result.failed.length > 0 && (
+                  <div>
+                    <p style={{ color: "#b91c1c", fontWeight: 600 }}>✗ Failed: {result.failed.length}</p>
+                    <ul style={{ fontSize: "0.8rem", color: "#374151", paddingLeft: 20, margin: 0 }}>
+                      {result.failed.map((f, i) => (
+                        <li key={i}>{f.email}{f.reason && <span style={{ color: "#6b7280" }}> — {f.reason}</span>}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="modal-footer">
+            <button type="button" className="btn-new" onClick={handleClose}>
+              {result ? "Close" : "Cancel"}
+            </button>
+            {!result && (
+              <button type="button" className="btn-new btn-new-bg"
+                onClick={handleUpload} disabled={loading || !file}>
+                {loading ? "Uploading…" : "Upload & Import"}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Confirm Remove Modal ─────────────────────────────────────────────────────
+
+const ConfirmRemoveModal = ({ isOpen, email, onConfirm, onCancel }: {
+  isOpen: boolean; email: string; onConfirm: () => void; onCancel: () => void;
+}) => {
+  if (!isOpen) return null;
+  return (
+    <div className="modal show d-block" style={{ background: "rgba(0,0,0,0.45)", zIndex: 1055 }}>
+      <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: 400 }}>
+        <div className="modal-content">
+          <div className="modal-header">
+            <h5 className="modal-title">Remove User</h5>
+            <button type="button" className="btn-close" onClick={onCancel} />
+          </div>
+          <div className="modal-body">
+            <p>Are you sure you want to remove <strong>{email}</strong> from this organization?</p>
+          </div>
+          <div className="modal-footer">
+            <button type="button" className="btn-new" onClick={onCancel}>Cancel</button>
+            <button type="button" className="btn-new"
+              style={{ background: "#fee2e2", color: "#b91c1c", borderColor: "#fca5a5" }}
+              onClick={onConfirm}>Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Main Admin Panel ─────────────────────────────────────────────────────────
+
+const OrgAdminPanel = () => {
+  const navigate = useNavigate();
+  const { isOrgAdmin, orgName, token } = useAuth();
+
+  const [users, setUsers]               = useState<OrgMember[]>([]);
+  const [loading, setLoading]           = useState(true);
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [csvModalOpen, setCsvModalOpen] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState<OrgMember | null>(null);
+
+  // Guard: only org admins can access this panel
+  useEffect(() => {
+    if (!token) { navigate("/login", { replace: true }); return; }
+    if (!isOrgAdmin) { navigate("/mail/INBOX", { replace: true }); }
+  }, [isOrgAdmin, token, navigate]);
+
+  const currentUserId = localStorage.getItem("id");
+
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await getOrgUsers();
+      if (res?.success) {
+        setUsers(res.users ?? []);
+      } else {
+        showError(res?.message || "Failed to load users");
+      }
+    } catch (err: any) {
+      showError(err?.message || "Failed to load users");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { if (isOrgAdmin) fetchUsers(); }, [isOrgAdmin, fetchUsers]);
+
+  const handleRemove = async () => {
+    if (!removeTarget) return;
+    try {
+      const res = await removeOrgUser(removeTarget.userId);
+      if (res?.success) {
+        showSuccess("User removed from organization.");
+        setRemoveTarget(null);
+        fetchUsers();
+      } else {
+        showError(res?.message || "Failed to remove user");
+        setRemoveTarget(null);
+      }
+    } catch (err: any) {
+      showError(err?.message || "Failed to remove user");
+      setRemoveTarget(null);
+    }
+  };
+
+  const handleRoleChange = async (userId: string, currentRole: 'admin' | 'member') => {
+    const newRole: 'admin' | 'member' = currentRole === 'admin' ? 'member' : 'admin';
+    try {
+      const res = await changeOrgUserRole(userId, newRole);
+      if (res?.success) {
+        showSuccess(`Role updated to "${newRole}".`);
+        fetchUsers();
+      } else {
+        showError(res?.message || "Failed to update role");
+      }
+    } catch (err: any) {
+      showError(err?.message || "Failed to update role");
+    }
+  };
+
+  if (!isOrgAdmin) return null;
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#f9fafb", padding: "32px 24px", fontFamily: "inherit" }}>
+
+      {/* Header */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 28, flexWrap: "wrap", gap: 12 }}>
+        <div>
+          <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "#111827", margin: 0 }}>
+            {orgName || "Organization"} — Admin Panel
+          </h1>
+          <p style={{ color: "#6b7280", fontSize: "0.84rem", margin: "4px 0 0" }}>Manage organization members</p>
+        </div>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button type="button" className="btn-new" onClick={() => navigate("/mail/INBOX")} style={{ fontSize: "0.82rem" }}>
+            ← Back to Inbox
+          </button>
+          <button type="button" className="btn-new btn-new-bg" onClick={() => setAddModalOpen(true)} style={{ fontSize: "0.82rem" }}>
+            + Add User
+          </button>
+          <button type="button" className="btn-new" onClick={() => setCsvModalOpen(true)}
+            style={{ fontSize: "0.82rem", background: "#f0f9ff", color: "#0369a1", borderColor: "#bae6fd" }}>
+            ⬆ Import CSV
+          </button>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div style={{ background: "#fff", borderRadius: 12, border: "1px solid #e5e7eb", overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}>
+        {loading ? (
+          <div style={{ padding: 48, textAlign: "center", color: "#6b7280" }}>Loading members…</div>
+        ) : users.length === 0 ? (
+          <div style={{ padding: 48, textAlign: "center", color: "#6b7280" }}>No members yet. Add someone to get started.</div>
+        ) : (
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>
+              <thead>
+                <tr style={{ background: "#f9fafb", borderBottom: "1px solid #e5e7eb" }}>
+                  {["Username", "Email", "Role", "Status", "Onboarding", "Added", "Actions"].map(h => (
+                    <th key={h} style={{ padding: "12px 16px", textAlign: "left", fontWeight: 600, color: "#374151", whiteSpace: "nowrap" }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {users.map(user => {
+                  const isSelf = user.userId === currentUserId;
+                  return (
+                    <tr key={user.membershipId} style={{ borderBottom: "1px solid #f3f4f6", background: isSelf ? "#fafffe" : "transparent" }}>
+                      <td style={{ padding: "12px 16px", fontWeight: 500, color: "#111827" }}>
+                        {user.username || "—"}
+                        {isSelf && <span style={{ marginLeft: 6, fontSize: "0.7rem", color: "#6b7280", fontWeight: 400 }}>(you)</span>}
+                      </td>
+                      <td style={{ padding: "12px 16px", color: "#374151" }}>{user.email}</td>
+                      <td style={{ padding: "12px 16px" }}>
+                        <Badge color={user.role === "admin" ? "blue" : "gray"}>{user.role}</Badge>
+                      </td>
+                      <td style={{ padding: "12px 16px" }}>
+                        <Badge color={user.status === "active" ? "green" : "red"}>{user.status}</Badge>
+                      </td>
+                      <td style={{ padding: "12px 16px" }}>
+                        <Badge color={user.onboardingComplete ? "green" : "orange"}>
+                          {user.onboardingComplete ? "Complete" : "Pending"}
+                        </Badge>
+                      </td>
+                      <td style={{ padding: "12px 16px", color: "#6b7280", whiteSpace: "nowrap" }}>
+                        {new Date(user.addedAt).toLocaleDateString()}
+                      </td>
+                      <td style={{ padding: "12px 16px" }}>
+                        <div style={{ display: "flex", gap: 8 }}>
+                          <button type="button" className="btn-new"
+                            style={{ fontSize: "0.75rem", padding: "4px 10px" }}
+                            onClick={() => handleRoleChange(user.userId, user.role)}
+                            title={`Change to ${user.role === "admin" ? "member" : "admin"}`}>
+                            → {user.role === "admin" ? "Member" : "Admin"}
+                          </button>
+                          <button type="button" className="btn-new"
+                            style={{ fontSize: "0.75rem", padding: "4px 10px", background: isSelf ? "#f3f4f6" : "#fee2e2", color: isSelf ? "#9ca3af" : "#b91c1c", borderColor: isSelf ? "#e5e7eb" : "#fca5a5", cursor: isSelf ? "not-allowed" : "pointer" }}
+                            disabled={isSelf}
+                            onClick={() => !isSelf && setRemoveTarget(user)}
+                            title={isSelf ? "You cannot remove yourself" : "Remove user"}>
+                            Remove
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
+      <AddUserModal  isOpen={addModalOpen} onClose={() => setAddModalOpen(false)} onSuccess={fetchUsers} />
+      <CsvImportModal isOpen={csvModalOpen} onClose={() => setCsvModalOpen(false)} onSuccess={fetchUsers} />
+      <ConfirmRemoveModal
+        isOpen={!!removeTarget} email={removeTarget?.email ?? ""}
+        onConfirm={handleRemove} onCancel={() => setRemoveTarget(null)}
+      />
+    </div>
+  );
+};
+
+export default OrgAdminPanel;

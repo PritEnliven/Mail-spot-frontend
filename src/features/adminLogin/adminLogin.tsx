@@ -132,11 +132,13 @@ const LoginPage = () => {
                                             </div>
                                         </div>
                                     </div>
+
                                     {errors.password &&
-                                        <span className="invalid-feedback" style={{ display: 'block' }}>
+                                        <span className="invalid-feedback" style={{ display: 'block' }}>            
                                             {errors.password.message}
                                         </span>
                                     }
+
                                 </div>
                                 <div className="login-btn">
                                     <SubmitButton
@@ -149,8 +151,8 @@ const LoginPage = () => {
                         </div>
                     </div>
                     <div className="power-by-box">
-                        <span className="powered-sec">
-                            Powered by
+                        <span className="powered-sec">                     
+                            Powered by                              
                             <a href="#" className="ms-2">
                                 <img src={enlivenLogo} alt="" />
                             </a>

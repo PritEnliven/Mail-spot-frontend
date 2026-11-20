@@ -2,6 +2,7 @@ import Select2Wrapper from "@components/ui/form/Select2Wrapper";
 import SubmitButton from "@components/ui/form/SubmitButton";
 import { showError, showSuccess } from "@components/ui/toast/toastNotification";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useAuth } from "@context/AuthContext";
 import chevronLeftIconBig from "@images/chevron-left-icon-big.svg";
 import enlivenLogo from "@images/enliven-logo.svg";
 import errorIcon16 from "@images/error-icon-16.svg";
@@ -48,15 +49,31 @@ const stepTitles: Record<Step, string> = {
   4: "Account Created",
 };
 
+const orgOnboardingStepTitles: Record<Step, string> = {
+  1: "IMAP Configuration",
+  2: "IMAP Configuration",
+  3: "SMTP Configuration",
+  4: "Account Setup Complete",
+};
+
 const RegisterPage = () => {
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState<Step>(STEPS.BASIC);
+  const { setAuth, currentOrgSlug } = useAuth();
+  const isOrgOnboarding = localStorage.getItem('ms_onboarding_required') === 'true';
+  const [currentStep, setCurrentStep] = useState<Step>(
+    // Skip the basic info step for org-invited users (email/password already set)
+    isOrgOnboarding ? STEPS.IMAP : STEPS.BASIC
+  );
 
   const [showPassword, setShowPassword] = useState(false);
   const [showImapPassword, setShowImapPassword] = useState(false);
   const [showSmtpPassword, setShowSmtpPassword] = useState(false);
   const [, setLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Loading data, please wait...");
+
+  // For org-invited users, seed the email fields from localStorage so they
+  // don't go blank (Step 1 is skipped, so the user never types them).
+  const storedEmail = isOrgOnboarding ? (localStorage.getItem("email") || "") : "";
 
   const {
     control,
@@ -72,13 +89,13 @@ const RegisterPage = () => {
     reValidateMode: "onChange",
     defaultValues: {
       name: "",
-      email: "",
+      email: storedEmail,
       password: "",
-      imapEmail: "",
+      imapEmail: storedEmail,
       imapPassword: "",
       imapServer: "",
       imapPort: "",
-      smtpUsername: "",
+      smtpUsername: storedEmail,
       smtpPassword: "",
       smtpHost: "",
       smtpPort: "",
@@ -102,11 +119,18 @@ const RegisterPage = () => {
     const v = getValues();
     const smtpPassword = v.smtpPassword?.trim() ? v.smtpPassword : (v.imapPassword ?? "");
 
+    // For org-invited users Step 1 (basic info) is skipped, so the form fields
+    // email/name/password are never filled. Read them from localStorage instead.
+    const resolvedEmail = v.email?.trim() || localStorage.getItem("email") || "";
+    const resolvedName  = v.name?.trim()  || localStorage.getItem("username") || "";
+    // platformPassword is optional for org users per the API spec
+    const resolvedPlatformPassword = v.password?.trim() || "";
+
     return {
       email: {
-        email: v.email,
-        name: v.name,
-        platformPassword: v.password,
+        email: resolvedEmail,
+        name: resolvedName,
+        platformPassword: resolvedPlatformPassword,
       },
       imap: {
         imapPassword: v.imapPassword ?? "",
@@ -150,17 +174,29 @@ const RegisterPage = () => {
       }
 
       const registerRes = await registerUser(payload);
+      // complete-onboarding returns statusCode 200; add-user also returns 200
       if (registerRes?.statusCode !== 200) {
-        showError(registerRes?.data?.error || "Registration failed");
+        showError(registerRes?.data?.error || registerRes?.message || "Registration failed");
         return;
       }
       else {
         showSuccess("Registration successful");
       }
 
-      const { token, email } = registerRes.data;
+      const resData = registerRes.data ?? registerRes;
+      const { token, email } = resData;
       localStorage.setItem("token", token);
       localStorage.setItem("email", email);
+
+      // For org-invited users: update AuthContext with new token (onboardingRequired cleared)
+      if (isOrgOnboarding) {
+        setAuth({
+          token,
+          orgSlug: currentOrgSlug,
+          onboardingRequired: false,
+          orgName: resData.orgName ?? localStorage.getItem('ms_org_name'),
+        });
+      }
 
       setCurrentStep(STEPS.SUCCESS);
 
@@ -184,7 +220,7 @@ const RegisterPage = () => {
       }
 
       setTimeout(() => {
-        window.location.href = "/home";
+        window.location.href = "/mail/INBOX";
       }, 2000);
     } catch (err) {
       console.error(err);
@@ -211,7 +247,15 @@ const RegisterPage = () => {
 
       setCurrentStep(STEPS.IMAP);
       return;
-    } else if (currentStep === STEPS.IMAP) {
+    }
+
+    if (currentStep === STEPS.IMAP) {
+      // For org onboarding, pre-fill email from localStorage if not already set
+      if (isOrgOnboarding && !getValues("imapEmail")) {
+        const storedEmail = localStorage.getItem("email") || "";
+        setValue("imapEmail", storedEmail);
+        setValue("smtpUsername", storedEmail);
+      }
       isValid = await trigger(["imapEmail", "imapPassword", "imapServer", "imapPort", "secureType"]);
       if (!isValid) return;
 
@@ -249,7 +293,7 @@ const RegisterPage = () => {
             <ol className="breadcrumb">
               <li className="breadcrumb-item">Register</li>
               <li className="breadcrumb-item active" aria-current="page" id="stepTitle">
-                {stepTitles[currentStep]}
+                {isOrgOnboarding ? orgOnboardingStepTitles[currentStep] : stepTitles[currentStep]}
               </li>
             </ol>
           </nav>

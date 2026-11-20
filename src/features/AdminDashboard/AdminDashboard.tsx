@@ -236,6 +236,8 @@ const AdminDashboard = () => {
             minWidth: 120,
             maxWidth: 140,
             flex: 0,
+            pinned: 'right',
+            lockPinned: true,
             cellRenderer: (params: any) => (
                 <ActionCell
                     id={params.data.id}

@@ -337,9 +337,9 @@ const AdminOutOfHoursMail = () => {
                 setConfigured(isConfigured);
                 setConfigMessage(
                     typeof payload.message === 'string' && payload.message.trim()
-                        ? payload.message.trim()
-                        : (isConfigured ? '' : NOT_CONFIGURED_MESSAGE),
-                );
+                        ? payload.message.trim()                        
+                        : (isConfigured ? '' : NOT_CONFIGURED_MESSAGE),             
+                );                                        
 
                 const nextEmails = (Array.isArray(payload.emails) ? payload.emails : [])
                     .map(normalizeEmail);

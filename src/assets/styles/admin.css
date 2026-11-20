@@ -2090,14 +2090,36 @@ ttable.dataTable.display tbody tr:hover > .sorting_1, table.dataTable.order-colu
 }
 
 /* First & last cell rounding */
-.admin-data-grid .ag-row .ag-cell:first-child {
+.admin-data-grid .ag-center-cols-container .ag-row .ag-cell:first-child {
   border-top-left-radius: 6px;
   border-bottom-left-radius: 6px;
 }
 
-.admin-data-grid .ag-row .ag-cell:last-child {
+.admin-data-grid .ag-pinned-right-cols-container .ag-row .ag-cell {
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
+}
+
+/* Keep Actions pinned while other columns scroll */
+.admin-data-grid .ag-pinned-right-header,
+.admin-data-grid .ag-pinned-right-cols-container {
+  box-shadow: -6px 0 8px rgba(0, 0, 0, 0.06);
+}
+
+.admin-data-grid .ag-pinned-right-header {
+  background-color: #fff;
+}
+
+.admin-data-grid .ag-pinned-right-cols-container .ag-row {
+  background-color: #fff;
+}
+
+.admin-data-grid .ag-pinned-right-cols-container .ag-row:nth-child(odd) {
+  background-color: #f5f5f5;
+}
+
+.admin-data-grid .ag-pinned-right-cols-container .ag-row-hover {
+  background-color: #e5e8ea !important;
 }
 
 /* ================= USER CELL ================= */
@@ -5142,9 +5164,37 @@ hr {
 .admin-outside-table th.view,
 .admin-outside-table td.view {
   width: 56px;
+  min-width: 56px;
   max-width: 56px;
   text-align: center;
   overflow: visible;
+  position: sticky;
+  right: 0;
+}
+
+.admin-outside-table th.view {
+  z-index: 3;
+  background-color: #fff;
+  box-shadow:
+    inset 0 -6px 0 #fff,
+    -6px 0 8px rgba(0, 0, 0, 0.06);
+}
+
+.admin-outside-table td.view {
+  z-index: 1;
+  box-shadow: -6px 0 8px rgba(0, 0, 0, 0.06);
+}
+
+.admin-outside-table tbody tr:nth-child(odd) td.view {
+  background-color: #f5f5f5;
+}
+
+.admin-outside-table tbody tr:nth-child(even) td.view {
+  background-color: #fff;
+}
+
+.admin-outside-table tbody tr:hover td.view {
+  background-color: #e5e8ea;
 }
 
 .admin-outside-view-btn {

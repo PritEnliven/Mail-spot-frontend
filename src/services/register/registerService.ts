@@ -1,4 +1,5 @@
 import { postData, getData } from '../apiService';
+import { completeOnboarding } from '../org/orgService';
 
 export interface BasicInformationPayload {
     name: string;
@@ -54,6 +55,12 @@ async function verifySmtpConnection(payload: SmtpSettingsPayload) {
 
 async function registerUser(payload: RegisterPayload) {
     try {
+        // Org-invited users (onboardingRequired flag) must call complete-onboarding
+        // instead of add-user. We detect this from localStorage.
+        const isOrgOnboarding = localStorage.getItem('ms_onboarding_required') === 'true';
+        if (isOrgOnboarding) {
+            return await completeOnboarding(payload);
+        }
         return await postData('auth/add-user', payload);
     } catch (error: any) {
         return error;

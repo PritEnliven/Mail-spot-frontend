@@ -42,7 +42,9 @@ import { verifyBoxName } from "@utils/emailUtil";
 import { areFilterFormsEqual, buildSearchFilterPayload } from "@utils/filterUtil";
 import { buildDisplaySearchQuery, omitFilterCoveredFreeText, promoteSearchQueryToFilterForm, resolveSearchFromQuery } from "@utils/searchQueryUtil";
 import AccountSwitcher from "@components/ui/AccountSwitcher/AccountSwitcher";
+import WorkspaceSwitcher from "@components/ui/WorkspaceSwitcher/WorkspaceSwitcher";
 import SearchFadeLoader from "@components/ui/SearchFadeLoader";
+import { useAuth } from "@context/AuthContext";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dropdown } from 'react-bootstrap';
 import { Controller } from 'react-hook-form';
@@ -206,6 +208,10 @@ const Header = () => {
                 localStorage.removeItem(key);
                 sessionStorage.removeItem(key);
             });
+            // Clear org workspace keys
+            localStorage.removeItem('ms_org_slug');
+            localStorage.removeItem('ms_onboarding_required');
+            localStorage.removeItem('ms_org_name');
             clearAccountSession();
             navigate('/login');
         }
@@ -747,6 +753,7 @@ const Header = () => {
     }
 
     const { totalEmailBadge, readUnreadFilter, userPermissions } = useMailData();
+    const { isOrgAdmin, isOrgWorkspace, orgName } = useAuth();
 
     const toggleFilterDropdown = () => {
         if (isCreateRuleModalOpen) {
@@ -1335,6 +1342,10 @@ const Header = () => {
 
             {/* RIGHT: Ask AI (centered in gap on desktop) + Profile */}
             <div className={`mail-header-right two-sc-in${isMobilebig ? ' mail-header-right--compact' : ''}`}>
+                {/* Workspace Switcher — only shown when user has multiple workspaces */}
+                {isDesktop && (
+                    <WorkspaceSwitcher onSwitch={() => setIsProfileOpen(false)} />
+                )}
                 {/* Ask AI — sparkle icon (same as AI Labels), centered on desktop */}
                 {canUseAiChat && !isMobilebig && (
                     <div className="ask-ai-btn-slot">
@@ -1521,14 +1532,44 @@ const Header = () => {
                                         id="profileName1"> {profileName}</span>
                                     <span className="profile-sec-people-sub-mail-profile-id d-block copy-text text-center"
                                         id="profileEmail1"> {profileEmail}</span>
+                                    {/* Show org name badge when in org workspace */}
+                                    {isOrgWorkspace && orgName && (
+                                        <span style={{
+                                            marginTop: 6,
+                                            display: 'inline-block',
+                                            background: '#dbeafe',
+                                            color: '#1d4ed8',
+                                            borderRadius: 6,
+                                            padding: '2px 10px',
+                                            fontSize: '0.72rem',
+                                            fontWeight: 600,
+                                        }}>
+                                            {orgName}
+                                        </span>
+                                    )}
                                 </div>
                             </div>
                             <div className="profile-and-accont-wrapper">
+                                {/* Add Account section — hidden for org workspace users */}
+                                {!isOrgWorkspace && (
                                 <AccountSwitcher
                                 onAccountSwitch={() => setIsProfileOpen(false)}
                                 onNestedOverlayChange={handleProfileNestedOverlayChange}
                             />
+                                )}
                             <ul className="profile-link-list">
+                                {/* Admin Panel — only for org admins */}
+                                {isOrgAdmin && (
+                                <li className="profile-link-items">
+                                    <a href="/org-admin" className="profile-link hover-link"
+                                        onClick={(e) => { e.preventDefault(); setIsProfileOpen(false); navigate('/org-admin'); }}>
+                                        <svg style={{ width: 18, height: 18, marginRight: 8, flexShrink: 0 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                            <rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                                        </svg>
+                                        Admin Panel
+                                    </a>
+                                </li>
+                                )}
                                 <li className="profile-link-items">
                                     <a href="#" className="profile-link hover-link" onClick={openChangeImapSmtpPasswordModal}>
                                         <InteractiveIcon

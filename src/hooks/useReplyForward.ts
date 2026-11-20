@@ -150,20 +150,31 @@ export const useReplyForward = () => {
         let content = '[No content]';
         let extraStyle = 'color:#999;';
 
-        if (email.body) {
-            // Keep layout CSS by inlining it. Stripping <style> (old behavior)
-            // made centered marketing templates shift left in the reply and
-            // for recipients after send.
-            content = prepareQuotedEmailHtml(email.body);
-            extraStyle = '';
-        } else if (email.bodyText) {
-            content = email.bodyText
+        const escapeText = (text: string) =>
+            text
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
 
+        if (email.body) {
+            // Keep layout CSS by inlining it. Stripping <style> (old behavior)
+            // made centered marketing templates shift left in the reply and
+            // for recipients after send. Heavy newsletters are capped inside
+            // prepareQuotedEmailHtml so Reply cannot freeze the tab.
+            const prepared = prepareQuotedEmailHtml(email.body);
+            // CKEditor still locks up on enormous quoted DOM trees — fall back
+            // to plain text when the HTML quote is too large.
+            if (prepared.length > 180_000 && email.bodyText?.trim()) {
+                content = escapeText(email.bodyText);
+                extraStyle = 'white-space:pre-wrap;font-family:monospace;';
+            } else {
+                content = prepared;
+                extraStyle = '';
+            }
+        } else if (email.bodyText) {
+            content = escapeText(email.bodyText);
             extraStyle = 'white-space:pre-wrap;font-family:monospace;';
         }
 

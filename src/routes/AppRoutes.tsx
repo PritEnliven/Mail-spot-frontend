@@ -1,9 +1,10 @@
 import { AdminUIProvider } from '@context/AdminUIContext';
 import { ProfileProvider } from '@context/userContext';
 import { AccountProvider } from '@context/AccountContext';
+import { AuthProvider } from '@context/AuthContext';
 import { ApiInterceptor, isJwtExpired } from '@services/apiService';
-import { Suspense } from 'react';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Suspense, useEffect } from 'react';
+import { Navigate, Outlet, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
 import { lazyWithRetry } from '@utils/lazyWithRetry';
 import AppLoader from '@components/layout/AppLoader';
 import AuthLayout from '@components/layout/AuthLayout';
@@ -26,6 +27,31 @@ const AdminDashboard = lazyWithRetry(() => import('@features/AdminDashboard/Admi
 const AdminOutsideMail = lazyWithRetry(() => import('@features/AdminOutsideMail/AdminOutsideMail'));
 const AdminOutOfHoursMail = lazyWithRetry(() => import('@features/AdminOutOfHoursMail/AdminOutOfHoursMail'));
 const AdminAiRuleMail = lazyWithRetry(() => import('@features/AdminAiRuleMail/AdminAiRuleMail'));
+const RegisterOrgPage = lazyWithRetry(() => import('@features/registerOrg/RegisterOrgPage'));
+const OrgAdminPanel = lazyWithRetry(() => import('@features/orgAdmin/OrgAdminPanel'));
+
+/**
+ * WsTokenHandler — detects the ?wstoken= query param that the workspace
+ * switcher adds in production when navigating to a different subdomain.
+ * Stores the token and removes the param from the URL.
+ */
+const WsTokenHandler = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const wstoken = searchParams.get('wstoken');
+    if (!wstoken) return;
+    // Store the new token
+    localStorage.setItem('token', wstoken);
+    // Remove the param from the URL without a navigation
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete('wstoken');
+    setSearchParams(next, { replace: true });
+  }, []);
+
+  return null;
+};
 
 // Admin protected route component
 const AdminProtectedRoute = () => {
@@ -41,13 +67,17 @@ const AdminProtectedRoute = () => {
 
 const AppRoutes = () => {
   return (
+    <AuthProvider>
     <Suspense fallback={<AppLoader />}>
+      {/* Handle ?wstoken= from workspace switcher in production */}
+      <WsTokenHandler />
       <Routes>
 
         {/* public auth routes — shared left panel stays mounted across login/register/forgot */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register-org" element={<RegisterOrgPage />} />
           <Route path="/forgot" element={<ForgotPage />} />
         </Route>
 
@@ -96,11 +126,15 @@ const AppRoutes = () => {
 
           {/* Optional: calendar can reuse MailboxPage */}
           <Route path="calendar/:boxName" element={<MailboxPage />} />
+
+          {/* Org Admin Panel */}
+          <Route path="org-admin" element={<OrgAdminPanel />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </Suspense>
+    </AuthProvider>
   );
 };
 

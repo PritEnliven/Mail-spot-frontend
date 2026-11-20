@@ -3,7 +3,7 @@ import { pageStyles, usePageStylesheet } from "@hooks/usePageStyleSheet";
 import { Suspense } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
-const REGISTER_LIKE_PATHS = new Set(["/register", "/forgot"]);
+const REGISTER_LIKE_PATHS = new Set(["/register", "/register-org", "/forgot"]);
 
 /**
  * Shared shell for login / register / forgot.

@@ -273,49 +273,124 @@ export function ensureEmailTableBorders(html: string): string {
   return doc.body.innerHTML;
 }
 
-/** Strip comments and at-rules; keep plain rules for inlining. */
-function normalizeCssText(css: string): string {
-  return css
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/@(?:media|supports|keyframes|font-face)[^{]*\{(?:[^{}]*|\{[^{}]*\})*\}/gi, '');
+/** Strip CSS comments without nested-regex backtracking. */
+function stripCssComments(css: string): string {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
 }
+
+/**
+ * Remove @media / @keyframes / etc. with a brace walk (avoids ReDoS on nested
+ * marketing CSS that used to hang reply when normalizeCssText ran).
+ */
+function stripCssAtRules(css: string): string {
+  let out = '';
+  let i = 0;
+  while (i < css.length) {
+    if (css[i] !== '@') {
+      out += css[i];
+      i += 1;
+      continue;
+    }
+
+    const braceStart = css.indexOf('{', i);
+    if (braceStart === -1) break;
+
+    let depth = 0;
+    let j = braceStart;
+    for (; j < css.length; j += 1) {
+      const ch = css[j];
+      if (ch === '{') depth += 1;
+      else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          j += 1;
+          break;
+        }
+      }
+    }
+    i = j;
+  }
+  return out;
+}
+
+function normalizeCssText(css: string): string {
+  return stripCssAtRules(stripCssComments(css));
+}
+
+/** Caps keep Spark-style marketing mail from freezing the tab on Reply. */
+const MAX_INLINE_CSS_CHARS = 80_000;
+const MAX_CSS_RULES = 350;
+const MAX_MATCHES_PER_SELECTOR = 80;
+const MAX_STYLE_APPLICATIONS = 2_500;
+const MAX_QUOTE_HTML_CHARS = 350_000;
+const MAX_QUOTE_ELEMENTS = 4_000;
+const MAX_STYLE_TEXT_CHARS = 150_000;
+
+const SKIP_SELECTORS = new Set(['*', 'html', 'body', ':root']);
 
 /**
  * Best-effort: copy declarations from <style> tags onto matching elements as
  * inline style, then remove the <style> tags. CKEditor (and many reply
  * pipelines) drop <style> blocks; without inlining, marketing templates lose
  * margin:auto / max-width centering and shift left.
+ *
+ * Work is hard-capped — unlimited querySelectorAll × setAttribute on heavy
+ * newsletters (e.g. Spark) locked the main thread on Reply.
  */
 function inlineStylesFromStyleTags(doc: Document): void {
   const styleEls = Array.from(doc.querySelectorAll('style'));
   if (styleEls.length === 0) return;
 
   const rootDecls: string[] = [];
+  let applications = 0;
+  let rulesProcessed = 0;
+  let cssBudget = MAX_INLINE_CSS_CHARS;
 
   for (const styleEl of styleEls) {
-    const css = normalizeCssText(styleEl.textContent || '');
+    if (rulesProcessed >= MAX_CSS_RULES || applications >= MAX_STYLE_APPLICATIONS || cssBudget <= 0) {
+      break;
+    }
+
+    const rawCss = styleEl.textContent || '';
+    const slice = rawCss.length > cssBudget ? rawCss.slice(0, cssBudget) : rawCss;
+    cssBudget -= slice.length;
+
+    const css = normalizeCssText(slice);
     const ruleRegex = /([^{}@]+)\{([^{}]+)\}/g;
     let match: RegExpExecArray | null;
 
-    while ((match = ruleRegex.exec(css)) !== null) {
+    while (
+      (match = ruleRegex.exec(css)) !== null
+      && rulesProcessed < MAX_CSS_RULES
+      && applications < MAX_STYLE_APPLICATIONS
+    ) {
+      rulesProcessed += 1;
       const selectorGroup = match[1].trim();
       const decls = match[2].replace(/\s+/g, ' ').trim().replace(/;\s*$/, '');
       if (!selectorGroup || !decls) continue;
 
       for (const rawSelector of selectorGroup.split(',')) {
+        if (applications >= MAX_STYLE_APPLICATIONS) break;
+
         const selector = rawSelector.trim();
         if (!selector || selector.includes(':') || selector.includes('[')) continue;
-
-        if (selector === 'html' || selector === 'body' || selector === ':root') {
-          rootDecls.push(decls);
+        if (SKIP_SELECTORS.has(selector)) {
+          if (selector === 'html' || selector === 'body' || selector === ':root') {
+            rootDecls.push(decls);
+          }
           continue;
         }
 
         try {
-          doc.querySelectorAll(selector).forEach((el) => {
+          const matches = doc.querySelectorAll(selector);
+          const limit = Math.min(matches.length, MAX_MATCHES_PER_SELECTOR);
+          for (let i = 0; i < limit; i += 1) {
+            if (applications >= MAX_STYLE_APPLICATIONS) break;
+            const el = matches[i];
             const existing = el.getAttribute('style') || '';
             el.setAttribute('style', mergeInlineStyles(existing, decls));
-          });
+            applications += 1;
+          }
         } catch {
           // Invalid selector for querySelectorAll — skip.
         }
@@ -347,6 +422,10 @@ function stripDangerousEmailElements(doc: Document): void {
     .forEach((el) => el.remove());
 }
 
+function stripStyleTags(doc: Document): void {
+  doc.querySelectorAll('style').forEach((el) => el.remove());
+}
+
 /**
  * Prepare original-message HTML for reply/forward quoting so centered
  * marketing templates keep their layout in the composer and for recipients.
@@ -354,10 +433,31 @@ function stripDangerousEmailElements(doc: Document): void {
 export function prepareQuotedEmailHtml(html: string): string {
   if (!html?.trim()) return html;
 
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  stripDangerousEmailElements(doc);
-  inlineStylesFromStyleTags(doc);
-  restoreEmailLayoutCentering(doc);
+  try {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    stripDangerousEmailElements(doc);
 
-  return doc.body.innerHTML;
+    const styleTextLen = Array.from(doc.querySelectorAll('style')).reduce(
+      (sum, el) => sum + (el.textContent?.length || 0),
+      0,
+    );
+    const elementCount = doc.body.querySelectorAll('*').length;
+    const tooHeavy =
+      html.length > MAX_QUOTE_HTML_CHARS
+      || elementCount > MAX_QUOTE_ELEMENTS
+      || styleTextLen > MAX_STYLE_TEXT_CHARS;
+
+    // Absurdly large newsletters: drop <style> instead of inlining everything
+    // (inlining was freezing the tab on Reply for Spark-style templates).
+    if (tooHeavy) {
+      stripStyleTags(doc);
+    } else {
+      inlineStylesFromStyleTags(doc);
+    }
+
+    restoreEmailLayoutCentering(doc);
+    return doc.body.innerHTML;
+  } catch {
+    return html;
+  }
 }
