@@ -7,6 +7,7 @@ import sidebarcloseIcon from "@images/side-bar-close-icon.svg";
 import sidebarcloseHoverIcon from "@images/side-bar-close-hover-icon.svg";
 import sidebaropenIcon from "@images/side-bar-open-icon.svg";
 import sidebaropenHoverIcon from "@images/side-bar-open-hover-icon.svg";
+import OrgAdminHeaderActions from "@features/orgAdmin/OrgAdminHeaderActions";
 import { useNavigate } from "react-router-dom";
 
 const ADMIN_AUTH_STORAGE_KEYS = ["adminToken", "adminUsername", "adminId"] as const;
@@ -23,6 +24,7 @@ const AdminHeader = ({ title }: adminHeaderProps) => {
         setIsSidebarOpen,
         isSidebarExpandedMobile,
         setIsSidebarExpandedMobile,
+        isOrgPanel,
     } = useAdmin();
 
     const logout = () => {
@@ -70,6 +72,9 @@ const AdminHeader = ({ title }: adminHeaderProps) => {
                 )}
                 <h2 className="box-title">{title}</h2>
             </div>
+            {isOrgPanel ? (
+                <OrgAdminHeaderActions />
+            ) : (
             <div className="dropdown mail-profile-dropdown admin-header-profile">
                 <button
                     className="btn btn-secondary dropdown-toggle d-flex align-items-center"
@@ -124,6 +129,7 @@ const AdminHeader = ({ title }: adminHeaderProps) => {
                     </div>
                 </ul>
             </div>
+            )}
         </div>
     );
 };

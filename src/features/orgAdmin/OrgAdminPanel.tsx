@@ -1,5 +1,13 @@
+import AppLoader from "@components/layout/AppLoader";
+import BaseModal from "@components/ui/BaseModal";
+import InteractiveIcon from "@components/ui/InteractiveIcon";
 import { showError, showSuccess } from "@components/ui/toast/toastNotification";
 import { useAuth } from "@context/AuthContext";
+import { pageStyles, usePageStylesheet } from "@hooks/usePageStyleSheet";
+import arrowPointingOutIconHover from "@images/arrows-pointing-out-icon-hover.svg";
+import arrowPointingOutIcon from "@images/arrows-pointing-out-icon.svg";
+import closeIconHover from "@images/close-icon-hover.svg";
+import closeIcon from "@images/close-icon.svg";
 import {
   addOrgUser,
   bulkAddOrgUsers,
@@ -12,6 +20,49 @@ import {
 } from "@services/org/orgAdminService";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+const ModalDragHeader = ({
+  title,
+  onClose,
+  titleId,
+}: {
+  title: string;
+  onClose: () => void;
+  titleId?: string;
+}) => (
+  <div className="modal-header drag-handle">
+    <button type="button" className="expand-btn btn hover-link icon-hover-effect drag-handle-btn">
+      <InteractiveIcon
+        defaultIcon={arrowPointingOutIcon}
+        hoverIcon={arrowPointingOutIconHover}
+        activeIcon=""
+        isActive={false}
+        alt=""
+        className="interactive-icon hover-image"
+        renderAs="img"
+        tooltip="Move"
+      />
+    </button>
+    <h5 className="modal-title modal-title-center" id={titleId}>{title}</h5>
+    <button
+      type="button"
+      className="btn-close hover-link btn icon-hover-effect"
+      onClick={onClose}
+      aria-label="Close"
+    >
+      <InteractiveIcon
+        defaultIcon={closeIcon}
+        hoverIcon={closeIconHover}
+        activeIcon=""
+        isActive={false}
+        alt=""
+        className="interactive-icon hover-image"
+        renderAs="img"
+        tooltip=""
+      />
+    </button>
+  </div>
+);
 
 // ─── Shared style helpers ─────────────────────────────────────────────────────
 
@@ -41,13 +92,15 @@ const Field = ({
   required,
   error,
   children,
+  style,
 }: {
   label: string;
   required?: boolean;
   error?: string;
   children: React.ReactNode;
+  style?: React.CSSProperties;
 }) => (
-  <div className="form-group mb-3">
+  <div className="form-group mb-3" style={style}>
     <label className={`control-label${required ? " required" : ""}`} style={{ display: "block", marginBottom: 4, fontSize: "0.82rem", fontWeight: 500 }}>
       {label}
     </label>
@@ -92,7 +145,7 @@ interface SmtpForm  { smtpHost: string; smtpPort: string; smtpSecureType: string
 const emptyImap = (): ImapForm => ({ imapHost: "", imapPort: "993",  imapSecureType: "tls", appPassword: "" });
 const emptySmtp = (): SmtpForm  => ({ smtpHost: "", smtpPort: "465",  smtpSecureType: "tls", smtpUsername: "", smtpPassword: "" });
 
-const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) => {
+export const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) => {
   const [email, setEmail]       = useState("");
   const [username, setUsername] = useState("");
   const [imap, setImap]         = useState<ImapForm>(emptyImap());
@@ -186,7 +239,9 @@ const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) => {
       }
 
       const res = await addOrgUser(payload);
-      if (res?.success || res?.statusCode === 201) {
+      // API shape: { statusCode, data: { success, ... } }
+      const body = res?.data ?? res;
+      if (body?.success || res?.statusCode === 200 || res?.statusCode === 201) {
         const preConfigured = !!(payload.imap && payload.smtp);
         showSuccess(preConfigured
           ? "User added. Mailbox pre-configured — they can sign in directly."
@@ -197,7 +252,7 @@ const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) => {
       } else if (res?.statusCode === 409) {
         showError("This user is already a member.");
       } else {
-        showError(res?.message || res?.data?.error || "Failed to add user");
+        showError(body?.message || body?.error || res?.message || "Failed to add user");
       }
     } catch (err: any) {
       showError(err?.message || "Something went wrong");
@@ -209,16 +264,25 @@ const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal show d-block" style={{ background: "rgba(0,0,0,0.45)", zIndex: 1055 }}>
-      <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" style={{ maxWidth: 520 }}>
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">Add User</h5>
-            <button type="button" className="btn-close" onClick={handleClose} />
-          </div>
+    <BaseModal
+      isOpen
+      onClose={handleClose}
+      zIndex={1055}
+      closeOnBackdrop
+      closeOnEsc
+      draggable
+      showBackdrop
+      dragHandleSelector=".drag-handle"
+      width="min(100vw, 520px)"
+      maxWidth="95vw"
+    >
+      <div className="modal-center-draggable">
+        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable m-0" style={{ maxWidth: 520 }}>
+          <div className="modal-content">
+            <ModalDragHeader title="Add User" onClose={handleClose} />
 
-          <form onSubmit={handleSubmit}>
-            <div className="modal-body" style={{ maxHeight: "70vh", overflowY: "auto" }}>
+            <form onSubmit={handleSubmit}>
+              <div className="modal-body" style={{ maxHeight: "70vh", overflowY: "auto" }}>
 
               {/* ── Basic info ── */}
               <SectionTitle>Account</SectionTitle>
@@ -331,9 +395,10 @@ const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) => {
               </button>
             </div>
           </form>
+          </div>
         </div>
       </div>
-    </div>
+    </BaseModal>
   );
 };
 
@@ -361,7 +426,27 @@ const emptyShared = (): SharedServerForm => ({
   smtpHost: "", smtpPort: "465", smtpSecureType: "tls",
 });
 
-const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) => {
+const SAMPLE_USERS_CSV = [
+  "email,username,appPassword,smtpPassword",
+  "alice@acme.com,alice,alice_imap_pass,alice_smtp_pass",
+  "bob@acme.com,bob,bob_imap_pass,bob_smtp_pass",
+  "charlie@acme.com,,,",
+].join("\n");
+
+const SAMPLE_CSV_MAX_BYTES = 10 * 1024 * 1024;
+
+const downloadSampleCsv = () => {
+  const url = URL.createObjectURL(new Blob([SAMPLE_USERS_CSV], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "sample-users.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
+
+export const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) => {
   const [file, setFile]         = useState<File | null>(null);
   const [shared, setShared]     = useState<SharedServerForm>(emptyShared());
   const [loading, setLoading]   = useState(false);
@@ -400,8 +485,19 @@ const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) => {
 
   const hasSharedServers = shared.imapHost.trim() || shared.smtpHost.trim();
 
+  const handleFileChange = (next: File | null) => {
+    if (next && next.size > SAMPLE_CSV_MAX_BYTES) {
+      showError("CSV file must be 10MB or smaller");
+      if (fileRef.current) fileRef.current.value = "";
+      setFile(null);
+      return;
+    }
+    setFile(next);
+  };
+
   const handleUpload = async () => {
     if (!file) { showError("Please select a CSV file"); return; }
+    if (file.size > SAMPLE_CSV_MAX_BYTES) { showError("CSV file must be 10MB or smaller"); return; }
     setLoading(true);
     try {
       const sharedPayload = hasSharedServers ? {
@@ -414,11 +510,13 @@ const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) => {
       } : undefined;
 
       const res = await bulkAddOrgUsers(file, sharedPayload);
-      if (res?.success) {
-        setResult({ added: res.added ?? [], failed: res.failed ?? [], message: res.message ?? "" });
+      // API shape: { statusCode, data: { success, added, failed, message } }
+      const body = res?.data ?? res;
+      if (body?.success || res?.statusCode === 200) {
+        setResult({ added: body.added ?? [], failed: body.failed ?? [], message: body.message ?? "" });
         onSuccess();
       } else {
-        showError(res?.message || "Bulk import failed");
+        showError(body?.message || res?.message || "Bulk import failed");
       }
     } catch (err: any) {
       showError(err?.message || "Something went wrong");
@@ -428,26 +526,28 @@ const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) => {
   };
 
   if (!isOpen) return null;
-
+   
   return (
-    <div className="modal show d-block" style={{ background: "rgba(0,0,0,0.45)", zIndex: 1055 }}>
-      <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" style={{ maxWidth: 560 }}>
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">Import Users via CSV</h5>
-            <button type="button" className="btn-close" onClick={handleClose} />
-          </div>
+    <BaseModal
+      isOpen
+      onClose={handleClose}
+      zIndex={1055}
+      closeOnBackdrop
+      closeOnEsc
+      draggable
+      showBackdrop
+      dragHandleSelector=".drag-handle"
+      width="min(100vw, 560px)"
+      maxWidth="95vw"
+    >
+      <div className="modal-center-draggable">
+        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable m-0" style={{ maxWidth: 560 }}>
+          <div className="modal-content">
+            <ModalDragHeader title="Import Users" onClose={handleClose} />
 
-          <div className="modal-body" style={{ maxHeight: "75vh", overflowY: "auto" }}>
+            <div className="modal-body" style={{ maxHeight: "75vh", overflowY: "auto", padding: 16 }}>
             {!result ? (
               <>
-                {/* ── Shared server settings ── */}
-                <SectionTitle>
-                  Shared Mail Server Settings
-                  <span style={{ marginLeft: 6, fontWeight: 400, fontSize: "0.72rem", textTransform: "none", color: "#9ca3af" }}>
-                    — optional. Applied to all imported users.
-                  </span>
-                </SectionTitle>
                 {defaultsLoading && <p style={{ fontSize: "0.78rem", color: "#6b7280" }}>Loading defaults…</p>}
 
                 <div style={{ display: "flex", gap: 10 }}>
@@ -464,6 +564,7 @@ const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) => {
                     </Field>
                   </div>
                 </div>
+                
                 <Field label="IMAP Security">
                   <Select value={shared.imapSecureType} onChange={v => setShared(p => ({ ...p, imapSecureType: v }))} options={SECURE_OPTIONS} />
                 </Field>
@@ -486,34 +587,63 @@ const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) => {
                   <Select value={shared.smtpSecureType} onChange={v => setShared(p => ({ ...p, smtpSecureType: v }))} options={SECURE_OPTIONS} />
                 </Field>
 
-                {/* ── CSV file + format ── */}
-                <SectionTitle>CSV File</SectionTitle>
-                <p style={{ fontSize: "0.82rem", color: "#6b7280", marginBottom: 8 }}>
-                  Expected columns:
-                </p>
-                <pre style={{ background: "#f9fafb", borderRadius: 8, padding: "10px 14px", fontSize: "0.78rem", marginBottom: 12, border: "1px solid #e5e7eb", overflowX: "auto" }}>
-{`email,username,appPassword,smtpPassword
-alice@acme.com,alice,alice_imap_pass,alice_smtp_pass
-bob@acme.com,bob,bob_imap_pass,bob_smtp_pass
-charlie@acme.com`}
-                </pre>
-                <p style={{ fontSize: "0.75rem", color: "#9ca3af", marginBottom: 12 }}>
-                  <strong>appPassword</strong> = per-user IMAP app password &nbsp;|&nbsp;
-                  <strong>smtpPassword</strong> = per-user SMTP password &nbsp;|&nbsp;
-                  username, appPassword, smtpPassword are optional.
-                </p>
-
-                {hasSharedServers && (
-                  <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 8, padding: "10px 14px", fontSize: "0.78rem", color: "#0369a1", marginBottom: 12 }}>
-                    <strong>Server settings will be shared</strong> across all imported users.
-                    Per-user passwords come from the CSV columns.
+                <div style={{ marginTop: 4 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
+                    <label style={{ margin: 0, fontSize: 13, fontWeight: 500, color: "#212121" }}>
+                      Import file<span style={{ color: "#e11d48" }}>*</span>
+                    </label>
+                    <span style={{ fontSize: 12, color: "#9ca3af", whiteSpace: "nowrap" }}>CSV — max 10MB</span>
                   </div>
-                )}
-
-                <Field label="Select CSV File (.csv)">
-                  <input ref={fileRef} type="file" accept=".csv" className="form-control"
-                    onChange={e => setFile(e.target.files?.[0] ?? null)} />
-                </Field>
+                  <style>{`
+                    .org-csv-file-input {
+                      display: block;
+                      width: 100%;
+                      height: 34px;
+                      margin: 0;
+                      padding: 0;
+                      border: 0;
+                      background: transparent;
+                      box-shadow: none;
+                      color: #6b7280;
+                      font-size: 13px;
+                      line-height: 34px;
+                    }
+                    .org-csv-file-input::file-selector-button {
+                      height: 32px;
+                      margin: 0 12px 0 0;
+                      padding: 0 14px;
+                      border: 1px solid #d1d5db;
+                      border-radius: 6px;
+                      background: #fff;
+                      color: #374151;
+                      font-size: 13px;
+                      font-weight: 500;
+                      line-height: 30px;
+                      vertical-align: middle;
+                      cursor: pointer;
+                    }
+                  `}</style>
+                  <div style={{ background: "#f3f4f6", borderRadius: 8, padding: "10px 12px" }}>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept=".csv,text/csv"
+                      className="org-csv-file-input"
+                      onChange={e => handleFileChange(e.target.files?.[0] ?? null)}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={downloadSampleCsv}
+                    style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 10, padding: 0, border: 0, background: "none", color: "#374151", fontSize: 13, lineHeight: "18px", textDecoration: "underline", cursor: "pointer" }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M10 12.083V3.75M10 12.083c-.583 0-1.674-1.662-2.083-2.083M10 12.083c.584 0 1.674-1.662 2.083-2.083" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M16.667 13.75c0 2.068-.432 2.5-2.5 2.5H5.833c-2.068 0-2.5-.432-2.5-2.5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    Download sample file
+                  </button>
+                </div>
               </>
             ) : (
               /* ── Results summary ── */
@@ -546,20 +676,22 @@ charlie@acme.com`}
             )}
           </div>
 
-          <div className="modal-footer">
-            <button type="button" className="btn-new" onClick={handleClose}>
+          <div className="modal-footer" style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, padding: 16 }}>
+            <button type="button" className="btn-new" style={{ height: 32, margin: 0, padding: "0 12px", letterSpacing: "normal" }} onClick={handleClose}>
               {result ? "Close" : "Cancel"}
             </button>
             {!result && (
               <button type="button" className="btn-new btn-new-bg"
+                style={{ height: 32, margin: 0, padding: "0 12px", letterSpacing: "normal" }}
                 onClick={handleUpload} disabled={loading || !file}>
                 {loading ? "Uploading…" : "Upload & Import"}
               </button>
             )}
           </div>
+          </div>
         </div>
       </div>
-    </div>
+    </BaseModal>
   );
 };
 
@@ -570,25 +702,35 @@ const ConfirmRemoveModal = ({ isOpen, email, onConfirm, onCancel }: {
 }) => {
   if (!isOpen) return null;
   return (
-    <div className="modal show d-block" style={{ background: "rgba(0,0,0,0.45)", zIndex: 1055 }}>
-      <div className="modal-dialog modal-dialog-centered" style={{ maxWidth: 400 }}>
-        <div className="modal-content">
-          <div className="modal-header">
-            <h5 className="modal-title">Remove User</h5>
-            <button type="button" className="btn-close" onClick={onCancel} />
-          </div>
-          <div className="modal-body">
-            <p>Are you sure you want to remove <strong>{email}</strong> from this organization?</p>
-          </div>
-          <div className="modal-footer">
-            <button type="button" className="btn-new" onClick={onCancel}>Cancel</button>
-            <button type="button" className="btn-new"
-              style={{ background: "#fee2e2", color: "#b91c1c", borderColor: "#fca5a5" }}
-              onClick={onConfirm}>Remove</button>
+    <BaseModal
+      isOpen
+      onClose={onCancel}
+      zIndex={1055}
+      closeOnBackdrop
+      closeOnEsc
+      draggable
+      showBackdrop
+      dragHandleSelector=".drag-handle"
+      width="min(100vw, 400px)"
+      maxWidth="95vw"
+    >
+      <div className="modal-center-draggable">
+        <div className="modal-dialog modal-dialog-centered m-0" style={{ maxWidth: 400 }}>
+          <div className="modal-content">
+            <ModalDragHeader title="Remove User" onClose={onCancel} />
+            <div className="modal-body">
+              <p>Are you sure you want to remove <strong>{email}</strong> from this organization?</p>
+            </div>
+            <div className="modal-footer">
+              <button type="button" className="btn-new" onClick={onCancel}>Cancel</button>
+              <button type="button" className="btn-new"
+                style={{ background: "#fee2e2", color: "#b91c1c", borderColor: "#fca5a5" }}
+                onClick={onConfirm}>Remove</button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </BaseModal>
   );
 };
 
@@ -597,6 +739,7 @@ const ConfirmRemoveModal = ({ isOpen, email, onConfirm, onCancel }: {
 const OrgAdminPanel = () => {
   const navigate = useNavigate();
   const { isOrgAdmin, orgName, token } = useAuth();
+  const cssLoaded = usePageStylesheet([pageStyles.headerCss, pageStyles.customCss]);
 
   const [users, setUsers]               = useState<OrgMember[]>([]);
   const [loading, setLoading]           = useState(true);
@@ -616,10 +759,12 @@ const OrgAdminPanel = () => {
     setLoading(true);
     try {
       const res = await getOrgUsers();
-      if (res?.success) {
-        setUsers(res.users ?? []);
+      // API shape: { statusCode, data: { success, users, total } }
+      const body = res?.data ?? res;
+      if (body?.success || res?.statusCode === 200) {
+        setUsers(body.users ?? []);
       } else {
-        showError(res?.message || "Failed to load users");
+        showError(body?.message || res?.message || "Failed to load users");
       }
     } catch (err: any) {
       showError(err?.message || "Failed to load users");
@@ -634,12 +779,14 @@ const OrgAdminPanel = () => {
     if (!removeTarget) return;
     try {
       const res = await removeOrgUser(removeTarget.userId);
-      if (res?.success) {
+      // API shape: { statusCode, data: { success, ... } }
+      const body = res?.data ?? res;
+      if (body?.success || res?.statusCode === 200) {
         showSuccess("User removed from organization.");
         setRemoveTarget(null);
         fetchUsers();
       } else {
-        showError(res?.message || "Failed to remove user");
+        showError(body?.message || res?.message || "Failed to remove user");
         setRemoveTarget(null);
       }
     } catch (err: any) {
@@ -652,17 +799,20 @@ const OrgAdminPanel = () => {
     const newRole: 'admin' | 'member' = currentRole === 'admin' ? 'member' : 'admin';
     try {
       const res = await changeOrgUserRole(userId, newRole);
-      if (res?.success) {
+      // API shape: { statusCode, data: { success, ... } }
+      const body = res?.data ?? res;
+      if (body?.success || res?.statusCode === 200) {
         showSuccess(`Role updated to "${newRole}".`);
         fetchUsers();
       } else {
-        showError(res?.message || "Failed to update role");
+        showError(body?.message || res?.message || "Failed to update role");
       }
     } catch (err: any) {
       showError(err?.message || "Failed to update role");
     }
   };
 
+  if (!cssLoaded) return <AppLoader />;
   if (!isOrgAdmin) return null;
 
   return (
@@ -678,7 +828,7 @@ const OrgAdminPanel = () => {
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button type="button" className="btn-new" onClick={() => navigate("/mail/INBOX")} style={{ fontSize: "0.82rem" }}>
-            ← Back to Inbox
+            ← Go to Home Page
           </button>
           <button type="button" className="btn-new btn-new-bg" onClick={() => setAddModalOpen(true)} style={{ fontSize: "0.82rem" }}>
             + Add User

@@ -1,4 +1,5 @@
 
+import { isOrgAdminApiMode } from '@utils/adminScope';
 import { deleteData, getData, postData, putData } from '../apiService';
 
 interface loginPayload {
@@ -189,6 +190,10 @@ async function resetPasswordByAdmin(payload: ChangePasswordPayload) {
 }
 async function loginAdminAsUser(payload: loginAdminAsUserPayload) {
     try {
+        if (isOrgAdminApiMode()) {
+            const response = await postData('admin/loginAdminAsUser', payload);
+            return response;
+        }
         const adminToken = localStorage.getItem('adminToken');
         if (!adminToken) {
             return {

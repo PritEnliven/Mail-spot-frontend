@@ -20,6 +20,7 @@ const AdminLeftPanel = () => {
         setAdminBoxTitle,
         setSettingPayLoad,
         settingPayLoad,
+        adminBasePath,
     } = useAdmin();
     const { isMobile } = useScreen();
     const [activeBoxId, setActiveBoxId] = useState<string>('userManagement');
@@ -29,17 +30,17 @@ const AdminLeftPanel = () => {
     const isEditingUser = Boolean(settingPayLoad?.userId && !settingPayLoad?.isAdmin);
 
     const getActiveBoxId = () => {
-        if (location.pathname.includes('/admin/outside-mail')) {
+        if (location.pathname.includes('/outside-mail')) {
             return 'outsideMail';
         }
-        if (location.pathname.includes('/admin/out-of-hours-mail')) {
+        if (location.pathname.includes('/out-of-hours-mail')) {
             return 'outOfHoursMail';
         }
-        if (location.pathname.includes('/admin/ai-rule-mail')) {
+        if (location.pathname.includes('/ai-rule-mail')) {
             return 'aiRuleMail';
         }
-        // Editing a user opens /admin/settings, but keep User Management selected
-        if (location.pathname.includes('/admin/settings') && !isEditingUser) {
+        // Editing a user opens settings, but keep User Management selected
+        if (location.pathname.includes('/settings') && !isEditingUser) {
             return 'settings';
         }
         return 'userManagement';
@@ -68,7 +69,7 @@ const AdminLeftPanel = () => {
                 role: 'admin',
                 isAdmin: true,
             });
-            navigate('/admin/settings');
+            navigate(`${adminBasePath}/settings`);
         } 
         else if (boxId === 'outsideMail') {
             setSettingPayLoad({
@@ -76,7 +77,7 @@ const AdminLeftPanel = () => {
                 role: 'admin',
                 isAdmin: true,
             });
-            navigate('/admin/outside-mail');
+            navigate(`${adminBasePath}/outside-mail`);
         } 
         else if (boxId === 'outOfHoursMail') {
             setSettingPayLoad({
@@ -84,7 +85,7 @@ const AdminLeftPanel = () => {
                 role: 'admin',
                 isAdmin: true,
             });
-            navigate('/admin/out-of-hours-mail');
+            navigate(`${adminBasePath}/out-of-hours-mail`);
         }
         else if (boxId === 'aiRuleMail') {
             setSettingPayLoad({
@@ -92,10 +93,10 @@ const AdminLeftPanel = () => {
                 role: 'admin',
                 isAdmin: true,
             });
-            navigate('/admin/ai-rule-mail');
+            navigate(`${adminBasePath}/ai-rule-mail`);
         }
         else {
-            navigate(`/admin/dashboard`);
+            navigate(`${adminBasePath}/dashboard`);
         }
         setActiveBoxId(boxId);
         setAdminBoxTitle(label);

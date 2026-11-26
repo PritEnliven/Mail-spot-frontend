@@ -39,9 +39,9 @@ const AppContent = () => {
     );
 };
 
-const AppLayout = () => {
+const AppLayout = ({ variant = 'platform' }: { variant?: 'platform' | 'org' }) => {
     return (
-        <AdminProvider>
+        <AdminProvider variant={variant}>
             <AppContent />
         </AdminProvider>
     );

@@ -838,7 +838,7 @@ const LeftPanel = () => {
                                 onChangeBox={changeBox}
                             />
                         </ul>
-                    )}
+                    )}                              
                     <div ref={fadeBottomRef} className="nav-custom-scroll-fade-bottom" style={{ opacity: 0 }} />
                 </div>
                 <div className="nav-custom-scroll-scrollbar" ref={sidebarSectionScrollbarRef}>
@@ -847,6 +847,6 @@ const LeftPanel = () => {
             </nav>
         </>
     );
-};
-
+};                                               
+                                                  
 export default LeftPanel;

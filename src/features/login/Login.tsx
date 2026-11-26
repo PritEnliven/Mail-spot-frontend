@@ -1,5 +1,5 @@
 import SubmitButton from "@components/ui/form/SubmitButton";
-import { showError } from "@components/ui/toast/toastNotification";
+import { showError, showSuccess } from "@components/ui/toast/toastNotification";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@context/AuthContext";
 import enlivenLogo from "@images/enliven-logo.svg";
@@ -9,7 +9,9 @@ import passwordHideIcon from "@images/password-hide-icon-16.svg";
 import lockIcon from "@images/password-icon-16.svg";
 import passwordShowIcon from "@images/password-show-icon-16.svg";
 import successfullyIcon from "@images/successfully-icon-red.svg";
+import successfullyIconGreen from "@images/successfully-icon-green.svg";
 import { loginUser } from "@services/login/loginService";
+import { fetchAndStoreEmails } from "@services/register/registerService";
 import { getTenant } from "@utils/tenantUtil";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -33,9 +35,45 @@ const LoginPage = () => {
   const urlTenant = getTenant();
   const isOrgLogin = !!urlTenant;
 
+  // Same "fetching emails" panel used after individual registration
+  const [isFetchingEmails, setIsFetchingEmails] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState(
+    "Loading your emails, please wait..."
+  );
+
   const redirectToRegister = () => navigate("/register");
   const redirectToForgot = () => navigate("/forgot");
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
+
+  const runInitialEmailFetch = async (email: string, token: string) => {
+    setIsFetchingEmails(true);
+    setLoadingMessage("Loading your emails, please wait...");
+
+    const timer25 = setTimeout(() => {
+      setLoadingMessage("This is taking longer than expected. Please wait...");
+    }, 25000);
+    const timer35 = setTimeout(() => {
+      setLoadingMessage("Still loading your data. Please wait a little longer...");
+    }, 35000);
+
+    try {
+      const fetchRes = await fetchAndStoreEmails(email, token);
+      if (fetchRes?.statusCode !== 200) {
+        showError(fetchRes?.message || "Failed to fetch and store emails");
+        // Still enter the app — mailbox can sync in the background later
+      } else {
+        showSuccess("Emails fetched and stored successfully");
+      }
+    } catch {
+      showError("Failed to fetch emails. You can continue to your inbox.");
+    } finally {
+      clearTimeout(timer25);
+      clearTimeout(timer35);
+      setTimeout(() => {
+        window.location.href = "/mail/INBOX";
+      }, 1200);
+    }
+  };
 
   const rememberedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? "";
 
@@ -85,6 +123,7 @@ const LoginPage = () => {
           onboardingRequired,
           orgName,
           slug,
+          initialEmailSync,
         } = response.data;
 
         // Clear both storages first
@@ -117,6 +156,9 @@ const LoginPage = () => {
 
         if (onboardingRequired) {
           navigate("/register");
+        } else if (initialEmailSync) {
+          // First invitation login with empty mailbox — same fetch UI as register
+          await runInitialEmailFetch(email, token);
         } else {
           window.location.href = "/mail/INBOX";
         }
@@ -148,12 +190,49 @@ const LoginPage = () => {
           </a>
 
           {/* Org host only — personal hosts (enliven / localhost) have no org tab */}
-          {isOrgLogin && (
+          {isOrgLogin && !isFetchingEmails && (
             <p className="sub-input-label mb-3" style={{ marginTop: 0 }}>
               Signing in to organization <strong>{urlTenant}</strong>
             </p>
           )}
 
+          {/* Same fetching panel as individual registration success step */}
+          {isFetchingEmails && (
+            <div className="form-step active">
+              <div className="successfully-error-box success">
+                <div className="status-icon" id="successIcon">
+                  <svg className="status-svg" viewBox="0 0 52 52">
+                    <path
+                      fill="none"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M14 27l8 8 16-16"
+                    />
+                  </svg>
+                </div>
+                <div className="status-message d-flex align-items-start justify-content-center">
+                  <img src={successfullyIconGreen} alt="" className="me-2" />
+                  <div className="text-center">
+                    <span className="d-block">Signed in successfully!</span>
+                    <span className="d-block">
+                      Fetching your emails from the mail server
+                    </span>
+                  </div>
+                </div>
+                <div className="loading-box" id="fetchAndStoreEmailsSection">
+                  <div className="loading-message d-flex align-items-center justify-content-center">
+                    <div className="loading-icon me-3">
+                      <div className="spinner"></div>
+                    </div>
+                    {loadingMessage}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!isFetchingEmails && (
+          <>
           <form onSubmit={(e) => e.preventDefault()}>
             {/* ── Email ── */}
             <div className="form-group">
@@ -284,26 +363,33 @@ const LoginPage = () => {
             </div>
           </form>
 
-          <hr />
-          <div className="d-flex align-items-center justify-content-between">
-            <p className="mb-0">Don't have an account?</p>
-            <a href="#" className="link-ap" onClick={redirectToRegister}>
-              Register
-            </a>
-          </div>
-          <div className="d-flex align-items-center justify-content-center mt-2">
-            <p className="mb-0 me-2">Create an organization?</p>
-            <a
-              href="/register-org"
-              className="link-ap"
-              onClick={(e) => {
-                e.preventDefault();
-                navigate("/register-org");
-              }}
-            >
-              Register Org
-            </a>
-          </div>
+          {/* Personal host only — org subdomain login is invite-only */}
+          {!isOrgLogin && (
+            <>
+              <hr />
+              <div className="d-flex align-items-center justify-content-between">
+                <p className="mb-0">Don't have an account?</p>
+                <a href="#" className="link-ap" onClick={redirectToRegister}>
+                  Register
+                </a>
+              </div>
+              <div className="d-flex align-items-center justify-content-center mt-2">
+                <p className="mb-0 me-2">Create an organization?</p>
+                <a
+                  href="/register-org"
+                  className="link-ap"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate("/register-org");
+                  }}
+                >
+                  Register Org
+                </a>
+              </div>
+            </>
+          )}
+          </>
+          )}
         </div>
       </div>
       <div className="power-by-box">

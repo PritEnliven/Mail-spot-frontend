@@ -11,6 +11,8 @@ import { useDebounce } from "@hooks/useDebounce";
 import { useProfileAccountSwipe } from "@hooks/useProfileAccountSwipe";
 import { useFilterEmailForm } from "@hooks/useFilterEmailForm";
 import { useShortcutAction } from "@hooks/useShortcutAction";
+import adminPanelIconHover from "@images/admin-panel-icon-hover.svg";
+import adminPanelIcon from "@images/admin-panel-icon.svg";
 import backBtnIconHover from "@images/back-btn-icon-hover.svg";
 import backBtnIcon from "@images/back-btn-icon.svg";
 import btnCloseIconHover from "@images/btn-close-icon-hover.svg";
@@ -1523,8 +1525,8 @@ const Header = () => {
                             />
                         </button>
                         <div className="profile-sec-new-box">
-                            <div className="profile-sec-people">
-                                <div className="profile-sec-people-sub">
+                            <div className={`profile-sec-people${isOrgWorkspace && orgName ? ' profile-sec-people--org' : ''}`}>
+                                <div className="profile-sec-people-sub text-center">
                                     <div className="profile-sec-image mb-3" id="profileInitial1">
                                         {profileInitial}
                                     </div>
@@ -1532,18 +1534,9 @@ const Header = () => {
                                         id="profileName1"> {profileName}</span>
                                     <span className="profile-sec-people-sub-mail-profile-id d-block copy-text text-center"
                                         id="profileEmail1"> {profileEmail}</span>
-                                    {/* Show org name badge when in org workspace */}
+                                    {/* Org name badge — same placement as other profile identity cues */}
                                     {isOrgWorkspace && orgName && (
-                                        <span style={{
-                                            marginTop: 6,
-                                            display: 'inline-block',
-                                            background: '#dbeafe',
-                                            color: '#1d4ed8',
-                                            borderRadius: 6,
-                                            padding: '2px 10px',
-                                            fontSize: '0.72rem',
-                                            fontWeight: 600,
-                                        }}>
+                                        <span className="profile-org-name-badge">
                                             {orgName}
                                         </span>
                                     )}
@@ -1558,14 +1551,21 @@ const Header = () => {
                             />
                                 )}
                             <ul className="profile-link-list">
-                                {/* Admin Panel — only for org admins */}
+                                {/* Admin Panel — only for org admins; same row pattern as other profile actions */}
                                 {isOrgAdmin && (
                                 <li className="profile-link-items">
                                     <a href="/org-admin" className="profile-link hover-link"
                                         onClick={(e) => { e.preventDefault(); setIsProfileOpen(false); navigate('/org-admin'); }}>
-                                        <svg style={{ width: 18, height: 18, marginRight: 8, flexShrink: 0 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-                                        </svg>
+                                        <InteractiveIcon
+                                            defaultIcon={adminPanelIcon}
+                                            hoverIcon={adminPanelIconHover}
+                                            activeIcon=""
+                                            isActive={false}
+                                            alt=""
+                                            className="interactive-icon hover-image"
+                                            renderAs="img"
+                                            tooltip=""
+                                        />
                                         Admin Panel
                                     </a>
                                 </li>

@@ -9,12 +9,12 @@
  *       Personal   : enliven.localhost:5173  → null
  *       Production : malabar.mailspot.ooo    → "malabar"
  *  2. Apex hosts (localhost / root domain) → null (personal).
- *  3. Otherwise fall back to VITE_FALLBACK_TENANT (bare IP only).
+ *  3. Bare LAN IP (192.168.x.x, etc.) → null (personal — same as global URL).
+ *     Org users must use {slug}.localhost, not the IP.
  *
  * .env variables used:
  *   VITE_TENANT_ROOT_DOMAIN   e.g. "localhost"       (dev)
  *                              e.g. "mailspot.ooo"   (prod)
- *   VITE_FALLBACK_TENANT       e.g. "malabar"        (plain-IP org testing)
  */
 
 /** Subdomains that mean the main personal app — never treated as an org slug. */
@@ -36,12 +36,65 @@ export const isReservedTenantSlug = (slug: string | null | undefined): boolean =
   return RESERVED_TENANT_SLUGS.has(String(slug).toLowerCase().trim());
 };
 
+/** RFC-1918 / loopback — treated as the global personal app, never an org host. */
+export const isPrivateOrLoopbackHost = (hostname: string): boolean => {
+  const h = String(hostname || '').toLowerCase();
+  if (h === 'localhost' || h === '127.0.0.1' || h === '::1') return true;
+  if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+  if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+  return false;
+};
+
+const getDevOrgSlug = (): string | null => {
+  const slug = (import.meta.env.VITE_DEV_ORG_SLUG as string | undefined)?.trim().toLowerCase() || null;
+  if (!slug || isReservedTenantSlug(slug)) return null;
+  return slug;
+};
+
+/**
+ * True when the current browser host is the personal/global app
+ * (enliven.*, localhost, apex, or bare LAN IP without VITE_DEV_ORG_SLUG) — not an org subdomain.
+ */
+export const isPersonalHost = (): boolean => {
+  if (typeof window === 'undefined') return true;
+
+  const host = window.location.hostname.toLowerCase();
+  const rootDomain = (
+    (import.meta.env.VITE_TENANT_ROOT_DOMAIN as string | undefined) || ''
+  )
+  .trim()
+  .toLowerCase();
+
+  if (isPrivateOrLoopbackHost(host)) {
+    return !getDevOrgSlug();
+  }
+  
+  if (rootDomain && host === rootDomain) return true;                       
+
+  if (host === 'enliven.localhost') return true;
+
+  if (rootDomain && host === `enliven.${rootDomain}`) return true;                
+  
+  // Reserved subdomain on the tenant root → personal
+  if (rootDomain && host.endsWith(`.${rootDomain}`)) {
+    const slug = host.slice(0, host.length - rootDomain.length - 1);
+    if (slug && !slug.includes('.') && isReservedTenantSlug(slug)) return true;
+  }
+
+  return false;
+};
+
 export const getTenant = (): string | null => {
   const rootDomain = (import.meta.env.VITE_TENANT_ROOT_DOMAIN as string | undefined)?.trim();
-  const fallback = (import.meta.env.VITE_FALLBACK_TENANT as string | undefined)?.trim() || null;
 
   // window.location.hostname never includes the port
   const host = window.location.hostname.toLowerCase();
+
+  // Bare IP / localhost → use VITE_DEV_ORG_SLUG when set, otherwise personal (null)
+  if (isPrivateOrLoopbackHost(host)) {
+    return getDevOrgSlug();                      
+  }                                                 
 
   if (rootDomain) {
     const suffix = `.${rootDomain.toLowerCase()}`;
@@ -57,15 +110,11 @@ export const getTenant = (): string | null => {
       }
     }
 
-    // Bare apex: localhost or mailspot.ooo → personal
-    if (host === rootDomain.toLowerCase() || host === 'localhost') {
+    // Bare apex: mailspot.ooo → personal
+    if (host === rootDomain.toLowerCase()) {
       return null;
     }
-  } else if (host === 'localhost') {
-    return null;
   }
 
-  // Bare IP / unknown host → optional org fallback for LAN testing
-  if (fallback && isReservedTenantSlug(fallback)) return null;
-  return fallback;
+  return null;
 };

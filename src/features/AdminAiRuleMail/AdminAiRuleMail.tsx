@@ -804,7 +804,7 @@ const AdminAiRuleMail = () => {
                                                 />
                                             </div>
                                         </div>
-                                        <div className="form-group form-row">
+                                        <div className="form-group form-row">   
                                             <label className="control-label" htmlFor="ai-rule-user-max-violations">Max violations</label>
                                             <div className="input-control">
                                                 <input

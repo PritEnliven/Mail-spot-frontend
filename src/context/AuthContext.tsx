@@ -7,7 +7,7 @@
  * Also provides helpers to update auth state after login / workspace switch.
  */
 
-import { getTenant } from '@utils/tenantUtil';
+import { getTenant, isPersonalHost } from '@utils/tenantUtil';
 import {
   createContext,
   useCallback,
@@ -111,20 +111,11 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [state, setState] = useState<AuthState>(readAuthFromStorage);
 
-  // Personal hosts (enliven.localhost / localhost) must not keep a stale org slug
+  // Personal hosts (enliven / localhost / bare LAN IP) must not keep a stale org slug
   useEffect(() => {
-    if (!getTenant() && localStorage.getItem('ms_org_slug')) {
-      const host = window.location.hostname.toLowerCase();
-      const root = ((import.meta.env.VITE_TENANT_ROOT_DOMAIN as string | undefined) || '').trim().toLowerCase();
-      const isPersonal =
-        host === 'localhost' ||
-        host === root ||
-        host === 'enliven.localhost' ||
-        (root && host === `enliven.${root}`);
-      if (isPersonal) {
-        localStorage.removeItem('ms_org_slug');
-        setState(readAuthFromStorage());
-      }
+    if (isPersonalHost() && localStorage.getItem('ms_org_slug')) {
+      localStorage.removeItem('ms_org_slug');
+      setState(readAuthFromStorage());
     }
   }, []);
 

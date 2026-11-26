@@ -2519,7 +2519,9 @@ input::-webkit-search-cancel-button {
   padding: 4px 16px 16px 16px;
 }
 
-.search-icon {
+/* Scoped to the admin shell. A global .search-icon rule stays in the page
+   after leaving admin and shifts the mailbox header search icon. */
+.admin-layout .search-icon {
   position: absolute;
   top: 50%;
   transform: translate(0, -50%);

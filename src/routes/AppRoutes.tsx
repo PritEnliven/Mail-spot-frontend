@@ -28,25 +28,32 @@ const AdminOutsideMail = lazyWithRetry(() => import('@features/AdminOutsideMail/
 const AdminOutOfHoursMail = lazyWithRetry(() => import('@features/AdminOutOfHoursMail/AdminOutOfHoursMail'));
 const AdminAiRuleMail = lazyWithRetry(() => import('@features/AdminAiRuleMail/AdminAiRuleMail'));
 const RegisterOrgPage = lazyWithRetry(() => import('@features/registerOrg/RegisterOrgPage'));
-const OrgAdminPanel = lazyWithRetry(() => import('@features/orgAdmin/OrgAdminPanel'));
+const OrgAdminShell = lazyWithRetry(() => import('@features/orgAdmin/OrgAdminShell'));
 
 /**
  * WsTokenHandler — detects the ?wstoken= query param that the workspace
- * switcher adds in production when navigating to a different subdomain.
- * Stores the token and removes the param from the URL.
+ * switcher (or post-org-onboarding redirect) adds when navigating to a
+ * different subdomain. Stores the token / org meta and cleans the URL.
  */
 const WsTokenHandler = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const wstoken = searchParams.get('wstoken');
     if (!wstoken) return;
-    // Store the new token
+
     localStorage.setItem('token', wstoken);
-    // Remove the param from the URL without a navigation
+
+    const orgSlug = searchParams.get('orgSlug');
+    const orgName = searchParams.get('orgName');
+    if (orgSlug) localStorage.setItem('ms_org_slug', orgSlug);
+    if (orgName) localStorage.setItem('ms_org_name', orgName);
+    localStorage.removeItem('ms_onboarding_required');
+
     const next = new URLSearchParams(searchParams.toString());
     next.delete('wstoken');
+    next.delete('orgSlug');
+    next.delete('orgName');
     setSearchParams(next, { replace: true });
   }, []);
 
@@ -126,9 +133,23 @@ const AppRoutes = () => {
 
           {/* Optional: calendar can reuse MailboxPage */}
           <Route path="calendar/:boxName" element={<MailboxPage />} />
+        </Route>
 
-          {/* Org Admin Panel */}
-          <Route path="org-admin" element={<OrgAdminPanel />} />
+        {/* Workspace admin — same tools as the platform admin panel, scoped to this org */}
+        <Route
+          path="/org-admin"
+          element={
+            <ProtectedRoute>
+              <OrgAdminShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="outside-mail" element={<AdminOutsideMail />} />
+          <Route path="out-of-hours-mail" element={<AdminOutOfHoursMail />} />
+          <Route path="ai-rule-mail" element={<AdminAiRuleMail />} />
+          <Route path="settings" element={<AdminSettings />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/login" replace />} />

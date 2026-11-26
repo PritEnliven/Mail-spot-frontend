@@ -8,6 +8,7 @@ import settingsIconHover from "@images/setting-icon-active.svg";
 import settingsIcon from "@images/setting-icon.svg";
 import ruleViolationIconActive from "@images/rule-violation-icon-active.svg";
 import ruleViolationIcon from "@images/rule-violation-icon.svg";
+import { setAdminApiMode } from "@utils/adminScope";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 interface AdminSettingsType {
@@ -77,11 +78,22 @@ interface ProfileContextType {
         role: string;
         isAdmin: boolean | true;
     }) => void;
+    isOrgPanel: boolean;
+    adminBasePath: string;
 }
 
 const AdminContext = createContext<ProfileContextType | undefined>(undefined);
 
-export const AdminProvider = ({ children }: { children: ReactNode }) => {
+export const AdminProvider = ({
+    children,
+    variant = 'platform',
+}: {
+    children: ReactNode;
+    variant?: 'platform' | 'org';
+}) => {
+    const isOrgPanel = variant === 'org';
+    const adminBasePath = isOrgPanel ? '/org-admin' : '/admin';
+    setAdminApiMode(isOrgPanel ? 'org' : 'global');
     const [profileName, setProfileName] = useState("Admin");
     const [profileEmail, setProfileEmail] = useState("admin@example.com");
     const [profileInitial, setProfileInitial] = useState("AD");
@@ -94,6 +106,11 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
         role : 'admin',
         isAdmin: true
     });
+
+    useEffect(() => {
+        setAdminApiMode(isOrgPanel ? 'org' : 'global');
+        return () => setAdminApiMode('global');
+    }, [isOrgPanel]);
 
     useEffect(() => {
         if (profileName) {
@@ -130,6 +147,8 @@ export const AdminProvider = ({ children }: { children: ReactNode }) => {
                 setAdminBoxTitle,
                 settingPayLoad,
                 setSettingPayLoad,
+                isOrgPanel,
+                adminBasePath,
             }}
         >
             {children}

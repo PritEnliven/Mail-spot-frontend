@@ -68,7 +68,11 @@ const RegisterOrgPage = () => {
         localStorage.setItem("email", data.email);
         localStorage.setItem("username", data.username);
         localStorage.setItem("id", data.id);
-        // Navigate to onboarding (IMAP/SMTP setup)
+        localStorage.setItem("token", data.token);
+
+        // Stay on the current host for IMAP/SMTP setup first.
+        // After credentials + email fetch finish, RegisterPage redirects
+        // to {slug}.{domain}/mail/INBOX.
         navigate("/register");
       } else {
         const msg =

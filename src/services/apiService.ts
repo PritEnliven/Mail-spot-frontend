@@ -1,5 +1,6 @@
 import { clearAllToasts, showError, suppressAllToasts } from '@components/ui/toast/toastNotification';
-import { getTenant } from '@utils/tenantUtil';
+import { toOrgAdminApiUrl } from '@utils/adminScope';
+import { getTenant, isPersonalHost } from '@utils/tenantUtil';
 import axios from 'axios';
 
 // Network error notification throttling
@@ -204,22 +205,13 @@ const redirectToLogin = (isAdmin: boolean) => {
 ApiInterceptor.init();
 
 // ─── Mode 3: X-Org-Slug header ───────────────────────────────────────────────
-// Prefer getTenant() (hostname / VITE_FALLBACK_TENANT).
-// On personal hosts (enliven.localhost, bare localhost) getTenant() is null —
-// do NOT send a stale ms_org_slug from a previous org session.
-// ms_org_slug is only used as a last resort when getTenant() is null AND the
-// host has no subdomain (bare IP), for manual org-slug login during LAN testing.
+// Only send when the browser is on a real org host (getTenant() non-null).
+// Personal hosts (enliven.*, localhost, bare LAN IP) never send X-Org-Slug —
+// including ignoring a stale ms_org_slug from a previous org session.
 const attachOrgSlugHeader = (config: any) => {
-  const fromHost = getTenant();
-  const host = window.location.hostname.toLowerCase();
-  const rootDomain = ((import.meta.env.VITE_TENANT_ROOT_DOMAIN as string | undefined) || '').trim().toLowerCase();
-  const onPersonalHost =
-    host === 'localhost' ||
-    host === rootDomain ||
-    (rootDomain && host === `enliven.${rootDomain}`) ||
-    host === 'enliven.localhost';
+  if (isPersonalHost()) return;
 
-  const orgSlug = fromHost || (onPersonalHost ? null : localStorage.getItem('ms_org_slug'));
+  const orgSlug = getTenant() || localStorage.getItem('ms_org_slug');
   if (!orgSlug) return;
   if (typeof config.headers?.set === 'function') {
     config.headers.set('X-Org-Slug', orgSlug);
@@ -231,6 +223,9 @@ const attachOrgSlugHeader = (config: any) => {
 // Request Interceptor (attach token)
 api.interceptors.request.use(                         
   (config: any) => {
+    if (config.url) {
+      config.url = toOrgAdminApiUrl(config.url);
+    }
     const url = config.url || '';                
     const isFormData = typeof FormData !== 'undefined' && config.data instanceof FormData;
                    
@@ -241,7 +236,7 @@ api.interceptors.request.use(
 
     if (isFormData && config.headers) {          
       if (typeof config.headers.delete === 'function') {    
-        config.headers.delete('Content-Type');   
+        config.headers.delete('Content-Type');          
       } else {                                      
         delete config.headers['Content-Type'];      
         delete config.headers['content-type'];

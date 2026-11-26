@@ -29,6 +29,60 @@ const styleLoaders: Record<PageStyleKey, () => Promise<unknown>> = {
     responsiveCss: () => import('@styles/responsive.css'),
 };
 
+/**
+ * These sheets restyle global elements (body, img, .search-icon, sidebar).
+ * They are removed when the last admin screen unmounts so the mailbox
+ * does not keep the admin layout.
+ */
+const ephemeralStyleKeys = new Set<PageStyleKey>([
+    'adminCss',
+    'agGridCss',
+    'agGridCustomCss',
+    'agGridThemeAlpineCss',
+]);
+
+type StyleRecord = { nodes: HTMLElement[]; refs: number };
+
+const styleRecords = new Map<PageStyleKey, StyleRecord>();
+const styleInflight = new Map<PageStyleKey, Promise<void>>();
+
+function styleNodes(): HTMLElement[] {
+    return Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'));
+}
+
+async function acquireStyle(key: PageStyleKey) {
+    if (!styleRecords.has(key)) {
+        let pending = styleInflight.get(key);
+        if (!pending) {
+            pending = (async () => {
+                const before = new Set(styleNodes());
+                await styleLoaders[key]();
+                const added = styleNodes().filter((node) => !before.has(node));
+                added.forEach((node) => node.setAttribute('data-ms-style', key));
+                styleRecords.set(key, { nodes: added, refs: 0 });
+            })().finally(() => styleInflight.delete(key));
+            styleInflight.set(key, pending);
+        }
+        await pending;
+    }
+
+    const record = styleRecords.get(key);
+    if (!record) return;
+    record.refs += 1;
+    record.nodes.forEach((node) => {
+        if (!node.isConnected) document.head.appendChild(node);
+    });
+}
+
+function releaseStyle(key: PageStyleKey) {
+    const record = styleRecords.get(key);
+    if (!record || record.refs === 0) return;
+    record.refs -= 1;
+    if (record.refs === 0 && ephemeralStyleKeys.has(key)) {
+        record.nodes.forEach((node) => node.remove());
+    }
+}
+
 /** Keys for usePageStylesheet — use dynamic import so Vite rewrites CSS image URLs in production. */
 export const pageStyles: Record<PageStyleKey, PageStyleKey> = {
     adminCss: 'adminCss',
@@ -80,28 +134,36 @@ export const pageStyles: Record<PageStyleKey, PageStyleKey> = {
 
 export function usePageStylesheet(keys: PageStyleKey | PageStyleKey[]): boolean {
     const stylesheets = Array.isArray(keys) ? keys : [keys];
+    const signature = stylesheets.join(',');
     const [loaded, setLoaded] = useState(false);
     useEffect(() => {
-        if (stylesheets.length === 0) {
+        const requested = signature ? signature.split(',') as PageStyleKey[] : [];
+        if (requested.length === 0) {
             setLoaded(true);
             return;
         }
-        let cancelled = false;
+        let active = true;
+        const acquired: PageStyleKey[] = [];
         const loadStylesSequentially = async () => {
             try {
-                for (const key of stylesheets) {
-                    if (cancelled) return;
-                    await styleLoaders[key]();
+                for (const key of requested) {
+                    await acquireStyle(key);
+                    if (!active) {
+                        releaseStyle(key);
+                        return;
+                    }
+                    acquired.push(key);
                 }
-                if (!cancelled) setLoaded(true);
+                if (active) setLoaded(true);
             } catch {
-                if (!cancelled) setLoaded(true);
+                if (active) setLoaded(true);
             }
         };
         loadStylesSequentially();
         return () => {
-            cancelled = true;
+            active = false;
+            acquired.forEach(releaseStyle);
         };
-    }, [stylesheets.join(',')]);
+    }, [signature]);
     return loaded;
 }

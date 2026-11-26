@@ -27,7 +27,7 @@ const AI_RULE_PROMPT_MAX = 2000;
 
 const AdminSettings = () => {
     const navigate = useNavigate();
-    const { settingPayLoad, setSettingPayLoad, setAdminBoxTitle } = useAdmin();
+    const { settingPayLoad, setSettingPayLoad, setAdminBoxTitle, adminBasePath } = useAdmin();
     const {
         control,
         handleSubmit,
@@ -182,7 +182,7 @@ const AdminSettings = () => {
             isAdmin: true,
         });
         setAdminBoxTitle('User Management');
-        navigate('/admin/dashboard');
+        navigate(`${adminBasePath}/dashboard`);
     }
 
     const normalizeExtension = (value: string) =>

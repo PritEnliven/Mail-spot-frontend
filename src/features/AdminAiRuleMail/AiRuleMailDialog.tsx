@@ -96,7 +96,7 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
                     );
                     return;
                 }
-                setDetail((current) => ({
+                setDetail((current) => ({             
                     ...current,
                     ...next,
                     from: next.from || current.from,
@@ -109,7 +109,7 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
                     bodyText: next.bodyText || current.bodyText,
                     date: next.date || current.date,
                 }));
-            }                                                   
+            }                                                    
             catch (error) {
                 console.error('Failed to load AI rule email', error);
                 if (!cancelled) setBodyError('This email could not be loaded.');
@@ -157,21 +157,21 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
                                 />
                             </button>
                             <h5 className="modal-title modal-title-center" title={detail.subject || 'Email'}>
-                                {detail.subject || '(No subject)'}
+                                {detail.subject || '(No subject)'} 
                             </h5>
                             <button type="button" className="btn-close hover-link btn icon-hover-effect" onClick={onClose} aria-label="Close">
                                 <InteractiveIcon
                                     defaultIcon={closeIcon}
-                                    hoverIcon={closeIconHover}    
-                                    activeIcon=""
-                                    isActive={false}
-                                    alt=""
+                                    hoverIcon={closeIconHover}                                 
+                                    activeIcon=""                   
+                                    isActive={false}                
+                                    alt=""                                             
                                     className="interactive-icon hover-image"
                                     renderAs="img"
-                                    tooltip="Close"
-                                />
-                            </button>
-                        </div>
+                                    tooltip="Close"               
+                                />                              
+                            </button>                             
+                        </div>                                
                         <div className="modal-body admin-outside-mail-dialog__body-wrap">
                             <Field label="Subject" value={detail.subject || '(No subject)'} always />
                             <Field label="From" value={detail.from} always />
@@ -184,9 +184,9 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
                                     <p className="admin-outside-mail-dialog__status">Loading email…</p>
                                 ) : htmlBody ? (
                                     <EmailBody html={htmlBody} />                               
-                                ) : plainBody ? (              
+                                ) : plainBody ? (                                        
                                     <p className="admin-outside-mail-dialog__plain">{plainBody}</p>
-                                ) : (                           
+                                ) : (                              
                                     <p className="admin-outside-mail-dialog__status">
                                         {bodyError || 'No message body is stored for this email.'}
                                     </p>
@@ -194,10 +194,10 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
                             </div>
                         </div>
                     </div>
-                </div>
+                </div>                                                                              
             </div>
-        </BaseModal>
+        </BaseModal>                                                                                                                                                                                                                                                                                   
     );
 };
 
-export default AiRuleMailDialog;
+export default AiRuleMailDialog;                               

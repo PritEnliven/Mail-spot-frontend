@@ -78,7 +78,7 @@ const AdminDashboard = () => {
     const gridRef = useRef<AgGridReact>(null);
     const usersRequestRef = useRef(0);
     const { openModal } = useAdminUI();
-    const { setSettingPayLoad, setAdminBoxTitle } = useAdmin();
+    const { setSettingPayLoad, setAdminBoxTitle, adminBasePath, isOrgPanel } = useAdmin();
 
     const pageSizeNum = Number(pageSize) || 10;
     const totalPages = Math.max(1, Math.ceil(totalRows / pageSizeNum) || 1);
@@ -127,6 +127,13 @@ const AdminDashboard = () => {
     useEffect(() => {
         fetchUsers(currentPage, pageSizeNum);
     }, [currentPage, pageSizeNum, fetchUsers]);
+
+    useEffect(() => {
+        if (!isOrgPanel) return undefined;
+        const refresh = () => fetchUsers(currentPage, pageSizeNum);
+        window.addEventListener('org-admin-users-changed', refresh);
+        return () => window.removeEventListener('org-admin-users-changed', refresh);
+    }, [isOrgPanel, fetchUsers, currentPage, pageSizeNum]);
 
     const colDefs = [
         {
@@ -244,6 +251,7 @@ const AdminDashboard = () => {
                     onClickEditUser={handleEditUser}
                     onClickDeleteUser={handleDeleteUser}
                     onClickLoginAsUser={handleLoginAsUser}
+                    deleteTooltip={isOrgPanel ? "Remove from organization" : "Delete user"}
                 />
             )
         }
@@ -261,7 +269,7 @@ const AdminDashboard = () => {
             setAdminBoxTitle(
                 userLabel ? `User Management (${userLabel})` : 'User Management'
             );
-            navigate('/admin/settings');        
+            navigate(`${adminBasePath}/settings`);        
         } catch (error) {
             console.error('Error fetching user settings:', error);
             showError("An error occurred while fetching user settings");
@@ -270,10 +278,13 @@ const AdminDashboard = () => {
 
     const handleDeleteUser = (userId: string) => {
         openModal('deleteConfirmation', {
+            message: isOrgPanel
+                ? 'Are you sure you want to remove this user from the organization?'
+                : undefined,
             onConfirm: async () => {
                 const response = await deleteUser(userId);
                 if (response.statusCode === 200) {
-                    showSuccess('User deleted successfully');
+                    showSuccess(isOrgPanel ? 'User removed from the organization' : 'User deleted successfully');
                     // Refetch so page totals stay in sync with the server
                     const nextTotal = Math.max(0, totalRows - 1);     
                     const maxPage = Math.max(1, Math.ceil(nextTotal / pageSizeNum) || 1);
@@ -294,12 +305,38 @@ const AdminDashboard = () => {
     const handleLoginAsUser = async (userId: string) => {
         const response = await loginAdminAsUser({ userId });
         if (response.statusCode === 200) {
-            const { token, email, username, id } = response.data;
+            const {
+                token,
+                email,
+                username,
+                id,
+                workspaceType,
+                orgName,
+                slug,
+                onboardingRequired,
+            } = response.data;
 
             localStorage.setItem('token', token);
             localStorage.setItem('email', email);
             localStorage.setItem('username', username);
             localStorage.setItem('id', id);
+
+            // Org workspace — so the user panel header shows organization name
+            if (workspaceType === 'org' && slug) {
+                localStorage.setItem('ms_org_slug', slug);
+            } else {
+                localStorage.removeItem('ms_org_slug');
+            }
+            if (workspaceType === 'org' && orgName) {
+                localStorage.setItem('ms_org_name', orgName);
+            } else {
+                localStorage.removeItem('ms_org_name');
+            }
+            if (onboardingRequired) {
+                localStorage.setItem('ms_onboarding_required', 'true');
+            } else {
+                localStorage.removeItem('ms_onboarding_required');
+            }
 
             window.open('/mail/INBOX', '_blank');
         }                   

@@ -670,6 +670,24 @@ span.powered-sec {
   position: relative;
 }
 
+.profile-sec-people--org {
+  height: auto;
+  min-height: 174px;
+  padding-bottom: 14px;
+}
+
+.profile-org-name-badge {
+  margin-top: 8px;
+  display: inline-block;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-radius: 6px;
+  padding: 2px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .profile-sec-people::before {
   content: "";
   background-image: url(../images/profile-new-bg.svg);

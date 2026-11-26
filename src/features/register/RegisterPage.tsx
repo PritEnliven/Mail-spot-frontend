@@ -188,13 +188,21 @@ const RegisterPage = () => {
       localStorage.setItem("token", token);
       localStorage.setItem("email", email);
 
-      // For org-invited users: update AuthContext with new token (onboardingRequired cleared)
-      if (isOrgOnboarding) {
+      // Org creator / invited user: update AuthContext (onboardingRequired cleared)
+      const orgSlug =
+        resData.slug ||
+        currentOrgSlug ||
+        localStorage.getItem("ms_org_slug") ||
+        null;
+      const orgName =
+        resData.orgName ?? localStorage.getItem("ms_org_name");
+
+      if (isOrgOnboarding || orgSlug) {
         setAuth({
           token,
-          orgSlug: currentOrgSlug,
+          orgSlug,
           onboardingRequired: false,
-          orgName: resData.orgName ?? localStorage.getItem('ms_org_name'),
+          orgName,
         });
       }
 
@@ -220,6 +228,24 @@ const RegisterPage = () => {
       }
 
       setTimeout(() => {
+        // Org workspace: after IMAP/SMTP + fetch, go to {slug}.{domain}
+        // (pass token via ?wstoken= because localStorage is per-origin)
+        if (orgSlug) {
+          const rootDomain = (
+            (import.meta.env.VITE_TENANT_ROOT_DOMAIN as string | undefined) ||
+            "localhost"
+          ).trim();
+          const { protocol, port } = window.location;
+          const portPart = port ? `:${port}` : "";
+          const url = new URL(
+            `${protocol}//${orgSlug}.${rootDomain}${portPart}/mail/INBOX`
+          );
+          url.searchParams.set("wstoken", token);
+          if (orgName) url.searchParams.set("orgName", orgName);
+          url.searchParams.set("orgSlug", orgSlug);
+          window.location.href = url.toString();
+          return;
+        }
         window.location.href = "/mail/INBOX";
       }, 2000);
     } catch (err) {

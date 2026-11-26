@@ -15,19 +15,19 @@ import { useLocation, useNavigate } from 'react-router-dom';
 const AdminBottomNav = () => {
     const navigate = useNavigate();
     const location = useLocation();
-    const { setAdminBoxTitle, setSettingPayLoad, setIsSidebarExpandedMobile, settingPayLoad } = useAdmin();
+    const { setAdminBoxTitle, setSettingPayLoad, setIsSidebarExpandedMobile, settingPayLoad, adminBasePath } = useAdmin();
 
     const isEditingUser = Boolean(settingPayLoad?.userId && !settingPayLoad?.isAdmin);
-    const isOutside = location.pathname.includes('/admin/outside-mail');
-    const isOutOfHours = location.pathname.includes('/admin/out-of-hours-mail');
-    const isAiRule = location.pathname.includes('/admin/ai-rule-mail');
-    const isSettings = location.pathname.includes('/admin/settings') && !isEditingUser;
+    const isOutside = location.pathname.includes('/outside-mail') && !location.pathname.includes('/out-of-hours-mail');
+    const isOutOfHours = location.pathname.includes('/out-of-hours-mail');
+    const isAiRule = location.pathname.includes('/ai-rule-mail');
+    const isSettings = location.pathname.includes('/settings') && !isEditingUser;
     const isUsers = !isSettings && !isOutside && !isOutOfHours && !isAiRule;
 
     const goUsers = () => {
         setIsSidebarExpandedMobile(false);
         setAdminBoxTitle('User Management');
-        navigate('/admin/dashboard');
+        navigate(`${adminBasePath}/dashboard`);
     };
 
     const goOutside = () => {
@@ -38,7 +38,7 @@ const AdminBottomNav = () => {
             isAdmin: true,
         });
         setAdminBoxTitle('Outside Domain Emails');
-        navigate('/admin/outside-mail');
+        navigate(`${adminBasePath}/outside-mail`);
     };
 
     const goOutOfHours = () => {
@@ -49,7 +49,7 @@ const AdminBottomNav = () => {
             isAdmin: true,
         });
         setAdminBoxTitle('Out of Hours Emails');
-        navigate('/admin/out-of-hours-mail');
+        navigate(`${adminBasePath}/out-of-hours-mail`);
     };
 
     const goAiRule = () => {
@@ -60,7 +60,7 @@ const AdminBottomNav = () => {
             isAdmin: true,
         });
         setAdminBoxTitle('Rule Violations');
-        navigate('/admin/ai-rule-mail');
+        navigate(`${adminBasePath}/ai-rule-mail`);
     };
 
     const goSettings = () => {
@@ -71,7 +71,7 @@ const AdminBottomNav = () => {
             isAdmin: true,
         });
         setAdminBoxTitle('Settings');
-        navigate('/admin/settings');
+        navigate(`${adminBasePath}/settings`);
     };
 
     return (
