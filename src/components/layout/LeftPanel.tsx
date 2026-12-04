@@ -5,7 +5,7 @@ import navCollapseIcon from '@images/nav-collepse-icon.svg';
 import navExpandIconHover from '@images/nav-collepse-icon-hover.svg';
 import navCollapseIconHover from "@images/nav-collepse-icon-hover-2.svg";
 import menuIcon from "@images/menu-icon.svg";
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SidebarItem from '../../features/emails/SidebarItem';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useMailData, useMailUI, useContacts, useCalendar } from '../../context/index';
@@ -31,11 +31,76 @@ import { useSidebarFadeScrollbar } from '@hooks/useScrollFade';
 import eventIcon from '@images/calendar-event-icon-white.svg';
 import { useScreen } from '@context/ScreenContext';
 import { writableCalendars } from '@utils/calendarPermissionUtil';
+import {
+    clearEmailDetailActionKeyboardFocus,
+    isEmailDetailActionKeyboardActive,
+} from '@utils/emailDetailActionKeyboardUtil';
 
 const AI_LABEL_DEFAULT_COLOR = '#FF8A00';
 
-
 type SidebarNavItem = { id: string; boxName: string; label: string };
+
+type SidebarTravelItem = {
+    id: string;
+    boxName: string;
+    label: string;
+    kind: 'mailbox' | 'aiLabel';
+};
+
+const isSidebarTravelBlockedTarget = (target: EventTarget | null) => {
+    if (!(target instanceof HTMLElement)) return false;
+    if (target.isContentEditable) return true;
+    return Boolean(
+        target.closest(
+            'input, textarea, select, [contenteditable="true"], .ck-editor, .ck-content, .modal, [role="dialog"], .ai-chat-panel, .react-select__control, .react-select__menu'
+        )
+    );
+};
+
+/** Only block keys while the user is actually typing in a field. */
+const isActivelyTyping = () => {
+    const el = document.activeElement as HTMLElement | null;
+    if (!el) return false;
+    const tag = el.tagName;
+    if (tag === 'TEXTAREA') return true;
+    if (tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+        const type = (el as HTMLInputElement).type || 'text';
+        return !['button', 'checkbox', 'radio', 'submit', 'reset', 'file'].includes(type);
+    }
+    if (el.isContentEditable) return true;
+    return Boolean(el.closest('.ck-content, .ck-editor, .ai-chat-panel textarea, .ai-chat-panel input'));
+};
+
+const normalizeTravelBoxName = (value?: string | null) => {
+    if (!value) return '';
+    try {
+        return decodeURIComponent(value).trim().toLowerCase();
+    } catch {
+        return value.trim().toLowerCase();
+    }
+};
+
+const scrollSidebarFocusIntoView = () => {
+    window.requestAnimationFrame(() => {
+        const scroller = document.querySelector<HTMLElement>('#navbarList .nav-custom-scroll-content');
+        const focused = document.querySelector<HTMLElement>(
+            '#navbarList .m-link.is-keyboard-focus'
+        );
+        if (!focused) return;
+        if (scroller && scroller.contains(focused)) {
+            const scrollerRect = scroller.getBoundingClientRect();
+            const focusedRect = focused.getBoundingClientRect();
+            if (focusedRect.top < scrollerRect.top) {
+                scroller.scrollTop -= scrollerRect.top - focusedRect.top + 8;
+            } else if (focusedRect.bottom > scrollerRect.bottom) {
+                scroller.scrollTop += focusedRect.bottom - scrollerRect.bottom + 8;
+            }
+            return;
+        }
+        focused.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+};
 
 const getActiveSidebarItem = (pathname: string, items: SidebarNavItem[]) => {
     const pathParts = pathname.split('/');
@@ -70,20 +135,25 @@ const LeftPanel = () => {
         sidebarItems,
         setSidebarItems,
         setEmails,
+        emails,
         setEmailDetailSelected,
         setActiveEmailMessageId,
+        activeEmailMessageId,
         allSearchResult,
         setAllSearchResult,
         setSidebarStateFromAPI,
         refreshSidebarFolders,
         clearMailSearch,
         userPermissions } = useMailData();
-    const { setToolbarState, openModal, closeModal, activeModals, isMailListOpen, setIsMailListOpen, isSidebarOpen, setIsSidebarOpen, isSidebarExpandedMobile, setIsSidebarExpandedMobile, activeBoxId, setActiveBoxId } = useMailUI();
+    const { setToolbarState, openModal, closeModal, activeModals, isMailListOpen, setIsMailListOpen, isSidebarOpen, setIsSidebarOpen, isSidebarExpandedMobile, setIsSidebarExpandedMobile, activeBoxId, setActiveBoxId, isAiChatOpen, emailListKeyboardFocusId, setEmailListKeyboardFocusId, isEmailListKeyboardActive, setIsEmailListKeyboardActive, sidebarKeyboardFocusId, setSidebarKeyboardFocusId, returnKeyboardFocusToSidebar, collapsedGroups } = useMailUI();
     const { fetchContacts } = useContacts();
     const { isMobile } = useScreen();
     const { activeAccountId } = useAccount();
     const [isRefreshingFolders, setIsRefreshingFolders] = useState(false);
     const [aiLabels, setAiLabels] = useState<AiLabel[]>([]);
+    /** Arrow/Page travel highlight — no mailbox fetch until Enter. */
+    const keyboardFocusId = sidebarKeyboardFocusId;
+    const setKeyboardFocusId = setSidebarKeyboardFocusId;
 
     const aiFeaturesEnabled = Boolean(userPermissions?.aiFeatures);
 
@@ -345,6 +415,7 @@ const LeftPanel = () => {
     };
 
     const openCreateAiLabelModal = () => {
+        if (!aiFeaturesEnabled) return;
         openModal('createAiLabel', {
             onSuccess: refreshAiLabels,
         });
@@ -434,6 +505,7 @@ const LeftPanel = () => {
         getAiLabelKeyFromBoxName(boxNameOrId) || boxNameOrId;
 
     const handleEditAiLabel = (boxNameOrId: string) => {
+        if (!aiFeaturesEnabled) return;
         const labelId = resolveAiLabelId(boxNameOrId);
         const label = aiLabels.find((item) => item._id === labelId);
         if (!label) return;
@@ -492,6 +564,310 @@ const LeftPanel = () => {
         if (!label) return;
         changeBox(labelBoxName, `ai-label-${label._id}`, label.name);
     };
+
+    /** Visual order of every mailbox/folder/label/other item the sidebar can open. */
+    const sidebarTravelItems = useMemo<SidebarTravelItem[]>(() => {
+        const items: SidebarTravelItem[] = [];
+
+        for (const item of sidebarItems) {
+            if (item.category !== 'boxes') continue;
+            items.push({ id: item.id, boxName: item.boxName, label: item.label, kind: 'mailbox' });
+        }
+        for (const item of customFolders) {
+            items.push({ id: item.id, boxName: item.boxName, label: item.label, kind: 'mailbox' });
+        }
+        if (aiFeaturesEnabled) {
+            for (const folder of aiLabelFolders) {
+                items.push({
+                    id: folder.id,
+                    boxName: folder.value,
+                    label: folder.name,
+                    kind: 'aiLabel',
+                });
+            }
+        }
+        for (const item of localFolders) {
+            items.push({ id: item.id, boxName: item.boxName, label: item.label, kind: 'mailbox' });
+        }
+        for (const item of sidebarItems) {
+            if (item.category !== 'otherMenu') continue;
+            items.push({ id: item.id, boxName: item.boxName, label: item.label, kind: 'mailbox' });
+        }
+
+        return items;
+    }, [aiFeaturesEnabled, aiLabelFolders, customFolders, localFolders, sidebarItems]);
+
+    const travelItemsRef = useRef(sidebarTravelItems);
+    const activeBoxIdRef = useRef(activeBoxId);
+    const boxNameRef = useRef(boxName);
+    const changeBoxRef = useRef(changeBox);
+    const selectAiLabelRef = useRef(handleSelectAiLabel);
+    const activeModalsRef = useRef(activeModals);
+    const isAiChatOpenRef = useRef(isAiChatOpen);
+    const keyboardFocusIdRef = useRef<string | null>(null);
+    const emailListFocusIdRef = useRef<string | null>(null);
+    const emailListKeyboardActiveRef = useRef(isEmailListKeyboardActive);
+    const setEmailListFocusRef = useRef(setEmailListKeyboardFocusId);
+    const setEmailListKeyboardActiveRef = useRef(setIsEmailListKeyboardActive);
+    const returnToSidebarRef = useRef(returnKeyboardFocusToSidebar);
+    const emailsRef = useRef(emails);
+    const collapsedGroupsRef = useRef(collapsedGroups);
+    const activeEmailMessageIdRef = useRef(activeEmailMessageId);
+    const isMailListOpenRef = useRef(isMailListOpen);
+    const setIsMailListOpenRef = useRef(setIsMailListOpen);
+
+    travelItemsRef.current = sidebarTravelItems;
+    activeBoxIdRef.current = activeBoxId;
+    boxNameRef.current = boxName;
+    changeBoxRef.current = changeBox;
+    selectAiLabelRef.current = handleSelectAiLabel;
+    activeModalsRef.current = activeModals;
+    isAiChatOpenRef.current = isAiChatOpen;
+    keyboardFocusIdRef.current = keyboardFocusId;
+    emailListFocusIdRef.current = emailListKeyboardFocusId;
+    emailListKeyboardActiveRef.current = isEmailListKeyboardActive;
+    setEmailListFocusRef.current = setEmailListKeyboardFocusId;
+    setEmailListKeyboardActiveRef.current = setIsEmailListKeyboardActive;
+    returnToSidebarRef.current = returnKeyboardFocusToSidebar;
+    emailsRef.current = emails;
+    collapsedGroupsRef.current = collapsedGroups;
+    activeEmailMessageIdRef.current = activeEmailMessageId;
+    isMailListOpenRef.current = isMailListOpen;
+    setIsMailListOpenRef.current = setIsMailListOpen;
+
+    // Click / route change clears browse highlight so it does not drift from the open mailbox.
+    useEffect(() => {
+        setKeyboardFocusId(null);
+        setIsEmailListKeyboardActive(false);
+        setEmailListKeyboardFocusId(null);
+    }, [activeBoxId, boxName, setKeyboardFocusId, setIsEmailListKeyboardActive, setEmailListKeyboardFocusId]);
+
+    useEffect(() => {
+        if (!keyboardFocusId) return;
+        // Section expand can remount the row; retry once the highlight is in the DOM.
+        scrollSidebarFocusIntoView();
+        const timer = window.setTimeout(scrollSidebarFocusIntoView, 40);
+        return () => window.clearTimeout(timer);
+    }, [keyboardFocusId]);
+
+    useEffect(() => {
+        const resolveTravelIndex = (items: SidebarTravelItem[]) => {
+            const focusId = keyboardFocusIdRef.current;
+            if (focusId) {
+                const focusedIndex = items.findIndex((item) => item.id === focusId);
+                if (focusedIndex >= 0) return focusedIndex;
+            }
+
+            const currentId = activeBoxIdRef.current;
+            const currentBox = normalizeTravelBoxName(boxNameRef.current);
+
+            let index = items.findIndex((item) => currentId && item.id === currentId);
+            if (index < 0 && currentBox) {
+                index = items.findIndex(
+                    (item) => normalizeTravelBoxName(item.boxName) === currentBox
+                );
+            }
+            return index >= 0 ? index : 0;
+        };
+
+        const openTravelItem = (item: SidebarTravelItem) => {
+            setKeyboardFocusId(null);
+            emailListFocusIdRef.current = null;
+            emailListKeyboardActiveRef.current = false;
+            setEmailListFocusRef.current(null);
+            setEmailListKeyboardActiveRef.current(false);
+            if (item.kind === 'aiLabel') {
+                selectAiLabelRef.current(item.boxName);
+            } else {
+                changeBoxRef.current(item.boxName, item.id, item.label);
+            }
+        };
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            const isPageKey = event.key === 'PageDown' || event.key === 'PageUp';
+            const isArrowKey =
+                event.key === 'ArrowDown' ||
+                event.key === 'ArrowUp' ||
+                event.key === 'Down' ||
+                event.key === 'Up';
+            const goDown =
+                event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === 'Down';
+            const goUp =
+                event.key === 'ArrowUp' || event.key === 'PageUp' || event.key === 'Up';
+            const confirm = event.key === 'Enter';
+            const cancel = event.key === 'Escape';
+            // Home / Left = leave the mail list and restore sidebar browse.
+            const isGoToSidebar =
+                event.key === 'Home' ||
+                event.code === 'Home' ||
+                event.key === 'ArrowLeft' ||
+                event.key === 'Left' ||
+                event.code === 'ArrowLeft' ||
+                (event as KeyboardEvent & { keyCode?: number }).keyCode === 36;
+
+            // End / Right = leave the sidebar and land on the mail list (right column).
+            const isGoToMailList =
+                event.key === 'End' ||
+                event.code === 'End' ||
+                event.key === 'ArrowRight' ||
+                event.key === 'Right' ||
+                event.code === 'ArrowRight' ||
+                (event as KeyboardEvent & { keyCode?: number }).keyCode === 35;
+            if (isGoToMailList) {
+                if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+                if (activeModalsRef.current.length > 0 || isAiChatOpenRef.current) return;
+                // Don't require the sidebar item to own DOM focus — browse highlight is visual only.
+                if (isActivelyTyping()) return;
+
+                const list = (emailsRef.current || []).filter((email: any) => {
+                    const groupKey = email?.groupKey || email?.groupLabel || '';
+                    if (!groupKey) return true;
+                    return !collapsedGroupsRef.current.has(groupKey);
+                });
+                if (list.length === 0) return;
+
+                const emailRowId = (email: any) => email?.messageId || email?._id || '';
+                const browsingList =
+                    emailListKeyboardActiveRef.current || Boolean(emailListFocusIdRef.current);
+                const openMessageId = activeEmailMessageIdRef.current;
+
+                // Open email: MailBoxPage owns End/Right → detail action buttons.
+                // Do not stopPropagation — let MailBoxPage handle it.
+                if (openMessageId) {
+                    return;
+                }
+
+                let index = list.findIndex(
+                    (email: any) => emailRowId(email) === emailListFocusIdRef.current
+                );
+                if (index < 0 && activeEmailMessageIdRef.current) {
+                    index = list.findIndex(
+                        (email: any) => emailRowId(email) === activeEmailMessageIdRef.current
+                    );
+                }
+
+                // First jump from sidebar → first row. Later End/Right → next row on this page.
+                const targetIndex = browsingList
+                    ? Math.min((index < 0 ? 0 : index) + 1, list.length - 1)
+                    : 0;
+                const nextId = emailRowId(list[targetIndex]);
+                if (!nextId) return;
+
+                event.preventDefault();
+                event.stopPropagation();
+                clearEmailDetailActionKeyboardFocus();
+                setKeyboardFocusId(null);
+                if (!isMailListOpenRef.current) setIsMailListOpenRef.current(true);
+                emailListFocusIdRef.current = nextId;
+                emailListKeyboardActiveRef.current = true;
+                setEmailListKeyboardActiveRef.current(true);
+                setEmailListFocusRef.current(nextId);
+                window.setTimeout(() => {
+                    document
+                        .querySelector<HTMLElement>('#email-list .mail-message-list.is-keyboard-focus')
+                        ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }, 0);
+                return;
+            }
+
+            if (isGoToSidebar) {
+                if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+                // Keep this path very permissive — Home must work even if focus is in search.
+                if (isEmailDetailActionKeyboardActive()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    clearEmailDetailActionKeyboardFocus();
+                    const restoreId = activeEmailMessageIdRef.current;
+                    if (restoreId) {
+                        emailListFocusIdRef.current = restoreId;
+                        emailListKeyboardActiveRef.current = true;
+                        setEmailListKeyboardActiveRef.current(true);
+                        setEmailListFocusRef.current(restoreId);
+                    }
+                    return;
+                }
+                const onMailList =
+                    emailListKeyboardActiveRef.current ||
+                    Boolean(emailListFocusIdRef.current);
+                if (!onMailList) return;
+
+                event.preventDefault();
+                event.stopPropagation();
+                clearEmailDetailActionKeyboardFocus();
+                emailListFocusIdRef.current = null;
+                emailListKeyboardActiveRef.current = false;
+                returnToSidebarRef.current();
+                window.setTimeout(() => scrollSidebarFocusIntoView(), 0);
+                return;
+            }
+
+            if (!goDown && !goUp && !confirm && !cancel) return;
+            if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+            // Allow held Arrow/Page keys to keep browsing; block Enter/Escape repeat.
+            if (event.repeat && !goDown && !goUp) return;
+            if (activeModalsRef.current.length > 0) return;
+            if (isAiChatOpenRef.current) return;
+            if (isSidebarTravelBlockedTarget(event.target)) return;
+
+            // While mail-list browse is active, list owns Page/Arrow/Enter/Escape.
+            // Only Home/Left (above) returns travel to the sidebar.
+            if (
+                (emailListKeyboardActiveRef.current || emailListFocusIdRef.current) &&
+                (isPageKey || isArrowKey || confirm || cancel)
+            ) {
+                return;
+            }
+
+            const items = travelItemsRef.current;
+            if (items.length < 1) return;
+
+            if (cancel) {
+                if (!keyboardFocusIdRef.current) return;
+                event.preventDefault();
+                event.stopPropagation();
+                setKeyboardFocusId(null);
+                return;
+            }
+
+            if (confirm) {
+                const focusId = keyboardFocusIdRef.current;
+                if (!focusId) return;
+                const focused = items.find((item) => item.id === focusId);
+                if (!focused) return;
+                // Already on this mailbox — just clear the browse highlight.
+                if (focused.id === activeBoxIdRef.current) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setKeyboardFocusId(null);
+                    return;
+                }
+                event.preventDefault();
+                event.stopPropagation();
+                openTravelItem(focused);
+                return;
+            }
+
+            if (items.length < 2) return;
+
+            const index = resolveTravelIndex(items);
+            const nextIndex = goDown
+                ? (index + 1) % items.length
+                : (index - 1 + items.length) % items.length;
+            const next = items[nextIndex];
+            if (!next || nextIndex === index) return;
+
+            // Browse only — no mailbox/folder API until Enter.
+            event.preventDefault();
+            event.stopPropagation();
+            if (emailListFocusIdRef.current) {
+                setEmailListFocusRef.current(null);
+            }
+            setKeyboardFocusId(next.id);
+        };
+
+        window.addEventListener('keydown', onKeyDown, true);
+        return () => window.removeEventListener('keydown', onKeyDown, true);
+    }, []);
 
     const redirectToInbox = (updatedSidebar?: Awaited<ReturnType<typeof setSidebarStateFromAPI>>) => {
         clearMailSearch({ restoreMailbox: false });
@@ -748,6 +1124,7 @@ const LeftPanel = () => {
                                 items={sidebarItems.filter(item => item.category === 'boxes')}
                                 boxCounts={sidebarState.boxCounts}
                                 activeBoxId={sidebarActiveBoxId}
+                                keyboardFocusId={keyboardFocusId}
                                 onChangeBox={changeBox}
                             />
                         )}
@@ -764,6 +1141,7 @@ const LeftPanel = () => {
                                 depth: item.depth,
                             }))}
                             activeBoxId={sidebarActiveBoxId}
+                            keyboardFocusId={keyboardFocusId}
                             onChangeBox={(boxName) => {
                                 const item = sidebarItems.find(si => si.boxName === boxName);
                                 if (item) {
@@ -790,6 +1168,7 @@ const LeftPanel = () => {
                                 iconVariant="label"
                                 folders={aiLabelFolders}
                                 activeBoxId={sidebarActiveBoxId}
+                                keyboardFocusId={keyboardFocusId}
                                 onChangeBox={handleSelectAiLabel}
                                 onEditFolder={handleEditAiLabel}
                                 onDeleteFolder={handleDeleteAiLabel}
@@ -812,6 +1191,7 @@ const LeftPanel = () => {
                             }))}
 
                             activeBoxId={sidebarActiveBoxId}
+                            keyboardFocusId={keyboardFocusId}
                             onChangeBox={(nextBoxName) => {
                                 const item = sidebarItems.find(si => si.boxName === nextBoxName);
                                 if (item) {
@@ -835,6 +1215,7 @@ const LeftPanel = () => {
                                 items={sidebarItems.filter(item => item.category === 'otherMenu')}
                                 boxCounts={sidebarState.boxCounts}
                                 activeBoxId={sidebarActiveBoxId}
+                                keyboardFocusId={keyboardFocusId}
                                 onChangeBox={changeBox}
                             />
                         </ul>

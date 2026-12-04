@@ -94,7 +94,7 @@ export const getTenant = (): string | null => {
   // Bare IP / localhost → use VITE_DEV_ORG_SLUG when set, otherwise personal (null)
   if (isPrivateOrLoopbackHost(host)) {
     return getDevOrgSlug();                      
-  }                                                 
+  }                                                            
 
   if (rootDomain) {
     const suffix = `.${rootDomain.toLowerCase()}`;

@@ -4,7 +4,7 @@ import { AccountProvider } from '@context/AccountContext';
 import { AuthProvider } from '@context/AuthContext';
 import { ApiInterceptor, isJwtExpired } from '@services/apiService';
 import { Suspense, useEffect } from 'react';
-import { Navigate, Outlet, Route, Routes, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useSearchParams } from 'react-router-dom';
 import { lazyWithRetry } from '@utils/lazyWithRetry';
 import AppLoader from '@components/layout/AppLoader';
 import AuthLayout from '@components/layout/AuthLayout';

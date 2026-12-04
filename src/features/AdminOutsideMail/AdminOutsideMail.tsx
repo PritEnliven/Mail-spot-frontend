@@ -1,23 +1,44 @@
 import Select2Wrapper, { type SingleOption } from '@components/ui/form/Select2Wrapper';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
+import CopyEmail from '@components/ui/email/CopyEmail';
+import EmailBody from '@components/ui/email/EmailBody';
 import { useFlatpickrMonthDropdown } from '@components/ui/useFlatpickrMonthDropdown';
-import { useScreen } from '@context/ScreenContext';
+import chevronDownIcon from '@images/chevron-down-icon.svg';
 import chevronLeftIconBig from '@images/chevron-left-icon-big.svg';
+import chevronLeftIconBigHover from '@images/chevron-left-icon-big-hover.svg';
 import chevronRightIconBig from '@images/chevron-right-icon-big.svg';
+import chevronRightIconBigHover from '@images/chevron-right-icon-big-hover.svg';
+import chevronUpIcon from '@images/chevron-up-icon.svg';
 import dateIcon from '@images/date-icon-16.svg';
+import downloadIcon from '@images/arrow-down-tray-icon.svg';
+import downloadIconHover from '@images/arrow-down-tray-icon-hover.svg';
 import functionIcon from '@images/function-icon.svg';
 import functionIconHover from '@images/function-icon-hover.svg';
+import pdfIcon from '@images/pdf-image.png';
+import docIcon from '@images/doc-image.png';
+import xlsIcon from '@images/xls-image.png';
+import zipIcon from '@images/zip-image.png';
+import defaultIcon from '@images/no-image.png';
 import searchIcon from '@images/search-icon.svg';
-import viewIcon from '@images/view-icon.svg';
-import viewIconHover from '@images/view-icon-hover.svg';
 import {
     adminGetOutsideMail,
-    adminGetOutsideMailUsers,
+    adminGetOutsideMailAttachment,
+    adminGetOutsideMailEmail,
     type OutsideMailType,
 } from '@services/adminService/adminService';
+import { downloadBlobFile } from '@services/contact/contactService';
 import { formatDate, TimeFormat } from '@utils/dateUtil';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import OutsideMailDialog, { type OutsideMailPreview } from './OutsideMailDialog';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import {
+    formatBytes,
+    formatMailDate,
+    mergeOutsideMailDetail,
+    normalizeOutsideMail,
+    prettyDomain,
+    type OutsideMailAttachment,
+    type OutsideMailParty,
+    type OutsideMailPreview,
+} from './OutsideMailDialog';
 
 const Flatpickr = lazy(() => import('react-flatpickr'));
 
@@ -28,20 +49,8 @@ const MAIL_PAGE_SIZE_OPTIONS: SingleOption[] = [
     { label: '100', value: '100' },
 ];
 
-const USER_PAGE_LIMIT = 50;
 const SEARCH_DELAY_MS = 400;
-const EMPTY_MAIL_MESSAGE = 'Outside-domain emails are not available yet.';
-
-interface OutsideMailUser {
-    id: string;
-    name: string;
-    email: string;
-    domain: string;
-    initial: string;
-    status: 'active' | 'inactive';
-}
-
-type OutsideMailMessage = OutsideMailPreview;
+const EMPTY_MAIL_MESSAGE = 'No external emails found.';
 
 const apiErrorMessage = (response: any, fallback: string): string =>
     response?.data?.error
@@ -67,39 +76,22 @@ const datesFromApiBounds = (start: string, end: string): Date[] => {
     return [];
 };
 
-const normalizeUser = (raw: any): OutsideMailUser | null => {
-    const id = typeof raw?.id === 'string' ? raw.id.trim() : '';
-    if (!id) return null;
-    const name = typeof raw?.name === 'string' ? raw.name.trim() : '';
-    const email = typeof raw?.email === 'string' ? raw.email.trim() : '';
-    const initialSource = typeof raw?.initial === 'string' ? raw.initial.trim() : '';
-    return {
-        id,
-        name: name || email || 'User',
-        email,
-        domain: typeof raw?.domain === 'string' ? raw.domain.trim() : '',
-        initial: (initialSource || name || email || 'U').charAt(0).toUpperCase(),
-        status: raw?.status === 'inactive' ? 'inactive' : 'active',
-    };
-};
+const splitValues = (value: string): string[] =>
+    value
+        .split(/[,;\n]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
 
-const normalizeEmail = (raw: any, index: number): OutsideMailMessage => {
-    const outsideAddresses = Array.isArray(raw?.outsideAddresses)
-        ? raw.outsideAddresses.filter((address: unknown): address is string => typeof address === 'string' && address.trim() !== '')
-        : [];
-    return {
-        id: typeof raw?.id === 'string' && raw.id.trim() ? raw.id : `outside-mail-${index}`,
-        from: typeof raw?.from === 'string' ? raw.from : '',
-        to: typeof raw?.to === 'string' ? raw.to : '',
-        cc: typeof raw?.cc === 'string' ? raw.cc : '',
-        bcc: typeof raw?.bcc === 'string' ? raw.bcc : '',
-        subject: typeof raw?.subject === 'string' ? raw.subject : '',
-        outsideDomain: typeof raw?.outsideDomain === 'string' ? raw.outsideDomain : '',
-        outsideAddresses,
-        date: typeof raw?.date === 'string' && raw.date ? raw.date : null,
-        body: typeof raw?.body === 'string' ? raw.body : (typeof raw?.html === 'string' ? raw.html : ''),
-        bodyText: typeof raw?.bodyText === 'string' ? raw.bodyText : (typeof raw?.text === 'string' ? raw.text : ''),
-    };
+const uniqueValues = (values: string[]): string[] => {
+    const seen = new Set<string>();
+    const next: string[] = [];
+    for (const value of values) {
+        const key = value.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        next.push(value);
+    }
+    return next;
 };
 
 const displayDate = (value: string | null): string => {
@@ -107,8 +99,11 @@ const displayDate = (value: string | null): string => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '—';
     return new Intl.DateTimeFormat(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
     }).format(date);
 };
 
@@ -118,32 +113,337 @@ const rangeLabel = (page: number, limit: number, total: number): string => {
     return `${start}–${end} of ${total}`;
 };
 
+const getVisiblePages = (current: number, totalPages: number): Array<number | 'ellipsis'> => {
+    if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, index) => index + 1);
+    }
+    if (current <= 4) {
+        return [1, 2, 3, 4, 'ellipsis', totalPages];
+    }
+    if (current >= totalPages - 3) {
+        return [1, 'ellipsis', totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+    }
+    return [1, 'ellipsis', current - 1, current, current + 1, 'ellipsis', totalPages];
+};
+
+const partyDisplayName = (party: OutsideMailParty | undefined, fallback = ''): string => {
+    if (!party) return fallback || '—';
+    return party.name || party.email.split('@')[0] || party.email || fallback || '—';
+};
+
+const firstParty = (list: OutsideMailParty[], fallbackText: string): OutsideMailParty => {
+    if (list[0]) return list[0];
+    const emailMatch = fallbackText.match(/<([^>]+)>/);
+    const email = (emailMatch?.[1] || fallbackText).trim();
+    const nameMatch = fallbackText.match(/^(.*?)\s*</);
+    const name = nameMatch?.[1]?.trim() || '';
+    return { name, email };
+};
+
+const attachmentIcon = (filename: string): string => {
+    const extension = filename.split('.').pop()?.toLowerCase() || '';
+    if (extension === 'pdf') return pdfIcon;
+    if (['doc', 'docx', 'rtf', 'txt'].includes(extension)) return docIcon;
+    if (['xls', 'xlsx', 'csv'].includes(extension)) return xlsIcon;
+    if (['zip', 'rar', '7z'].includes(extension)) return zipIcon;
+    return defaultIcon;
+};
+
+const looksLikeHtml = (value: string): boolean => /<\/?[a-z][\s\S]*>/i.test(value);
+
+type FilterChip = {
+    key: string;
+    label: string;
+    onRemove: () => void;
+};
+
+const PartyCell = ({
+    party,
+    badge,
+    extraCount = 0,
+}: {
+    party: OutsideMailParty;
+    badge?: 'sent' | 'received' | '';
+    extraCount?: number;
+}) => {
+    const name = partyDisplayName(party);
+    const initial = (name || party.email || '?').charAt(0).toUpperCase();
+    return (
+        <div className="admin-outside-party">
+            <span className="mail-profile-label admin-outside-party__avatar">{initial}</span>
+            <span className="admin-outside-party__text">
+                <span className="admin-outside-party__name-row">
+                    <span className="admin-outside-party__name" title={name}>{name}</span>
+                    {badge === 'sent' && <span className="admin-outside-badge admin-outside-badge--sent">Sent</span>}
+                    {badge === 'received' && (
+                        <span className="admin-outside-badge admin-outside-badge--received">Received</span>
+                    )}
+                    {extraCount > 0 && (
+                        <span className="admin-outside-party__extra" title={`${extraCount} more`}>
+                            +{extraCount}
+                        </span>
+                    )}
+                </span>
+                <span className="admin-outside-party__email" title={party.email}>{party.email || '—'}</span>
+            </span>
+        </div>
+    );
+};
+
+const toRecipientItems = (parties: OutsideMailParty[]) =>
+    parties
+        .filter((party) => party.email || party.name)
+        .map((party) => ({
+            name: partyDisplayName(party),
+            email: party.email || party.name || '',
+        }));
+
+const PREVIEW_VISIBLE_RECIPIENTS = 2;
+
+const RecipientChip = ({
+    name,
+    email,
+}: {
+    name: string;
+    email: string;
+}) => {
+    const initial = (name || email || '?').charAt(0).toUpperCase();
+    return (
+        <div className="from-cc-details position-relative">
+            <span className="email-address">{email || name}</span>
+            <CopyEmail name={name || email} email={email} initial={initial} />
+        </div>
+    );
+};
+
+const ExpandedPanel = ({
+    email,
+    loading,
+    error,
+    onDownload,
+}: {
+    email: OutsideMailPreview;
+    loading: boolean;
+    error: string;
+    onDownload: (attachment: OutsideMailAttachment) => void;
+}) => {
+    const [recipientsExpanded, setRecipientsExpanded] = useState(false);
+    const from = firstParty(email.fromList, email.from);
+    const fromName = partyDisplayName(from);
+    const fromEmail = from.email || '';
+    const fromInitial = (fromName || fromEmail || '?').charAt(0).toUpperCase();
+    const toRecipients = toRecipientItems(
+        email.toList.length
+            ? email.toList
+            : (email.to ? [firstParty([], email.to)] : []),
+    );
+    const ccRecipients = toRecipientItems(email.ccList);
+    const bccRecipients = toRecipientItems(email.bccList);
+    const hasCc = ccRecipients.length > 0;
+    const hasBcc = bccRecipients.length > 0;
+    const hasMoreRecipients = toRecipients.length > PREVIEW_VISIBLE_RECIPIENTS || hasCc || hasBcc;
+    const visibleToRecipients = recipientsExpanded
+        ? toRecipients
+        : toRecipients.slice(0, PREVIEW_VISIBLE_RECIPIENTS);
+    const htmlBody = email.body && looksLikeHtml(email.body) ? email.body : '';
+    const plainBody = email.bodyText || (!htmlBody ? email.body : '');
+    const totalAttachmentBytes = email.attachments.reduce((sum, item) => sum + (item.size || 0), 0);
+
+    const toggleRecipients = (event: MouseEvent) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setRecipientsExpanded((open) => !open);
+    };
+
+    const DropToggleButton = ({
+        expanded,
+        labelExpand,
+        labelCollapse,
+    }: {
+        expanded: boolean;
+        labelExpand: string;
+        labelCollapse: string;
+    }) => (
+        <button
+            type="button"
+            className={`admin-outside-expand__drop-btn${expanded ? ' is-expanded' : ''}`}
+            onClick={toggleRecipients}
+            aria-label={expanded ? labelCollapse : labelExpand}
+            aria-expanded={expanded}
+        >
+            <img src={expanded ? chevronUpIcon : chevronDownIcon} alt="" />
+        </button>
+    );
+
+    const renderRecipientRow = (
+        label: string,
+        recipients: Array<{ name: string; email: string }>,
+        showToggle: boolean,
+    ) => (
+        <div className="mail-details-information-details-box d-flex align-items-start m-0">
+            <span className="label-sm flex-shrink-0">{label}</span>
+            <div className="d-flex align-items-center flex-wrap flex-grow-1 tomail-list" style={{ minWidth: 0 }}>
+                {recipients.length === 0 ? (
+                    <span className="admin-outside-expand__empty">—</span>
+                ) : (
+                    recipients.map((recipient, index) => (
+                        <RecipientChip
+                            key={`${label}-${recipient.email}-${index}`}
+                            name={recipient.name}
+                            email={recipient.email}
+                        />
+                    ))
+                )}
+                {showToggle && (
+                    <DropToggleButton
+                        expanded={recipientsExpanded}
+                        labelExpand="Show more recipients"
+                        labelCollapse="Hide extra recipients"
+                    />
+                )}
+            </div>
+        </div>
+    );
+
+    return (
+        <div className="admin-outside-expand">
+            <h4 className="admin-outside-expand__subject">{email.subject || '(No subject)'}</h4>
+
+            <div className="mail-message-send--information-details-box admin-outside-expand__meta">
+                <div className="d-block">
+                    <div className="mail-details-information-details-box d-flex align-items-start justify-content-between">
+                        <div className="d-flex align-items-center justify-content-between position-relative profile-main-box">
+                            <span className="label-sm">From</span>
+                            <div className="d-flex align-items-center profile-section">
+                                <span className="mail-profile-label ms-0">{fromInitial}</span>
+                                <div className="d-block">
+                                    <span className="mail-profile-name d-block">{fromName}</span>
+                                    <span className="mail-profile-id d-block">{fromEmail || '—'}</span>
+                                </div>
+                            </div>
+                            <CopyEmail name={fromName} email={fromEmail} initial={fromInitial} />
+                        </div>
+
+                        <span className="info-received-details d-block">
+                            {formatMailDate(email.date, 'full')}
+                        </span>
+                    </div>
+
+                    <div className="d-flex align-items-end justify-content-between cc-bcc-to-info">
+                        <div className="d-block" style={{ minWidth: 0, flex: 1 }}>
+                            {renderRecipientRow(
+                                'To',
+                                visibleToRecipients,
+                                hasMoreRecipients && (!recipientsExpanded || (!hasCc && !hasBcc)),
+                            )}
+
+                            {recipientsExpanded && hasCc && renderRecipientRow(
+                                'CC',
+                                ccRecipients,
+                                !hasBcc,
+                            )}
+
+                            {recipientsExpanded && hasBcc && renderRecipientRow(
+                                'BCC',
+                                bccRecipients,
+                                true,
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="admin-outside-expand__body">
+                {loading ? (
+                    <p className="admin-outside-expand__status">Loading email…</p>
+                ) : htmlBody ? (
+                    <EmailBody html={htmlBody} />
+                ) : plainBody ? (
+                    <p className="admin-outside-expand__plain">{plainBody}</p>
+                ) : (
+                    <p className="admin-outside-expand__status">
+                        {error || 'This email has no message body.'}
+                    </p>
+                )}
+            </div>
+
+            {email.attachments.length > 0 && (
+                <div className="admin-outside-expand__attachments application-attachments-box no-border">
+                    <div className="admin-outside-expand__attachments-head application-attachments-header">
+                        <div className="sm-name">
+                            {email.attachments.length} Attachment{email.attachments.length === 1 ? '' : 's'}
+                            <span className="space-size ms-2">{formatBytes(totalAttachmentBytes)}</span>
+                        </div>
+                    </div>
+                    <div className="attachments-pdf-box-main d-flex align-items-start flex-wrap">
+                        {email.attachments.map((attachment) => {
+                            const extension = (attachment.filename.split('.').pop() || 'file').toUpperCase();
+                            return (
+                                <div
+                                    key={attachment.id}
+                                    className="attachments-pdf-box admin-outside-attachment-card"
+                                    title={attachment.filename}
+                                >
+                                    <div className="attachments-img-box">
+                                        <img
+                                            className="attachments-img-box-img"
+                                            src={attachmentIcon(attachment.filename)}
+                                            alt=""
+                                        />
+                                        <div className="attachments-pdf-download">
+                                            <button
+                                                type="button"
+                                                className="hover-link single-icon"
+                                                onClick={() => onDownload(attachment)}
+                                                aria-label={`Download ${attachment.filename}`}
+                                            >
+                                                <InteractiveIcon
+                                                    defaultIcon={downloadIcon}
+                                                    hoverIcon={downloadIconHover}
+                                                    activeIcon=""
+                                                    isActive={false}
+                                                    alt=""
+                                                    className="interactive-icon hover-image"
+                                                    renderAs="img"
+                                                    tooltip="Download"
+                                                />
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="admin-outside-attachment-card__caption">
+                                        <div className="admin-outside-attachment-card__name" title={attachment.filename}>
+                                            {attachment.filename}
+                                        </div>
+                                        <div className="space-size">
+                                            {extension}
+                                            {' · '}
+                                            {formatBytes(attachment.size)}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
 const AdminOutsideMail = () => {
-    const { isDesktop } = useScreen();
-    const [users, setUsers] = useState<OutsideMailUser[]>([]);
-    const [usersLoading, setUsersLoading] = useState(true);
-    const [usersError, setUsersError] = useState('');
-    const [userSearch, setUserSearch] = useState('');
-    const [userQuery, setUserQuery] = useState('');
-    const [userPage, setUserPage] = useState(1);
-    const [userTotal, setUserTotal] = useState(0);
-    const userQueryRef = useRef(userQuery);
-    const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-    const [detailUser, setDetailUser] = useState<OutsideMailUser | null>(null);
-    const [isUserListOpen, setIsUserListOpen] = useState(true);
-    const [direction, setDirection] = useState<OutsideMailType>('sent');
-    const [emails, setEmails] = useState<OutsideMailMessage[]>([]);
-    const [emailsLoading, setEmailsLoading] = useState(false);
+    const [direction, setDirection] = useState<OutsideMailType>('all');
+    const [emails, setEmails] = useState<OutsideMailPreview[]>([]);
+    const [emailsLoading, setEmailsLoading] = useState(true);
     const [emailError, setEmailError] = useState('');
     const [mailSearch, setMailSearch] = useState('');
     const [mailQuery, setMailQuery] = useState('');
     const [mailDomainDraft, setMailDomainDraft] = useState('');
-    const [mailAddressDraft, setMailAddressDraft] = useState('');
-    const [mailSubjectDraft, setMailSubjectDraft] = useState('');
+    const [mailFromDraft, setMailFromDraft] = useState('');
+    const [mailToDraft, setMailToDraft] = useState('');
     const [mailDateRangeDraft, setMailDateRangeDraft] = useState<Date[]>([]);
-    const [mailDomain, setMailDomain] = useState('');
-    const [mailAddress, setMailAddress] = useState('');
-    const [mailSubject, setMailSubject] = useState('');
+    const [mailDomains, setMailDomains] = useState<string[]>([]);
+    const [mailFromAddresses, setMailFromAddresses] = useState<string[]>([]);
+    const [mailToAddresses, setMailToAddresses] = useState<string[]>([]);
     const [mailStartDate, setMailStartDate] = useState('');
     const [mailEndDate, setMailEndDate] = useState('');
     const [mailFilterError, setMailFilterError] = useState('');
@@ -151,12 +451,44 @@ const AdminOutsideMail = () => {
     const [pageSize, setPageSize] = useState(MAIL_PAGE_SIZE_OPTIONS[0].value);
     const [mailPage, setMailPage] = useState(1);
     const [mailTotal, setMailTotal] = useState(0);
-    const [openEmail, setOpenEmail] = useState<OutsideMailMessage | null>(null);
+    const [expandedId, setExpandedId] = useState<string | null>(null);
+    const [detailLoadingId, setDetailLoadingId] = useState<string | null>(null);
+    const [detailErrors, setDetailErrors] = useState<Record<string, string>>({});
     const mailQueryRef = useRef(mailQuery);
     const mailFilterRef = useRef<HTMLDivElement | null>(null);
+    const tableScrollRef = useRef<HTMLDivElement | null>(null);
     const mountMailFilterMonthDropdown = useFlatpickrMonthDropdown(0);
     const mountMailFilterMonthDropdownRef = useRef(mountMailFilterMonthDropdown);
     mountMailFilterMonthDropdownRef.current = mountMailFilterMonthDropdown;
+
+    const scrollExpandedIntoView = (emailId: string) => {
+        const container = tableScrollRef.current;
+        if (!container) return;
+        const summaryRow = container.querySelector(
+            `tr[data-outside-open-id="${CSS.escape(emailId)}"]`,
+        ) as HTMLElement | null;
+        if (!summaryRow) return;
+        const detailRow = summaryRow.nextElementSibling as HTMLElement | null;
+        const topEl = summaryRow;
+        const bottomEl = detailRow?.classList.contains('admin-outside-table__open-detail')
+            ? detailRow
+            : summaryRow;
+
+        const containerRect = container.getBoundingClientRect();
+        const topRect = topEl.getBoundingClientRect();
+        const bottomRect = bottomEl.getBoundingClientRect();
+        const bottomGap = 8;
+        const overflowBottom = bottomRect.bottom - (containerRect.bottom - bottomGap);
+
+        // Enough space below the row — keep position and open preview downward.
+        if (overflowBottom <= 2) return;
+
+        // Only for bottom rows: scroll up just enough to fit the preview.
+        const maxUp = Math.max(0, topRect.top - containerRect.top - 8);
+        const delta = Math.min(overflowBottom, maxUp);
+        if (delta < 2) return;
+        container.scrollBy({ top: delta, behavior: 'smooth' });
+    };
 
     const mailFilterDateOptions = useMemo(() => ({
         mode: 'range' as const,
@@ -168,23 +500,19 @@ const AdminOutsideMail = () => {
         },
     }), []);
 
-    userQueryRef.current = userQuery;
     mailQueryRef.current = mailQuery;
 
-    const hasMailFilters = !!mailDomain || !!mailAddress || !!mailSubject || !!mailStartDate || !!mailEndDate;
-    const pageSizeNum = Number(pageSize) || 25;
-    const userTotalPages = Math.max(1, Math.ceil(userTotal / USER_PAGE_LIMIT) || 1);
+    const hasMailFilters = mailDomains.length > 0
+        || mailFromAddresses.length > 0
+        || mailToAddresses.length > 0
+        || !!mailStartDate
+        || !!mailEndDate;
+    const pageSizeNum = Number(pageSize) || 10;
     const mailTotalPages = Math.max(1, Math.ceil(mailTotal / pageSizeNum) || 1);
-
-    useEffect(() => {
-        const handle = setTimeout(() => {
-            const next = userSearch.trim();
-            if (userQueryRef.current === next) return;
-            setUserPage(1);
-            setUserQuery(next);
-        }, SEARCH_DELAY_MS);
-        return () => clearTimeout(handle);
-    }, [userSearch]);
+    const visibleMailPages = useMemo(
+        () => getVisiblePages(mailPage, mailTotalPages),
+        [mailPage, mailTotalPages],
+    );
 
     useEffect(() => {
         const handle = setTimeout(() => {
@@ -213,74 +541,16 @@ const AdminOutsideMail = () => {
     useEffect(() => {
         let cancelled = false;
 
-        const loadUsers = async () => {
-            setUsersLoading(true);
-            setUsersError('');
-            try {
-                const response = await adminGetOutsideMailUsers({
-                    search: userQuery || undefined,
-                    page: userPage,
-                    limit: USER_PAGE_LIMIT,
-                });
-                if (cancelled) return;
-
-                if (response?.statusCode && response.statusCode !== 200) {
-                    setUsers([]);
-                    setUserTotal(0);
-                    setUsersError(apiErrorMessage(response, 'Users could not be loaded.'));
-                    return;
-                }
-
-                const payload = response?.data ?? {};
-                const nextUsers = (Array.isArray(payload.users) ? payload.users : [])
-                    .map(normalizeUser)
-                    .filter((user: OutsideMailUser | null): user is OutsideMailUser => user !== null);
-                const total = Number(payload.total ?? nextUsers.length) || 0;
-                setUsers(nextUsers);
-                setUserTotal(total);
-
-                const maxPage = Math.max(1, Math.ceil(total / USER_PAGE_LIMIT) || 1);
-                if (userPage > maxPage) setUserPage(maxPage);
-            } catch (error) {
-                console.error('Failed to load outside-mail users', error);
-                if (!cancelled) {
-                    setUsers([]);
-                    setUserTotal(0);
-                    setUsersError('Users could not be loaded.');
-                }
-            } finally {
-                if (!cancelled) setUsersLoading(false);
-            }
-        };
-
-        loadUsers();
-        return () => {
-            cancelled = true;
-        };
-    }, [userQuery, userPage]);
-
-    useEffect(() => {
-        if (!selectedUserId) {
-            setEmails([]);
-            setMailTotal(0);
-            setEmailError('');
-            setEmailsLoading(false);
-            return;
-        }
-
-        let cancelled = false;
-
         const loadEmails = async () => {
             setEmailsLoading(true);
             setEmailError('');
             try {
                 const response = await adminGetOutsideMail({
-                    userId: selectedUserId,
                     type: direction,
                     search: mailQuery,
-                    domain: mailDomain || undefined,
-                    address: mailAddress || undefined,
-                    subject: mailSubject || undefined,
+                    domains: mailDomains,
+                    fromAddresses: mailFromAddresses,
+                    toAddresses: mailToAddresses,
                     startDate: mailStartDate || undefined,
                     endDate: mailEndDate || undefined,
                     page: mailPage,
@@ -292,19 +562,17 @@ const AdminOutsideMail = () => {
                 if (response?.statusCode && response.statusCode !== 200) {
                     setEmails([]);
                     setMailTotal(0);
-                    setEmailError(apiErrorMessage(response, 'Outside-domain emails could not be loaded.'));
+                    setEmailError(apiErrorMessage(response, 'External emails could not be loaded.'));
                     return;
                 }
 
                 const payload = response?.data ?? {};
-                const nextUser = normalizeUser(payload.user);
-                if (nextUser && nextUser.id === selectedUserId) setDetailUser(nextUser);
-
                 const nextEmails = (Array.isArray(payload.emails) ? payload.emails : [])
-                    .map(normalizeEmail);
+                    .map((item: any, index: number) => normalizeOutsideMail(item, index));
                 const total = Number(payload.total ?? nextEmails.length) || 0;
                 setEmails(nextEmails);
                 setMailTotal(total);
+                setExpandedId(null);
 
                 const maxPage = Math.max(1, Math.ceil(total / pageSizeNum) || 1);
                 if (mailPage > maxPage) setMailPage(maxPage);
@@ -313,7 +581,7 @@ const AdminOutsideMail = () => {
                 if (!cancelled) {
                     setEmails([]);
                     setMailTotal(0);
-                    setEmailError('Outside-domain emails could not be loaded.');
+                    setEmailError('External emails could not be loaded.');
                 }
             } finally {
                 if (!cancelled) setEmailsLoading(false);
@@ -324,45 +592,30 @@ const AdminOutsideMail = () => {
         return () => {
             cancelled = true;
         };
-    }, [selectedUserId, direction, mailQuery, mailDomain, mailAddress, mailSubject, mailStartDate, mailEndDate, mailPage, pageSizeNum]);
-
-    useEffect(() => {
-        if (!isDesktop && selectedUserId) {
-            setIsUserListOpen(false);
-        }
-        if (isDesktop) {
-            setIsUserListOpen(true);
-        }
-    }, [isDesktop, selectedUserId]);
+    }, [
+        direction,
+        mailQuery,
+        mailDomains,
+        mailFromAddresses,
+        mailToAddresses,
+        mailStartDate,
+        mailEndDate,
+        mailPage,
+        pageSizeNum,
+    ]);
 
     const clearMailFiltersState = () => {
         setMailDomainDraft('');
-        setMailAddressDraft('');
-        setMailSubjectDraft('');
+        setMailFromDraft('');
+        setMailToDraft('');
         setMailDateRangeDraft([]);
-        setMailDomain('');
-        setMailAddress('');
-        setMailSubject('');
+        setMailDomains([]);
+        setMailFromAddresses([]);
+        setMailToAddresses([]);
         setMailStartDate('');
         setMailEndDate('');
         setMailFilterError('');
         setIsMailFilterOpen(false);
-    };
-
-    const selectUser = (user: OutsideMailUser) => {
-        if (user.id !== selectedUserId) {
-            setSelectedUserId(user.id);
-            setDetailUser(user);
-            setDirection('sent');
-            setMailSearch('');
-            setMailQuery('');
-            setMailPage(1);
-            clearMailFiltersState();
-            setEmails([]);
-            setMailTotal(0);
-            setEmailError('');
-        }
-        if (!isDesktop) setIsUserListOpen(false);
     };
 
     const changeDirection = (next: OutsideMailType) => {
@@ -378,9 +631,9 @@ const AdminOutsideMail = () => {
     };
 
     const syncMailFilterDraft = () => {
-        setMailDomainDraft(mailDomain);
-        setMailAddressDraft(mailAddress);
-        setMailSubjectDraft(mailSubject);
+        setMailDomainDraft(mailDomains.join(', '));
+        setMailFromDraft(mailFromAddresses.join(', '));
+        setMailToDraft(mailToAddresses.join(', '));
         setMailDateRangeDraft(datesFromApiBounds(mailStartDate, mailEndDate));
         setMailFilterError('');
     };
@@ -400,9 +653,9 @@ const AdminOutsideMail = () => {
     };
 
     const applyMailFilters = () => {
-        const nextDomain = mailDomainDraft.trim();
-        const nextAddress = mailAddressDraft.trim();
-        const nextSubject = mailSubjectDraft.trim();
+        const nextDomains = uniqueValues(splitValues(mailDomainDraft));
+        const nextFrom = uniqueValues(splitValues(mailFromDraft));
+        const nextTo = uniqueValues(splitValues(mailToDraft));
         const dates = mailDateRangeDraft.filter((date) => date instanceof Date && !Number.isNaN(date.getTime()));
 
         let nextStart = '';
@@ -420,349 +673,518 @@ const AdminOutsideMail = () => {
         }
 
         setMailFilterError('');
-        setMailDomain(nextDomain);
-        setMailAddress(nextAddress);
-        setMailSubject(nextSubject);
+        setMailDomains(nextDomains);
+        setMailFromAddresses(nextFrom);
+        setMailToAddresses(nextTo);
         setMailStartDate(nextStart);
         setMailEndDate(nextEnd);
         setMailPage(1);
         setIsMailFilterOpen(false);
     };
 
+    const filterChips = useMemo<FilterChip[]>(() => {
+        const chips: FilterChip[] = [];
+        mailDomains.forEach((domain) => {
+            chips.push({
+                key: `domain:${domain.toLowerCase()}`,
+                label: `Domain: ${prettyDomain(domain)}`,
+                onRemove: () => {
+                    setMailDomains((current) => current.filter((item) => item.toLowerCase() !== domain.toLowerCase()));
+                    setMailPage(1);
+                },
+            });
+        });
+        mailToAddresses.forEach((address) => {
+            chips.push({
+                key: `to:${address.toLowerCase()}`,
+                label: `To: ${address}`,
+                onRemove: () => {
+                    setMailToAddresses((current) => current.filter((item) => item.toLowerCase() !== address.toLowerCase()));
+                    setMailPage(1);
+                },
+            });
+        });
+        mailFromAddresses.forEach((address) => {
+            chips.push({
+                key: `from:${address.toLowerCase()}`,
+                label: `From: ${address}`,
+                onRemove: () => {
+                    setMailFromAddresses((current) => current.filter((item) => item.toLowerCase() !== address.toLowerCase()));
+                    setMailPage(1);
+                },
+            });
+        });
+        if (mailStartDate || mailEndDate) {
+            const startLabel = mailStartDate
+                ? formatDate(parseApiDate(mailStartDate) || new Date(mailStartDate), TimeFormat.DD_MM_YYYY)
+                : '';
+            const endLabel = mailEndDate
+                ? formatDate(parseApiDate(mailEndDate) || new Date(mailEndDate), TimeFormat.DD_MM_YYYY)
+                : '';
+            const dateLabel = startLabel && endLabel
+                ? `${startLabel} to ${endLabel}`
+                : (startLabel || endLabel);
+            chips.push({
+                key: `date:${mailStartDate}:${mailEndDate}`,
+                label: `Date: ${dateLabel}`,
+                onRemove: () => {
+                    setMailStartDate('');
+                    setMailEndDate('');
+                    setMailDateRangeDraft([]);
+                    setMailPage(1);
+                },
+            });
+        }
+        return chips;
+    }, [mailDomains, mailFromAddresses, mailToAddresses, mailStartDate, mailEndDate]);
+
+    const loadEmailDetail = async (email: OutsideMailPreview) => {
+        if (email.body || email.bodyText) return;
+        setDetailLoadingId(email.id);
+        setDetailErrors((current) => {
+            const next = { ...current };
+            delete next[email.id];
+            return next;
+        });
+        try {
+            const response = await adminGetOutsideMailEmail(email.user?.id, email.id);
+            if (response?.statusCode && response.statusCode !== 200) {
+                setDetailErrors((current) => ({
+                    ...current,
+                    [email.id]: apiErrorMessage(response, 'The message body could not be loaded.'),
+                }));
+                return;
+            }
+            const payload = response?.data ?? {};
+            const raw = payload.email ?? payload;
+            if (!raw || typeof raw !== 'object') {
+                setDetailErrors((current) => ({
+                    ...current,
+                    [email.id]: 'The message body could not be loaded.',
+                }));
+                return;
+            }
+            const detail = normalizeOutsideMail(raw);
+            setEmails((current) => current.map((item) => (
+                item.id === email.id ? mergeOutsideMailDetail(item, detail) : item
+            )));
+        } catch (error) {
+            console.error('Failed to load outside mail detail', error);
+            setDetailErrors((current) => ({
+                ...current,
+                [email.id]: 'The message body could not be loaded.',
+            }));
+        } finally {
+            setDetailLoadingId((current) => (current === email.id ? null : current));
+        }
+    };
+
+    useEffect(() => {
+        if (!expandedId) return;
+        let cancelled = false;
+        const timers: number[] = [];
+        const run = () => {
+            if (cancelled) return;
+            scrollExpandedIntoView(expandedId);
+        };
+        const frame = window.requestAnimationFrame(() => {
+            run();
+            timers.push(window.setTimeout(run, 80));
+            timers.push(window.setTimeout(run, 240));
+        });
+        return () => {
+            cancelled = true;
+            window.cancelAnimationFrame(frame);
+            timers.forEach((timer) => window.clearTimeout(timer));
+        };
+    }, [expandedId, detailLoadingId, emails]);
+
+    const toggleExpanded = (email: OutsideMailPreview) => {
+        if (expandedId === email.id) {
+            setExpandedId(null);
+            return;
+        }
+        setExpandedId(email.id);
+        void loadEmailDetail(email);
+    };
+
+    const handleDownloadAttachment = async (email: OutsideMailPreview, attachment: OutsideMailAttachment) => {
+        const userId = email.user?.id;
+        if (!userId) {
+            setDetailErrors((current) => ({
+                ...current,
+                [email.id]: 'Attachment owner is missing for download.',
+            }));
+            return;
+        }
+        const result = await adminGetOutsideMailAttachment({
+            userId,
+            id: email.id,
+            attachmentId: attachment.id,
+        });
+        if (!result.success || !result.blob) {
+            setDetailErrors((current) => ({
+                ...current,
+                [email.id]: result.message || 'Attachment download failed.',
+            }));
+            return;
+        }
+        downloadBlobFile(result.blob, attachment.filename || 'attachment');
+    };
+
     const emptyCopy = mailQuery || hasMailFilters ? 'No emails match this search.' : EMPTY_MAIL_MESSAGE;
-    const isDetailOpen = !isDesktop && !isUserListOpen && !!selectedUserId;
 
     return (
-        <div className={`admin-outside-mail ${isDetailOpen ? 'admin-outside-mail--detail' : ''}`}>
-            <aside className="admin-outside-mail__users">
-                <div className="admin-outside-mail__user-search">
-                    <img src={searchIcon} alt="" />
-                    <input
-                        type="search"
-                        className="form-control"
-                        placeholder="Search users"
-                        value={userSearch}
-                        onChange={(event) => setUserSearch(event.target.value)}
-                    />
-                </div>
-                <div className="admin-outside-mail__user-list">
-                    {usersLoading ? (
-                        <p className="admin-outside-mail__empty">Loading users…</p>
-                    ) : usersError ? (
-                        <p className="admin-outside-mail__empty">{usersError}</p>
-                    ) : users.length === 0 ? (
-                        <p className="admin-outside-mail__empty">No users found</p>
-                    ) : (
-                        users.map((user) => {
-                            const isActive = user.id === selectedUserId;
-                            return (
+        <div className="admin-outside-mail admin-outside-mail--external">
+            <section className="admin-outside-mail__detail admin-outside-mail__detail--full">
+                <div className="admin-outside-mail__toolbar">
+                    <div className="admin-outside-mail__toolbar-start">
+                        <div className="admin-outside-mail__tabs" role="tablist" aria-label="External emails">
+                            {([
+                                ['all', 'All'],
+                                ['sent', 'Sent'],
+                                ['received', 'Received'],
+                            ] as const).map(([value, label]) => (
                                 <button
-                                    key={user.id}
+                                    key={value}
                                     type="button"
-                                    className={`admin-outside-user ${isActive ? 'active' : ''}`}
-                                    onClick={() => selectUser(user)}
+                                    role="tab"
+                                    aria-selected={direction === value}
+                                    className={`admin-outside-mail__tab ${direction === value ? 'active' : ''}`}
+                                    onClick={() => changeDirection(value)}
                                 >
-                                    <span className="mail-profile-label">{user.initial}</span>
-                                    <span className="admin-outside-user__text">
-                                        <span className="mail-received-name">{user.name}</span>
-                                        <span className="mail-received-subject">{user.email}</span>
-                                    </span>
+                                    {label}
                                 </button>
-                            );
-                        })
-                    )}
+                            ))}
+                        </div>
+                        <div className="admin-outside-mail__email-search admin-outside-mail__email-search--filter" ref={mailFilterRef}>
+                            <img src={searchIcon} alt="" />
+                            <input
+                                type="search"
+                                className="form-control"
+                                placeholder="Search"
+                                value={mailSearch}
+                                onChange={(event) => setMailSearch(event.target.value)}
+                            />
+                            <button
+                                type="button"
+                                className={`btn btnic btn-grey dropdown-toggle t-filter-btn hover-link admin-rule-user-filter-btn${isMailFilterOpen || hasMailFilters ? ' active' : ''}`}
+                                onClick={toggleMailFilter}
+                                aria-expanded={isMailFilterOpen}
+                                aria-label="Show search options"
+                            >
+                                <InteractiveIcon
+                                    defaultIcon={functionIcon}
+                                    hoverIcon={functionIconHover}
+                                    activeIcon=""
+                                    isActive={false}
+                                    alt=""
+                                    className="interactive-icon hover-image"
+                                    renderAs="img"
+                                    tooltip="Show search options"
+                                />
+                            </button>
+                            <div className={`dropdown-menu more-list admin-rule-user-filter-menu admin-rule-mail-filter-menu${isMailFilterOpen ? ' show' : ''}`}>
+                                <form
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        applyMailFilters();
+                                    }}
+                                >
+                                    <div className="filter-body">
+                                        <div className="form-group form-row">
+                                            <label className="control-label" htmlFor="outside-mail-domain-filter">Domain</label>
+                                            <div className="input-control">
+                                                <input
+                                                    id="outside-mail-domain-filter"
+                                                    type="search"
+                                                    className="form-control"
+                                                    placeholder="e.g. gmail.com, yahoo.com"
+                                                    value={mailDomainDraft}
+                                                    onChange={(event) => setMailDomainDraft(event.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="form-group form-row">
+                                            <label className="control-label" htmlFor="outside-mail-from-filter">From</label>
+                                            <div className="input-control">
+                                                <input
+                                                    id="outside-mail-from-filter"
+                                                    type="search"
+                                                    className="form-control"
+                                                    placeholder="Sender email(s)"
+                                                    value={mailFromDraft}
+                                                    onChange={(event) => setMailFromDraft(event.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="form-group form-row">
+                                            <label className="control-label" htmlFor="outside-mail-to-filter">To</label>
+                                            <div className="input-control">
+                                                <input
+                                                    id="outside-mail-to-filter"
+                                                    type="search"
+                                                    className="form-control"
+                                                    placeholder="Recipient email(s)"
+                                                    value={mailToDraft}
+                                                    onChange={(event) => setMailToDraft(event.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="form-group form-row">
+                                            <label className="control-label">Date</label>
+                                            <div className="input-icon-add">
+                                                <img src={dateIcon} alt="" className="input-icon-1" />
+                                                <Suspense fallback={<input className="form-control" placeholder="Loading date picker..." readOnly />}>
+                                                    <Flatpickr
+                                                        value={mailDateRangeDraft}
+                                                        onChange={(dates, _dateStr, instance) => {
+                                                            setMailDateRangeDraft(dates);
+                                                            if (dates.length === 2) instance.close();
+                                                        }}
+                                                        options={mailFilterDateOptions}
+                                                        className="form-control DateRangePickerStaticTop"
+                                                        placeholder="Select date range"
+                                                    />
+                                                </Suspense>
+                                            </div>
+                                        </div>
+                                        {mailFilterError && (
+                                            <p className="admin-rule-user-filter-error">{mailFilterError}</p>
+                                        )}
+                                    </div>
+                                    <div className="filter-footer">
+                                        <button type="button" className="btn-new" onClick={resetMailFilters}>Reset</button>
+                                        <button type="submit" className="btn-new btn-new-bg">Search</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="admin-outside-mail__toolbar-end">
+                        <div className="admin-page-size">
+                            <div className="input-control" style={{ width: '68px' }}>
+                                <Select2Wrapper
+                                    value={pageSize}
+                                    onChange={handlePageSizeChange}
+                                    options={MAIL_PAGE_SIZE_OPTIONS}
+                                    placeholder="10"
+                                    isMulti={false}
+                                />
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                {userTotal > USER_PAGE_LIMIT && (
-                    <div className="admin-outside-mail__user-pager">
+
+                {filterChips.length > 0 && (
+                    <div className="admin-outside-mail__chips">
+                        {filterChips.map((chip) => (
+                            <button
+                                key={chip.key}
+                                type="button"
+                                className="admin-outside-filter-chip"
+                                onClick={chip.onRemove}
+                            >
+                                <span>{chip.label}</span>
+                                <span className="admin-outside-filter-chip__close" aria-hidden="true">×</span>
+                            </button>
+                        ))}
                         <button
                             type="button"
-                            className="btn hover-link icon-hover-effect"
-                            disabled={userPage <= 1 || usersLoading}
-                            onClick={() => setUserPage((page) => Math.max(1, page - 1))}
+                            className="admin-outside-filter-chip admin-outside-filter-chip--clear"
+                            onClick={resetMailFilters}
                         >
-                            <img src={chevronLeftIconBig} alt="Previous users" />
-                        </button>
-                        <span>{rangeLabel(userPage, USER_PAGE_LIMIT, userTotal)}</span>
-                        <button
-                            type="button"
-                            className="btn hover-link icon-hover-effect"
-                            disabled={userPage >= userTotalPages || usersLoading}
-                            onClick={() => setUserPage((page) => Math.min(userTotalPages, page + 1))}
-                        >
-                            <img src={chevronRightIconBig} alt="Next users" />
+                            Clear All
                         </button>
                     </div>
                 )}
-            </aside>
 
-            <section className="admin-outside-mail__detail">
-                {!isDesktop && (
-                    <button
-                        type="button"
-                        className="admin-outside-mail__back"
-                        onClick={() => setIsUserListOpen(true)}
-                    >
-                        <img src={chevronLeftIconBig} alt="" />
-                        Users
-                    </button>
-                )}
+                <div className="admin-outside-mail__table-scroll" ref={tableScrollRef}>
+                    <table className="admin-outside-table admin-outside-table--external">
+                        <colgroup>
+                            <col className="admin-outside-col-no" />
+                            <col className="admin-outside-col-from" />
+                            <col className="admin-outside-col-to" />
+                            <col className="admin-outside-col-subject" />
+                            <col className="admin-outside-col-date" />
+                            <col className="admin-outside-col-domain" />
+                            <col className="admin-outside-col-view" />
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th><span className="admin-outside-table__head-label">No.</span></th>
+                                <th><span className="admin-outside-table__head-label">From / Sender</span></th>
+                                <th><span className="admin-outside-table__head-label">To / Recipient(s)</span></th>
+                                <th><span className="admin-outside-table__head-label">Subject</span></th>
+                                <th><span className="admin-outside-table__head-label">Date</span></th>
+                                <th><span className="admin-outside-table__head-label">Outside domain</span></th>
+                                <th className="view"><span className="admin-outside-table__head-label"> </span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {emailsLoading ? (
+                                <tr>
+                                    <td colSpan={7} className="admin-outside-table__status">Loading emails…</td>
+                                </tr>
+                            ) : emailError ? (
+                                <tr>
+                                    <td colSpan={7} className="admin-outside-table__status">{emailError}</td>
+                                </tr>
+                            ) : emails.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7} className="admin-outside-table__status">{emptyCopy}</td>
+                                </tr>
+                            ) : (
+                                emails.flatMap((email, index) => {
+                                    const from = firstParty(email.fromList, email.from);
+                                    const to = firstParty(email.toList, email.to);
+                                    const extraRecipients = Math.max(0, email.toList.length - 1);
+                                    const domainLabel = prettyDomain(email.outsideDomains[0] || email.outsideDomain.split(',')[0] || '');
+                                    const rowNumber = (mailPage - 1) * pageSizeNum + index + 1;
+                                    const isExpanded = expandedId === email.id;
+                                    const directionBadge = email.direction || email.type;
 
-                {!detailUser ? (
-                    <p className="admin-outside-mail__empty admin-outside-mail__empty--panel">
-                        Select a user to see mail sent to and received from outside their domain.
-                    </p>
-                ) : (
-                    <>
-                        <div className="admin-outside-mail__toolbar">
-                            <div className="admin-outside-mail__tabs" role="tablist" aria-label="Outside-domain mail">
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={direction === 'sent'}
-                                    className={`admin-outside-mail__tab ${direction === 'sent' ? 'active' : ''}`}
-                                    onClick={() => changeDirection('sent')}
-                                >
-                                    Sent outside
-                                </button>
-                                <button
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={direction === 'received'}
-                                    className={`admin-outside-mail__tab ${direction === 'received' ? 'active' : ''}`}
-                                    onClick={() => changeDirection('received')}
-                                >
-                                    Received outside
-                                </button>
-                            </div>
-                            <div className="admin-outside-mail__toolbar-end">
-                                <div className="admin-outside-mail__email-search admin-outside-mail__email-search--filter" ref={mailFilterRef}>
-                                    <img src={searchIcon} alt="" />
-                                    <input
-                                        type="search"
-                                        className="form-control"
-                                        placeholder="Search emails"
-                                        value={mailSearch}
-                                        onChange={(event) => setMailSearch(event.target.value)}
-                                    />
-                                    <button
-                                        type="button"
-                                        className={`btn btnic btn-grey dropdown-toggle t-filter-btn hover-link admin-rule-user-filter-btn${isMailFilterOpen || hasMailFilters ? ' active' : ''}`}
-                                        onClick={toggleMailFilter}
-                                        aria-expanded={isMailFilterOpen}
-                                        aria-label="Show search options"
-                                    >
-                                        <InteractiveIcon
-                                            defaultIcon={functionIcon}
-                                            hoverIcon={functionIconHover}
-                                            activeIcon=""
-                                            isActive={false}
-                                            alt=""
-                                            className="interactive-icon hover-image"
-                                            renderAs="img"
-                                            tooltip="Show search options"
-                                        />
-                                    </button>
-                                    <div className={`dropdown-menu more-list admin-rule-user-filter-menu admin-rule-mail-filter-menu${isMailFilterOpen ? ' show' : ''}`}>
-                                        <form
-                                            onSubmit={(event) => {
-                                                event.preventDefault();
-                                                applyMailFilters();
-                                            }}
+                                    const summaryRow = (
+                                        <tr
+                                            key={email.id}
+                                            className={isExpanded ? 'is-expanded admin-outside-table__open-summary' : undefined}
+                                            {...(isExpanded ? { 'data-outside-open-id': email.id } : {})}
                                         >
-                                            <div className="filter-body">
-                                                <div className="form-group form-row">
-                                                    <label className="control-label" htmlFor="outside-mail-domain-filter">Domain</label>
-                                                    <div className="input-control">
-                                                        <input
-                                                            id="outside-mail-domain-filter"
-                                                            type="search"
-                                                            className="form-control"
-                                                            placeholder="e.g. gmail.com"
-                                                            value={mailDomainDraft}
-                                                            onChange={(event) => setMailDomainDraft(event.target.value)}
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="form-group form-row">
-                                                    <label className="control-label" htmlFor="outside-mail-address-filter">Email</label>
-                                                    <div className="input-control">
-                                                        <input
-                                                            id="outside-mail-address-filter"
-                                                            type="search"
-                                                            className="form-control"
-                                                            placeholder="Sender or receiver"
-                                                            value={mailAddressDraft}
-                                                            onChange={(event) => setMailAddressDraft(event.target.value)}
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="form-group form-row">
-                                                    <label className="control-label" htmlFor="outside-mail-subject-filter">Subject</label>
-                                                    <div className="input-control">
-                                                        <input
-                                                            id="outside-mail-subject-filter"
-                                                            type="search"
-                                                            className="form-control"
-                                                            placeholder="Filter by subject"
-                                                            value={mailSubjectDraft}
-                                                            onChange={(event) => setMailSubjectDraft(event.target.value)}
-                                                        />
-                                                    </div>
-                                                </div>
-                                                <div className="form-group form-row">
-                                                    <label className="control-label">Date</label>
-                                                    <div className="input-icon-add">
-                                                        <img src={dateIcon} alt="" className="input-icon-1" />
-                                                        <Suspense fallback={<input className="form-control" placeholder="Loading date picker..." readOnly />}>
-                                                            <Flatpickr
-                                                                value={mailDateRangeDraft}
-                                                                onChange={(dates, _dateStr, instance) => {
-                                                                    setMailDateRangeDraft(dates);
-                                                                    if (dates.length === 2) instance.close();
-                                                                }}
-                                                                options={mailFilterDateOptions}
-                                                                className="form-control DateRangePickerStaticTop"
-                                                                placeholder="Select date range"
-                                                            />
-                                                        </Suspense>
-                                                    </div>
-                                                </div>
-                                                {mailFilterError && (
-                                                    <p className="admin-rule-user-filter-error">{mailFilterError}</p>
-                                                )}
-                                            </div>
-                                            <div className="filter-footer">
-                                                <button type="button" className="btn-new" onClick={resetMailFilters}>Reset</button>
-                                                <button type="submit" className="btn-new btn-new-bg">Search</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                                <div className="admin-page-size">
-                                    <div className="input-control" style={{ width: '68px' }}>
-                                        <Select2Wrapper
-                                            value={pageSize}
-                                            onChange={handlePageSizeChange}
-                                            options={MAIL_PAGE_SIZE_OPTIONS}
-                                            placeholder="25"
-                                            isMulti={false}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                                            <td className="admin-outside-table__no">{rowNumber}</td>
+                                            <td className="admin-outside-table__party">
+                                                <PartyCell
+                                                    party={from}
+                                                    badge={
+                                                        direction === 'sent'
+                                                        || (direction === 'all' && directionBadge === 'sent')
+                                                            ? 'sent'
+                                                            : ''
+                                                    }
+                                                />
+                                            </td>
+                                            <td className="admin-outside-table__party">
+                                                <PartyCell
+                                                    party={to}
+                                                    badge={
+                                                        direction === 'received'
+                                                        || (direction === 'all' && directionBadge === 'received')
+                                                            ? 'received'
+                                                            : ''
+                                                    }
+                                                    extraCount={extraRecipients}
+                                                />
+                                            </td>
+                                            <td className="subject" title={email.subject}>{email.subject || '—'}</td>
+                                            <td className="date">{displayDate(email.date)}</td>
+                                            <td className="domain" title={email.outsideDomains.join(', ') || email.outsideDomain}>
+                                                {domainLabel ? (
+                                                    <span className="admin-outside-domain">{domainLabel}</span>
+                                                ) : '—'}
+                                            </td>
+                                            <td className="view">
+                                                <button
+                                                    type="button"
+                                                    className="btn hover-link icon-hover-effect admin-outside-view-btn"
+                                                    aria-label={isExpanded ? 'Collapse email' : 'Expand email'}
+                                                    aria-expanded={isExpanded}
+                                                    onClick={() => toggleExpanded(email)}
+                                                >
+                                                    <img
+                                                        src={isExpanded ? chevronUpIcon : chevronDownIcon}
+                                                        alt=""
+                                                    />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
 
-                        <div className="admin-outside-mail__table-scroll">
-                            <table className="admin-outside-table">
-                                <thead>
-                                    <tr>
-                                        {direction === 'received' && (
-                                            <th><span className="admin-outside-table__head-label">Sender</span></th>
-                                        )}
-                                        {direction === 'sent' && (
-                                            <th><span className="admin-outside-table__head-label">Receiver</span></th>
-                                        )}
-                                        <th><span className="admin-outside-table__head-label">Subject</span></th>
-                                        <th><span className="admin-outside-table__head-label">Outside domain</span></th>
-                                        <th><span className="admin-outside-table__head-label">Date</span></th>
-                                        <th className="view">
-                                            <span className="admin-outside-table__head-label">View</span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {emailsLoading ? (
-                                        <tr>
-                                            <td colSpan={5} className="admin-outside-table__status">Loading emails…</td>
-                                        </tr>
-                                    ) : emailError ? (
-                                        <tr>
-                                            <td colSpan={5} className="admin-outside-table__status">{emailError}</td>
-                                        </tr>
-                                    ) : emails.length === 0 ? (
-                                        <tr>
-                                            <td colSpan={5} className="admin-outside-table__status">{emptyCopy}</td>
-                                        </tr>
-                                    ) : (
-                                        emails.map((email) => {
-                                            const address = direction === 'sent' ? email.to : email.from;
-                                            const domainTitle = email.outsideAddresses.join(', ') || email.outsideDomain;
-                                            return (
-                                                <tr key={email.id}>
-                                                    <td className="is-external" title={address}>
-                                                        {address || '—'}
-                                                    </td>
-                                                    <td className="subject" title={email.subject}>{email.subject || '—'}</td>
-                                                    <td className="domain" title={domainTitle}>
-                                                        {email.outsideDomain ? (
-                                                            <span className="admin-outside-domain">{email.outsideDomain}</span>
-                                                        ) : '—'}
-                                                    </td>
-                                                    <td className="date">{displayDate(email.date)}</td>
-                                                    <td className="view">
-                                                        <button
-                                                            type="button"
-                                                            className="btn hover-link icon-hover-effect admin-outside-view-btn"
-                                                            aria-label="View email"
-                                                            onClick={() => setOpenEmail(email)}
-                                                        >
-                                                            <InteractiveIcon
-                                                                defaultIcon={viewIcon}
-                                                                hoverIcon={viewIconHover}
-                                                                activeIcon=""
-                                                                isActive={false}
-                                                                alt=""
-                                                                className="interactive-icon hover-image"
-                                                                renderAs="img"
-                                                                tooltip="View email"
-                                                            />
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
+                                    if (!isExpanded) return [summaryRow];
 
-                        <div className="d-flex align-items-center justify-content-end pt-3 admin-pagination-row">
-                            <div className="pagination-box d-flex align-items-center">
-                                <div className="d-flex align-items-center pagination-btn-box">
-                                    <button
-                                        type="button"
-                                        className="btn hover-link icon-hover-effect"
-                                        disabled={mailPage <= 1 || emailsLoading}
-                                        onClick={() => setMailPage((page) => Math.max(1, page - 1))}
-                                    >
-                                        <img className="hover-image" src={chevronLeftIconBig} alt="Previous" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="btn hover-link icon-hover-effect"
-                                        disabled={mailPage >= mailTotalPages || mailTotal === 0 || emailsLoading}
-                                        onClick={() => setMailPage((page) => Math.min(mailTotalPages, page + 1))}
-                                    >
-                                        <img className="hover-image" src={chevronRightIconBig} alt="Next" />
-                                    </button>
-                                </div>
-                                <ul className="pagination-cus">
-                                    <li className="pagination-count">
-                                        <span className="email-count">{rangeLabel(mailPage, pageSizeNum, mailTotal)}</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </>
-                )}
+                                    return [
+                                        summaryRow,
+                                        <tr key={`${email.id}-detail`} className="admin-outside-table__open-detail">
+                                            <td colSpan={7}>
+                                                <div className="admin-outside-open">
+                                                    <ExpandedPanel
+                                                        email={email}
+                                                        loading={detailLoadingId === email.id}
+                                                        error={detailErrors[email.id] || ''}
+                                                        onDownload={(attachment) => handleDownloadAttachment(email, attachment)}
+                                                    />
+                                                </div>
+                                            </td>
+                                        </tr>,
+                                    ];
+                                })
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div className="admin-outside-pagination admin-pagination-row">
+                    <div className="admin-outside-pagination__summary" aria-live="polite">
+                        {rangeLabel(mailPage, pageSizeNum, mailTotal)}
+                    </div>
+                    <div className="admin-outside-pagination__controls" aria-label="External emails pagination">
+                        <button
+                            type="button"
+                            className="admin-outside-pagination__arrow"
+                            disabled={mailPage <= 1 || emailsLoading}
+                            onClick={() => setMailPage((page) => Math.max(1, page - 1))}
+                            aria-label="Previous page"
+                        >
+                            <InteractiveIcon
+                                defaultIcon={chevronLeftIconBig}
+                                hoverIcon={chevronLeftIconBigHover}
+                                activeIcon=""
+                                isActive={false}
+                                alt=""
+                                className="interactive-icon hover-image"
+                                renderAs="img"
+                                tooltip="Previous"
+                            />
+                        </button>
+                        {visibleMailPages.map((item, index) => (
+                            item === 'ellipsis' ? (
+                                <span key={`ellipsis-${index}`} className="admin-outside-pagination__ellipsis">
+                                    …
+                                </span>
+                            ) : (
+                                <button
+                                    key={item}
+                                    type="button"
+                                    className={`admin-outside-pagination__page${mailPage === item ? ' is-active' : ''}`}
+                                    disabled={emailsLoading}
+                                    onClick={() => setMailPage(item)}
+                                    aria-label={`Page ${item}`}
+                                    aria-current={mailPage === item ? 'page' : undefined}
+                                >
+                                    {item}
+                                </button>
+                            )
+                        ))}
+                        <button
+                            type="button"
+                            className="admin-outside-pagination__arrow"
+                            disabled={mailPage >= mailTotalPages || mailTotal === 0 || emailsLoading}
+                            onClick={() => setMailPage((page) => Math.min(mailTotalPages, page + 1))}
+                            aria-label="Next page"
+                        >
+                            <InteractiveIcon
+                                defaultIcon={chevronRightIconBig}
+                                hoverIcon={chevronRightIconBigHover}
+                                activeIcon=""
+                                isActive={false}
+                                alt=""
+                                className="interactive-icon hover-image"
+                                renderAs="img"
+                                tooltip="Next"
+                            />
+                        </button>
+                    </div>
+                    <div className="admin-outside-pagination__spacer" aria-hidden="true" />
+                </div>
             </section>
-            {openEmail && selectedUserId && (
-                <OutsideMailDialog
-                    userId={selectedUserId}
-                    email={openEmail}
-                    onClose={() => setOpenEmail(null)}
-                />
-            )}
         </div>
     );
 };

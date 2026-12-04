@@ -50,7 +50,6 @@ function ChangePassword({ modalId, zIndex }: ChangePasswordProps) {
     };
 
     const onSubmit = async (data: ChangePasswordFormValues) => {
-        console.log(data);
         const payload = {
             email: profileEmail,
             password: data.password,

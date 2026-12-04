@@ -56,6 +56,20 @@ interface MailUIType {
     setIsFilterPanelOpen: (open: boolean) => void;
     isAiChatOpen: boolean;
     setIsAiChatOpen: (open: boolean) => void;
+    /** Browse highlight in the mail list (End/Home); open on Enter. */
+    emailListKeyboardFocusId: string | null;
+    setEmailListKeyboardFocusId: (messageId: string | null) => void;
+    /**
+     * Sticky: true after End/Right enters the mail list, false after Home/Left
+     * returns to the sidebar. Survives Enter opening a mail.
+     */
+    isEmailListKeyboardActive: boolean;
+    setIsEmailListKeyboardActive: (active: boolean) => void;
+    /** Browse highlight in the left sidebar (Home returns here from the mail list). */
+    sidebarKeyboardFocusId: string | null;
+    setSidebarKeyboardFocusId: (boxId: string | null) => void;
+    /** Leave mail-list keyboard mode and hover the active sidebar mailbox. */
+    returnKeyboardFocusToSidebar: () => void;
     activeBoxId: string;
     setActiveBoxId: (boxId: string) => void;
     collapsedGroups: Set<string>;
@@ -95,8 +109,25 @@ export const MailUIProvider = ({ children, emails, selectedEmails, activeEmailMe
     const [isSidebarExpandedMobile, setIsSidebarExpandedMobile] = useState(false);
     const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
     const [isAiChatOpen, setIsAiChatOpen] = useState(false);
+    const [emailListKeyboardFocusId, setEmailListKeyboardFocusId] = useState<string | null>(null);
+    const [isEmailListKeyboardActive, setIsEmailListKeyboardActive] = useState(false);
+    const [sidebarKeyboardFocusId, setSidebarKeyboardFocusId] = useState<string | null>(null);
     const [activeBoxId, setActiveBoxId] = useState<string>('box-li-0');
     const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => new Set());
+
+    const returnKeyboardFocusToSidebar = useCallback(() => {
+        const boxId = activeBoxId || null;
+        setEmailListKeyboardFocusId(null);
+        setIsEmailListKeyboardActive(false);
+        // Clear first so React always commits a visible hover when re-applying the same id.
+        setSidebarKeyboardFocusId(null);
+        window.setTimeout(() => {
+            setSidebarKeyboardFocusId(boxId);
+            document
+                .querySelector<HTMLElement>('#navbarList .m-link.is-keyboard-focus')
+                ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }, 0);
+    }, [activeBoxId]);
 
     // Add this effect to reset customToolbarState when selection changes
     useEffect(() => {
@@ -290,6 +321,13 @@ export const MailUIProvider = ({ children, emails, selectedEmails, activeEmailMe
         setIsFilterPanelOpen,
         isAiChatOpen,
         setIsAiChatOpen,
+        emailListKeyboardFocusId,
+        setEmailListKeyboardFocusId,
+        isEmailListKeyboardActive,
+        setIsEmailListKeyboardActive,
+        sidebarKeyboardFocusId,
+        setSidebarKeyboardFocusId,
+        returnKeyboardFocusToSidebar,
         activeBoxId,
         setActiveBoxId,
         collapsedGroups,

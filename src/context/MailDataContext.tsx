@@ -311,7 +311,14 @@ export const MailDataProvider = ({ children }: { children: ReactNode }) => {
         try {
             const response = await getUserPermissions();
             if (response?.statusCode === 200) {
-                setUserPermissions(response.data ?? null);
+                const raw = response.data ?? null;
+                if (raw) {
+                    const aiFlag = (raw as any).aiFeatures ?? (raw as any).aiFeaturesEnabled ?? (raw as any).enableAiFeatures;
+                    const normalizedAiFeatures = aiFlag === true || aiFlag === 'true' || aiFlag === 1;
+                    setUserPermissions({ ...raw, aiFeatures: normalizedAiFeatures });
+                } else {
+                    setUserPermissions(null);
+                }
                 // Set userId from permissions response
                 if (response.data?.userId) {
                     setUserId(response.data.userId);

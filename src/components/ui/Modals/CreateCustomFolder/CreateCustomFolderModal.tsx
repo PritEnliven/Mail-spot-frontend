@@ -256,6 +256,7 @@ import {
     NO_PARENT_FOLDER_VALUE,
 } from "@constants/customFolder";
 import SimpleBar from "simplebar-react";
+import { useFolderFormEnterNav } from "../useFolderFormEnterNav";
 
 const defaultColor = colorListConfi.find(c => c.default)?.value ?? colorListConfi[0].value;
 
@@ -275,6 +276,7 @@ function CreateCustomFolderModal(
 {
     const { sidebarState, setSidebarStateFromAPI } = useMailData();
     const { closeModal } = useMailUI();
+    const folderNav = useFolderFormEnterNav(2);
 
     const editFolderImap = useMemo(() => {
         if (!props.isEdit || !props.editFolderId) return undefined;
@@ -418,7 +420,13 @@ function CreateCustomFolderModal(
                                                         type="text"
                                                         id="folderName"
                                                         className={`form-control`}
+                                                        autoFocus
                                                         {...field}
+                                                        ref={(node) => {
+                                                            field.ref(node);
+                                                            folderNav.nameRef.current = node;
+                                                        }}
+                                                        onKeyDown={folderNav.onNameKeyDown}
                                                     />
                                                 )}
                                             />
@@ -442,6 +450,8 @@ function CreateCustomFolderModal(
                                                                 onChange={(option) => {
                                                                     field.onChange(option?.value ?? "");
                                                                 }}
+                                                                inputId="folderIconColor"
+                                                                {...folderNav.selectProps(0)}
                                                             />
                                                         );
                                                     }}
@@ -465,6 +475,8 @@ function CreateCustomFolderModal(
                                                         placeholder="Select one"
                                                         isMulti={false}
                                                         value={field.value || null}
+                                                        inputId="parentFolder"
+                                                        {...folderNav.selectProps(1)}
                                                     />
                                                 )}
                                             />
@@ -478,6 +490,7 @@ function CreateCustomFolderModal(
                                             Cancel
                                         </button>
                                         <SubmitButton
+                                            buttonRef={folderNav.saveRef}
                                             className="btn-new loading-spinner"
                                             onClick={handleSubmit(onSubmit, (errors: any) => {
                                                 console.log('SUBMIT BLOCKED BY ERRORS:', errors);

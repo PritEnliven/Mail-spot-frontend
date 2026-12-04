@@ -91,7 +91,7 @@ interface PreviewAiGroupRulePayload {
     excludedUserIds?: string[];
 }
 
-type OutsideMailType = 'sent' | 'received';
+type OutsideMailType = 'all' | 'sent' | 'received';
 type OutOfHoursMailType = 'sent' | 'received' | 'all';
 
 interface StandardHoursDay {
@@ -128,13 +128,16 @@ interface GetAiRuleUsersParams {
 }
 
 interface GetOutsideMailParams {
-    userId: string;
-    type: OutsideMailType;
+    userId?: string;
+    type?: OutsideMailType;
     search?: string;
     page?: number;
     limit?: number;
     domain?: string;
+    domains?: string[];
     address?: string;
+    fromAddresses?: string[];
+    toAddresses?: string[];
     subject?: string;
     startDate?: string;
     endDate?: string;
@@ -255,26 +258,44 @@ async function adminGetOutsideMailUsers({ search, page = 1, limit = 50 }: GetOut
 
 async function adminGetOutsideMail({
     userId,
-    type,
+    type = 'all',
     search = '',
     page = 1,
     limit = 25,
     domain,
+    domains,
     address,
+    fromAddresses,
+    toAddresses,
     subject,
     startDate,
     endDate,
-}: GetOutsideMailParams) {
+}: GetOutsideMailParams = {}) {
     try {
+        const domainValue = (domains?.length ? domains : (domain ? [domain] : []))
+            .map((item) => String(item || '').trim())
+            .filter(Boolean)
+            .join(',');
+        const fromValue = (fromAddresses || [])
+            .map((item) => String(item || '').trim())
+            .filter(Boolean)
+            .join(',');
+        const toValue = (toAddresses || [])
+            .map((item) => String(item || '').trim())
+            .filter(Boolean)
+            .join(',');
+
         const response = await getData('admin/getOutsideMail', {
             params: {
-                userId,
+                ...(userId ? { userId } : {}),
                 type,
                 search,
                 page,
                 limit,
-                ...(domain ? { domain } : {}),
+                ...(domainValue ? { domains: domainValue } : {}),
                 ...(address ? { address } : {}),
+                ...(fromValue ? { fromAddresses: fromValue } : {}),
+                ...(toValue ? { toAddresses: toValue } : {}),
                 ...(subject ? { subject } : {}),
                 ...(startDate ? { startDate } : {}),
                 ...(endDate ? { endDate } : {}),
@@ -286,14 +307,57 @@ async function adminGetOutsideMail({
     }
 }
 
-async function adminGetOutsideMailEmail(userId: string, id: string) {
+async function adminGetOutsideMailEmail(userId: string | undefined, id: string) {
     try {
         const response = await getData('admin/getOutsideMailEmail', {
-            params: { userId, id },
+            params: {
+                ...(userId ? { userId } : {}),
+                id,
+            },
         });
         return response;
     } catch (error: any) {
         return error;
+    }
+}
+
+async function adminGetOutsideMailAttachment({
+    userId,
+    id,
+    attachmentId,
+}: {
+    userId: string;
+    id: string;
+    attachmentId: string;
+}) {
+    try {
+        const data = await getData('admin/getOutsideMailAttachment', {
+            params: { userId, id, attachmentId },
+            responseType: 'blob',
+        });
+        if (!(data instanceof Blob)) {
+            return { success: false, message: 'Attachment download failed.', statusCode: 500 };
+        }
+        if (data.type.includes('application/json') || data.type.includes('text/json')) {
+            try {
+                const text = await data.text();
+                const parsed = JSON.parse(text);
+                return {
+                    success: false,
+                    message: parsed?.error || parsed?.message || 'Attachment download failed.',
+                    statusCode: parsed?.statusCode || 400,
+                };
+            } catch {
+                return { success: false, message: 'Attachment download failed.', statusCode: 400 };
+            }
+        }
+        return { success: true, blob: data };
+    } catch (error: any) {
+        return {
+            success: false,
+            message: error?.message || 'Attachment download failed.',
+            statusCode: error?.statusCode || 500,
+        };
     }
 }
 
@@ -617,6 +681,7 @@ export {
     adminGetOutOfHoursMail,
     adminGetOutOfHoursMailEmail,
     adminGetOutsideMail,
+    adminGetOutsideMailAttachment,
     adminGetOutsideMailEmail,
     adminGetOutsideMailUsers,
     adminGetUserList,

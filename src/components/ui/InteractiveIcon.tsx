@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 
 interface InteractiveIconProps {
@@ -27,10 +27,31 @@ const InteractiveIcon = ({
     customStyle = {}
 }: InteractiveIconProps) => {
     const [isHovered, setIsHovered] = useState(false);
+    const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
+    const iconRef = useRef<HTMLImageElement | HTMLAnchorElement | null>(null);
+
+    useEffect(() => {
+        const node = iconRef.current;
+        if (!node) return;
+
+        const focusable = node.closest<HTMLElement>(
+            'a, button, [role="button"], .dropdown-toggle'
+        );
+        if (!focusable) return;
+
+        const sync = () => {
+            setIsKeyboardFocused(focusable.classList.contains('is-keyboard-focus'));
+        };
+
+        sync();
+        const observer = new MutationObserver(sync);
+        observer.observe(focusable, { attributes: true, attributeFilter: ['class'] });
+        return () => observer.disconnect();
+    }, []);
 
     const resolveIcon = () => {
         if (isActive && activeIcon) return activeIcon;
-        if (isHovered && hoverIcon) return hoverIcon;
+        if ((isHovered || isKeyboardFocused) && hoverIcon) return hoverIcon;
         return defaultIcon;
     };
 
@@ -38,6 +59,7 @@ const InteractiveIcon = ({
 
     return (
         <Component
+            ref={iconRef as any}
             src={resolveIcon()}
             alt={alt}
             data-hover-icon={hoverIcon}

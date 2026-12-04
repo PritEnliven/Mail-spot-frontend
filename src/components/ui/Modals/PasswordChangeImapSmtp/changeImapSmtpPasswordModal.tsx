@@ -14,7 +14,6 @@ import serverIconfocuse from "@images/server-icon-16-blue.svg"
 import recommendedIconfocuse from "@images/recommended-icon-16-blue.svg"
 import recommendedIcon from "@images/recommended-icon-16.svg"
 import lockIcon from "@images/password-icon-16.svg";
-import errorIcon16 from "@images/error-icon-16.svg";
 import { changeImapSmtpPasswordSchema, type changeImapSmtpPasswordFormValues } from './changeImapSmtpPasswordModal.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from "react";
@@ -61,7 +60,6 @@ function ChangeImapSmtpPasswordModal({ modalId, zIndex, ...props }: CalendarEven
             imapPort: 993,
             imapSecurityType: "tls",
             smtpPassword: "",
-            smtpServer: "",
             smtpPort: 465,
             smtpSecurityType: "tls",
             smtpHost: ""
@@ -73,13 +71,12 @@ function ChangeImapSmtpPasswordModal({ modalId, zIndex, ...props }: CalendarEven
             reset({
                 imapPassword: props.imapPassword || "",
                 imapServer: props.imapServer || "",
-                imapPort: props.imapPort || 993,
+                imapPort: props.imapPort ? Number(props.imapPort) : 993,
                 imapSecurityType: (props as any).imapSecurityType || "tls",
                 smtpPassword: props.smtpPassword || "",
-                smtpServer: props.smtpServer || "",
-                smtpPort: props.smtpPort || 465,
+                smtpPort: props.smtpPort ? Number(props.smtpPort) : 465,
                 smtpSecurityType: (props as any).smtpSecurityType || "tls",
-                smtpHost: props.smtpHost || "",
+                smtpHost: props.smtpHost || props.smtpServer || "",
             });
         }
     }, [reset, JSON.stringify(props)]);
@@ -90,7 +87,9 @@ function ChangeImapSmtpPasswordModal({ modalId, zIndex, ...props }: CalendarEven
             return;
         }
 
-        if (!data.imapServer || !data.smtpServer || !data.smtpHost) {
+        const imapHost = data.imapServer.trim();
+        const smtpHost = data.smtpHost.trim();
+        if (!imapHost || !smtpHost) {
             console.error('Required fields are missing');
             return;
         }
@@ -102,30 +101,36 @@ function ChangeImapSmtpPasswordModal({ modalId, zIndex, ...props }: CalendarEven
             },
             imap: {
                 password: data.imapPassword || '',
-                host: data.imapServer,
-                port: data.imapPort || 993,
+                host: imapHost,
+                port: data.imapPort,
                 secureType: data.imapSecurityType || 'tls',
                 service: 'imap',
             },
             smtp: {
-                password: data.smtpPassword || '',
-                host: data.smtpServer,
-                port: data.smtpPort || 465,
+                password: data.smtpPassword?.trim() ? data.smtpPassword : (data.imapPassword || ''),
+                host: smtpHost,
+                port: data.smtpPort,
                 secureType: data.smtpSecurityType || 'tls',
             }
         };
 
         try {
             const response = await updateImapSmtpDetails(updateImapSmtpData);
-            if (response.statusCode === 200) {
+            if (response?.statusCode === 200) {
                 showSuccess('Imap & Smtp updated successfully');
                 onClose();
             }
             else {
-                showError(response?.data?.error || 'Failed to update IMAP/SMTP details');
+                showError(
+                    response?.response?.data?.error ||
+                    response?.data?.error ||
+                    response?.message ||
+                    'Failed to update IMAP/SMTP details'
+                );
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error('Failed to update IMAP/SMTP details:', error);
+            showError(error?.response?.data?.error || error?.message || 'Failed to update IMAP/SMTP details');
         }
 
     };
@@ -212,8 +217,11 @@ function ChangeImapSmtpPasswordModal({ modalId, zIndex, ...props }: CalendarEven
                                                                 type={showPassword ? "text" : "password"}
                                                                 className="form-control"
                                                                 placeholder="Password"
-                                                                onFocus={() => setFocusedField("userPassword")}
-                                                                onBlur={() => setFocusedField(null)}
+                                                                onFocus={() => setFocusedField("imapPassword")}
+                                                                onBlur={() => {
+                                                                    field.onBlur();
+                                                                    setFocusedField(null);
+                                                                }}
                                                             />
                                                         )}
                                                     />
@@ -250,7 +258,10 @@ function ChangeImapSmtpPasswordModal({ modalId, zIndex, ...props }: CalendarEven
                                                                     placeholder="IMAP Server"
                                                                     id="imapServer"
                                                                     onFocus={() => setFocusedField("imapServer")}
-                                                                    onBlur={() => setFocusedField(null)}
+                                                                    onBlur={() => {
+                                                                        field.onBlur();
+                                                                        setFocusedField(null);
+                                                                    }}
                                                                 />
                                                             )}
                                                         />
@@ -273,7 +284,17 @@ function ChangeImapSmtpPasswordModal({ modalId, zIndex, ...props }: CalendarEven
                                                         render={({ field }) => (
                                                             <input
                                                                 {...field}
-                                                                type="text"
+                                                                value={field.value ?? ""}
+                                                                onChange={(e) => {
+                                                                    const raw = e.target.value;
+                                                                    if (raw === "") {
+                                                                        field.onChange(null);
+                                                                    } else {
+                                                                        const parsed = Number(raw);
+                                                                        field.onChange(Number.isNaN(parsed) ? raw : parsed);
+                                                                    }
+                                                                }}
+                                                                type="number"
                                                                 className="form-control"
                                                                 placeholder="Port"
                                                                 id="imapPort"
@@ -371,7 +392,10 @@ function ChangeImapSmtpPasswordModal({ modalId, zIndex, ...props }: CalendarEven
                                                                     placeholder="SMTP Server"
                                                                     id="smtpHost"
                                                                     onFocus={() => setFocusedField("smtpHost")}
-                                                                    onBlur={() => setFocusedField(null)}
+                                                                    onBlur={() => {
+                                                                        field.onBlur();
+                                                                        setFocusedField(null);
+                                                                    }}
                                                                 />
                                                             )}
                                                         />
@@ -394,20 +418,27 @@ function ChangeImapSmtpPasswordModal({ modalId, zIndex, ...props }: CalendarEven
                                                         render={({ field }) => (
                                                             <input
                                                                 {...field}
+                                                                value={field.value ?? ""}
+                                                                onChange={(e) => {
+                                                                    const raw = e.target.value;
+                                                                    if (raw === "") {
+                                                                        field.onChange(null);
+                                                                    } else {
+                                                                        const parsed = Number(raw);
+                                                                        field.onChange(Number.isNaN(parsed) ? raw : parsed);
+                                                                    }
+                                                                }}
                                                                 type="number"
                                                                 className="form-control"
                                                                 placeholder="Port"
-                                                                id="imapPort"
+                                                                id="smtpPort"
                                                             />
                                                         )}
                                                     />
                                                 </div>
                                             </div>
                                             {errors.smtpPort && (
-                                                <span className="error-input-text">
-                                                    <img src={errorIcon16} alt="" width="16" height="16" className="me-2" />
-                                                    <span className="error-text">{errors.smtpPort.message}</span>
-                                                </span>
+                                                <div className="invalid-feedback d-block mb-2">{errors.smtpPort.message}</div>
                                             )}
                                         </div>
                                     </div>

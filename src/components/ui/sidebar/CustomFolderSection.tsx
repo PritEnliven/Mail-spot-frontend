@@ -39,6 +39,8 @@ interface Folder {
 interface CustomFolderSectionProps {
   folders: Folder[];
   activeBoxId?: string;
+  /** Arrow-key browse highlight — does not open the folder until Enter. */
+  keyboardFocusId?: string | null;
   onChangeBox?: (boxId: string) => void;
   onEditFolder?: (boxId: string) => void;
   onDeleteFolder?: (boxId: string, folderName: string) => void;
@@ -59,6 +61,7 @@ interface CustomFolderSectionProps {
 export const CustomFolderSection: React.FC<CustomFolderSectionProps> = ({
   folders,
   activeBoxId,
+  keyboardFocusId = null,
   onChangeBox,
   onEditFolder,
   onDeleteFolder,
@@ -120,6 +123,33 @@ export const CustomFolderSection: React.FC<CustomFolderSectionProps> = ({
     }
     return result;
   }, [folders, collapsedFolders, foldersWithChildren]);
+
+  // Keyboard travel / route changes: reveal the active or focused folder if it was hidden.
+  useEffect(() => {
+    const revealId = keyboardFocusId || activeBoxId;
+    if (!revealId) return;
+    const revealIndex = folders.findIndex((folder) => folder.id === revealId);
+    if (revealIndex < 0) return;
+
+    if (isCollapsed) setIsCollapsed(false);
+
+    setCollapsedFolders((prev) => {
+      if (prev.size === 0) return prev;
+      const next = new Set(prev);
+      let depthNeeded = folders[revealIndex].depth ?? 0;
+      let changed = false;
+      for (let i = revealIndex - 1; i >= 0 && depthNeeded > 0; i -= 1) {
+        const depth = folders[i].depth ?? 0;
+        if (depth >= depthNeeded) continue;
+        if (next.has(folders[i].id)) {
+          next.delete(folders[i].id);
+          changed = true;
+        }
+        depthNeeded = depth;
+      }
+      return changed ? next : prev;
+    });
+  }, [activeBoxId, keyboardFocusId, folders, isCollapsed]);
   const {
     scrollRef,
     fadeTopRef,
@@ -294,6 +324,7 @@ export const CustomFolderSection: React.FC<CustomFolderSectionProps> = ({
             >
               {visibleFolders.map((folder) => {
                 const isActive = activeBoxId === folder.id;
+                const isKeyboardFocus = keyboardFocusId === folder.id;
                 const depth = folder.depth ?? 0;
                 // const isChild = depth > 0;
                 const hasChildren = foldersWithChildren.has(folder.id);
@@ -307,7 +338,7 @@ export const CustomFolderSection: React.FC<CustomFolderSectionProps> = ({
                     ref={openDropdownId === folder.id ? dropdownRef : null}
                     style={isSidebarOpen ? { paddingLeft: `${depth * 22}px` } : undefined}
                   >
-                    <div className={`m-link ${!isSidebarOpen && openDropdownId === folder.id ? 'sub-open-hover-active' : ''} ${isActive ? 'active' : ''}`}>
+                    <div className={`m-link${!isSidebarOpen && openDropdownId === folder.id ? ' sub-open-hover-active' : ''}${isActive ? ' active' : ''}${isKeyboardFocus ? ' is-keyboard-focus' : ''}`}>
 
                       {/* Expand/collapse toggle for parent folders (expanded sidebar only) */}
                       {isSidebarOpen && hasChildren && (

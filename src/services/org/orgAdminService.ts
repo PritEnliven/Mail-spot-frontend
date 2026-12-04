@@ -11,6 +11,9 @@ export interface OrgMember {
   status: 'active' | 'disabled';
   onboardingComplete: boolean;
   addedAt: string;
+  isOrgCreator?: boolean;
+  isCreator?: boolean;
+  isOwner?: boolean;
 }
 
 export interface OrgUsersResponse {

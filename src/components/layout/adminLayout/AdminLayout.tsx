@@ -1,5 +1,6 @@
 import AdminLeftPanel from "@components/layout/adminLayout/AdminLeftPanel";
 import AdminRightPanel from "@components/layout/adminLayout/AdminRightPanel";
+import AppLoader from "@components/layout/AppLoader";
 import AdminModalRoot from "@components/ui/AdminModalRoot";
 import { AdminProvider, useAdmin } from "@context/AdminDataContext";
 import { useScreen } from "@context/ScreenContext";
@@ -8,9 +9,13 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
 const AppContent = () => {
-    usePageStylesheet([pageStyles.adminCss, pageStyles.headerCss, pageStyles.responsiveCss]);
+    const cssLoaded = usePageStylesheet([pageStyles.adminCss, pageStyles.headerCss, pageStyles.responsiveCss]);
     const { isSidebarOpen, isSidebarExpandedMobile, setIsSidebarExpandedMobile } = useAdmin();
     const { isMobile } = useScreen();
+
+    if (!cssLoaded) {
+        return <AppLoader />;
+    }
 
     const sidebarClass = isMobile
         ? (isSidebarExpandedMobile ? 'left-sidebar-main-collapsed-mobile' : 'left-sidebar-main-collapsed')

@@ -3,14 +3,17 @@ import StatusCell from "@components/ui/AdminDashboard/StatusCell";
 import UserCell from '@components/ui/AdminDashboard/UserCell';
 import Select2Wrapper, { type SingleOption } from '@components/ui/form/Select2Wrapper';
 import { showError, showSuccess } from '@components/ui/toast/toastNotification';
+import { decodeJwt, useAuth } from "@context/AuthContext";
 import { useAdmin } from "@context/AdminDataContext";
 import { useAdminUI } from "@context/AdminUIContext";
 import { useScreen } from "@context/ScreenContext";
+import AppLoader from '@components/layout/AppLoader';
 import { pageStyles, usePageStylesheet } from '@hooks/usePageStyleSheet';
 import chevronLeftIconBig from "@images/chevron-left-icon-big.svg";
 import chevronRightIconBig from "@images/chevron-right-icon-big.svg";
 import searchIcon from "@images/search-icon.svg";
 import { adminGetUserList, deleteUser, getAdminSettings, loginAdminAsUser } from '@services/adminService/adminService';
+import { AddUserModal, CsvImportModal } from '@features/orgAdmin/OrgAdminPanel';
 import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -50,6 +53,37 @@ const withUserSettings = (user: any, settings?: any) => {
     };
 };
 
+const isTruthyFlag = (value: unknown) =>
+    value === true || value === 1 || value === 'true' || value === '1';
+
+/** The organization founder must not be removable from their own org admin list. */
+const isOrgCreatorEntry = (
+    user: any,
+    current: { id?: string | null; email?: string | null },
+) => {
+    if (!user) return false;
+    if (
+        isTruthyFlag(user.isOrgCreator)
+        || isTruthyFlag(user.isCreator)
+        || isTruthyFlag(user.orgCreator)
+        || isTruthyFlag(user.isOwner)
+        || isTruthyFlag(user.isPrimaryAdmin)
+        || isTruthyFlag(user.isOrganizationCreator)
+    ) {
+        return true;
+    }
+    const markedRole = String(user.orgRole ?? user.membershipRole ?? '').toLowerCase();
+    if (markedRole === 'owner' || markedRole === 'creator') return true;
+
+    const rowId = user.id ?? user.userId ?? user._id;
+    const rowEmail = String(user.email ?? '').trim().toLowerCase();
+    const currentId = String(current.id ?? '').trim();
+    const currentEmail = String(current.email ?? '').trim().toLowerCase();
+    if (currentId && rowId != null && String(rowId) === currentId) return true;
+    if (currentEmail && rowEmail && rowEmail === currentEmail) return true;
+    return false;
+};
+
 const userSettingsArePresent = (user: any) =>
     user?.fileSize !== undefined
     && user?.sendToOutsideDomain !== undefined
@@ -65,7 +99,7 @@ const PAGE_SIZE_OPTIONS: SingleOption[] = [
 ];
 
 const AdminDashboard = () => {
-    usePageStylesheet([pageStyles.agGridCss, pageStyles.agGridCustomCss, pageStyles.agGridThemeAlpineCss])
+    const cssLoaded = usePageStylesheet([pageStyles.agGridCss, pageStyles.agGridCustomCss, pageStyles.agGridThemeAlpineCss]);
     const navigate = useNavigate();
     const { isMobile } = useScreen();
     const [rowData, setRowData] = useState<any[]>([]);
@@ -75,10 +109,18 @@ const AdminDashboard = () => {
     const [searchText, setSearchText] = useState('');
     const [goToPage, setGoToPage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [addOpen, setAddOpen] = useState(false);
+    const [csvOpen, setCsvOpen] = useState(false);
     const gridRef = useRef<AgGridReact>(null);
     const usersRequestRef = useRef(0);
     const { openModal } = useAdminUI();
     const { setSettingPayLoad, setAdminBoxTitle, adminBasePath, isOrgPanel } = useAdmin();
+    const { token } = useAuth();
+    const sessionUser = token ? decodeJwt(token) : null;
+    const currentUser = {
+        id: sessionUser?.id || localStorage.getItem('id'),
+        email: sessionUser?.email || localStorage.getItem('email'),
+    };
 
     const pageSizeNum = Number(pageSize) || 10;
     const totalPages = Math.max(1, Math.ceil(totalRows / pageSizeNum) || 1);
@@ -243,7 +285,7 @@ const AdminDashboard = () => {
             minWidth: 120,
             maxWidth: 140,
             flex: 0,
-            pinned: 'right',
+            pinned: 'right' as const,
             lockPinned: true,
             cellRenderer: (params: any) => (
                 <ActionCell
@@ -252,6 +294,7 @@ const AdminDashboard = () => {
                     onClickDeleteUser={handleDeleteUser}
                     onClickLoginAsUser={handleLoginAsUser}
                     deleteTooltip={isOrgPanel ? "Remove from organization" : "Delete user"}
+                    showDelete={!(isOrgPanel && isOrgCreatorEntry(params.data, currentUser))}
                 />
             )
         }
@@ -277,6 +320,8 @@ const AdminDashboard = () => {
     };                                              
 
     const handleDeleteUser = (userId: string) => {
+        const user = rowData.find((row) => row.id === userId);
+        if (isOrgPanel && isOrgCreatorEntry(user, currentUser)) return;
         openModal('deleteConfirmation', {
             message: isOrgPanel
                 ? 'Are you sure you want to remove this user from the organization?'
@@ -450,6 +495,10 @@ const AdminDashboard = () => {
         </div>
     );
 
+    if (!cssLoaded) {
+        return <AppLoader />;
+    }
+
     return (
         <div className={`admin-data-tabl-box ${isMobile ? 'admin-data-tabl-box--mobile' : ''}`}>
             <div className="Tool-bar-box d-flex align-items-center justify-content-between mb-3">
@@ -474,7 +523,27 @@ const AdminDashboard = () => {
                         </div>
                     </div>
                 </div>
-                <div className="d-flex align-items-center admin-page-size">
+                <div className="d-flex align-items-center admin-page-size" style={{ gap: 8 }}>
+                    {isOrgPanel && (
+                        <>
+                            <button
+                                type="button"
+                                className="btn-new btn-new-bg"
+                                style={{ fontSize: "0.82rem" }}
+                                onClick={() => setAddOpen(true)}
+                            >
+                                Add User
+                            </button>
+                            <button
+                                type="button"
+                                className="btn-new"
+                                style={{ fontSize: "0.82rem", background: "#f0f9ff", color: "#0369a1", borderColor: "#bae6fd" }}
+                                onClick={() => setCsvOpen(true)}
+                            >
+                                Import Users
+                            </button>
+                        </>
+                    )}
                     <div className="form-group m-0">
                         <div className="input-control" style={{ width: "68px" }}>
                             <Select2Wrapper
@@ -501,6 +570,7 @@ const AdminDashboard = () => {
                     >
                         <AgGridReact
                             ref={gridRef}
+                            theme="legacy"
                             rowData={rowData}
                             columnDefs={colDefs}
                             defaultColDef={defaultColDef}
@@ -519,6 +589,20 @@ const AdminDashboard = () => {
                         />
                     </div>
                     {paginationControls}
+                </>
+            )}
+            {isOrgPanel && (
+                <>
+                    <AddUserModal
+                        isOpen={addOpen}
+                        onClose={() => setAddOpen(false)}
+                        onSuccess={() => fetchUsers(currentPage, pageSizeNum)}
+                    />
+                    <CsvImportModal
+                        isOpen={csvOpen}
+                        onClose={() => setCsvOpen(false)}
+                        onSuccess={() => fetchUsers(currentPage, pageSizeNum)}
+                    />
                 </>
             )}
         </div>

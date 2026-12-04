@@ -44,8 +44,12 @@ const EmailSendInformation = ({
   const hasCc = email.cc?.length > 0;
   const hasBcc = email.bcc?.length > 0;
   const hasMore = hasCc || hasBcc;
+  const toCount = email.to?.length ?? 0;
   const hasHiddenTo = toVisibleInfo.total > toVisibleInfo.visible;
-  const toReserveWidth = !isCcBccExpanded && hasMore ? 32 : 0;
+  const toReserveWidth = !isCcBccExpanded && (hasMore || toCount > 1) ? 32 : 0;
+  const showToToggle = isCcBccExpanded
+    ? !hasCc && !hasBcc
+    : (hasMore || hasHiddenTo);
 
   const toggleCcBcc = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -58,7 +62,7 @@ const EmailSendInformation = ({
       type="button"
       className={`btn-new toggle-recipients-btn flex-shrink-0 ${isCcBccExpanded ? "is-expanded" : ""}`}
       onClick={toggleCcBcc}
-      aria-label={isCcBccExpanded ? "Hide Cc/Bcc" : "Show Cc/Bcc"}
+      aria-label={isCcBccExpanded ? "Hide recipients" : "Show more recipients"}
     >
       <InteractiveIcon
         defaultIcon={isCcBccExpanded ? chevronUpIcon : chevronDownIcon}
@@ -97,6 +101,7 @@ const EmailSendInformation = ({
                   <a
                     href="#"
                     className="hover-link icon-hover-effect"
+                    data-email-detail-action="reply"
                     onClick={(e) => {
                       e.preventDefault();
                       onReplyForwardAction("reply");
@@ -116,7 +121,7 @@ const EmailSendInformation = ({
                 </li>
                 <li>
                   <Dropdown className="react-dropdown application-btn-multi-react-dropdown-mobile">
-                    <Dropdown.Toggle as="a" className="hover-link d-flex align-items-center icon-hover-effect">
+                    <Dropdown.Toggle as="a" className="hover-link d-flex align-items-center icon-hover-effect" data-email-detail-action="more">
                       <InteractiveIcon
                         defaultIcon={moreActionIcon}
                         hoverIcon={moreActionIconHover}
@@ -215,14 +220,9 @@ const EmailSendInformation = ({
                   searchTerm={searchTerm}
                   reserveWidth={toReserveWidth}
                   onVisibleCountChange={(visible, total) => setToVisibleInfo({ visible, total })}
-                  trailingElement={!isCcBccExpanded && hasMore ? <ToggleChevronButton /> : null}
+                  trailingElement={showToToggle ? <ToggleChevronButton /> : null}
                   expanded={isCcBccExpanded}
                 />
-                {!isCcBccExpanded && !hasMore && hasHiddenTo && (
-                  <span className="hidden-count-badge flex-shrink-0">
-                    +{toVisibleInfo.total - toVisibleInfo.visible}
-                  </span>
-                )}
               </div>
             </div>
 

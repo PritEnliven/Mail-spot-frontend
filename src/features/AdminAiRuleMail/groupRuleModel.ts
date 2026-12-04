@@ -12,6 +12,7 @@ export interface RuleGroup {
     violationCount: number;
     rulePrompt: string;
     members: RulePerson[];
+    memberIds?: string[];
 }
 
 export interface ActiveGroupRule {
@@ -41,7 +42,7 @@ export const isSuccess = (response: any): boolean => {
 
 const asText = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
-export const readId = (raw: any): string => asText(raw?.id) || asText(raw?._id);
+export const readId = (raw: any): string => asText(raw?.id) || asText(raw?._id) || asText(raw?.userId);
 
 const readRecord = (response: any): any => {
     const data = response?.data;
@@ -78,16 +79,23 @@ export const normalizePerson = (raw: any): RulePerson | null => {
 export const normalizeGroup = (raw: any): RuleGroup | null => {
     const id = readId(raw);
     if (!id) return null;
-    const members = readArray(raw, ['members', 'users']).map(normalizePerson).filter((person): person is RulePerson => !!person);
-    const memberCount = Number(raw?.memberCount ?? raw?.membersCount ?? members.length);
+    const rawMembers = readArray(raw, ['members', 'users']);
+    const members = rawMembers.map(normalizePerson).filter((person): person is RulePerson => !!person);
+    const memberIds = Array.from(new Set([
+        ...members.map((member) => member.id),
+        ...readArray(raw, ['memberIds']).map((value) => asText(value)).filter(Boolean),
+        ...rawMembers.map((value) => (typeof value === 'string' ? value.trim() : '')).filter(Boolean),
+    ]));
+    const memberCount = Number(raw?.memberCount ?? raw?.membersCount ?? (members.length || memberIds.length));
     const violationCount = Number(raw?.violationCount ?? raw?.violations ?? 0);
     return {
         id,
         name: asText(raw?.name) || 'Group',
-        memberCount: Number.isFinite(memberCount) ? memberCount : members.length,
+        memberCount: Number.isFinite(memberCount) ? memberCount : (members.length || memberIds.length),
         violationCount: Number.isFinite(violationCount) ? violationCount : 0,
         rulePrompt: asText(raw?.rulePrompt) || asText(raw?.prompt) || asText(raw?.rule?.prompt),
         members,
+        memberIds,
     };
 };
 
@@ -113,8 +121,24 @@ export const readGroupDetail = (response: any): RuleGroup | null => {
     const groupSource = envelope.group && typeof envelope.group === 'object' ? envelope.group : readRecord(response);
     const rule = (groupSource?.rule && typeof groupSource.rule === 'object' ? groupSource.rule : null)
         || (envelope.rule && typeof envelope.rule === 'object' ? envelope.rule : null);
+    const members = Array.isArray(groupSource?.members)
+        ? groupSource.members
+        : Array.isArray(groupSource?.users)
+            ? groupSource.users
+            : Array.isArray(envelope.members)
+                ? envelope.members
+                : Array.isArray(envelope.users)
+                    ? envelope.users
+                    : undefined;
+    const memberIds = Array.isArray(groupSource?.memberIds)
+        ? groupSource.memberIds
+        : Array.isArray(envelope.memberIds)
+            ? envelope.memberIds
+            : undefined;
     return normalizeGroup({
         ...groupSource,
+        ...(members ? { members } : {}),
+        ...(memberIds ? { memberIds } : {}),
         rulePrompt: groupSource?.rulePrompt || groupSource?.prompt || envelope.rulePrompt || rule?.prompt,
         rule,
     });

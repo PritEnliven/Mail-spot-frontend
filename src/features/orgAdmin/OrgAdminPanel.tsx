@@ -18,7 +18,7 @@ import {
   type OrgDefaults,
   type OrgMember,
 } from "@services/org/orgAdminService";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const ModalDragHeader = ({
@@ -290,7 +290,7 @@ export const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) 
                 <Input type="email" placeholder="alice@example.com" value={email}
                   onChange={e => { setEmail(e.target.value); setErrors(p => ({ ...p, email: "" })); }} />
               </Field>
-              <Field label="Username (optional)">
+              <Field label="Username">
                 <Input type="text" placeholder="alice" value={username}
                   onChange={e => setUsername(e.target.value)} />
               </Field>
@@ -298,9 +298,6 @@ export const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) 
               {/* ── IMAP ── */}
               <SectionTitle>
                 IMAP Configuration
-                <span style={{ marginLeft: 6, fontWeight: 400, fontSize: "0.72rem", textTransform: "none", color: "#9ca3af" }}>
-                  — optional. Leave blank to let user configure on first sign-in.
-                </span>
               </SectionTitle>
               {defaultsLoading && (
                 <p style={{ fontSize: "0.78rem", color: "#6b7280" }}>Loading defaults…</p>
@@ -338,13 +335,6 @@ export const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) 
               </Field>
 
               {/* ── SMTP ── */}
-              <SectionTitle>
-                SMTP Configuration
-                <span style={{ marginLeft: 6, fontWeight: 400, fontSize: "0.72rem", textTransform: "none", color: "#9ca3af" }}>
-                  — optional.
-                </span>
-              </SectionTitle>
-
               <div style={{ display: "flex", gap: 10 }}>
                 <div style={{ flex: 2 }}>
                   <Field label="SMTP Host" error={errors.smtpHost}>
@@ -364,11 +354,6 @@ export const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) 
                 <Select value={smtp.smtpSecureType} onChange={v => setSmtp(p => ({ ...p, smtpSecureType: v }))} options={SECURE_OPTIONS} />
               </Field>
 
-              <Field label="SMTP Username (defaults to email)">
-                <Input type="text" placeholder="alice@example.com" value={smtp.smtpUsername}
-                  onChange={e => setSmtp(p => ({ ...p, smtpUsername: e.target.value }))} />
-              </Field>
-
               <Field label="SMTP Password" error={errors.smtpPassword}>
                 <div style={{ position: "relative" }}>
                   <Input type={showSmtpPwd ? "text" : "password"} placeholder="smtp-password" value={smtp.smtpPassword}
@@ -380,12 +365,6 @@ export const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) 
                   </button>
                 </div>
               </Field>
-
-              {/* Config hint */}
-              <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: 8, padding: "10px 14px", fontSize: "0.78rem", color: "#0369a1", marginTop: 4 }}>
-                <strong>Tip:</strong> Providing IMAP &amp; SMTP passwords lets the user sign straight into their inbox.
-                Leaving them blank sends a welcome email asking the user to configure their mailbox on first sign-in.
-              </div>
             </div>
 
             <div className="modal-footer">
@@ -564,7 +543,7 @@ export const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) =>
                     </Field>
                   </div>
                 </div>
-                
+                 
                 <Field label="IMAP Security">
                   <Select value={shared.imapSecureType} onChange={v => setShared(p => ({ ...p, imapSecureType: v }))} options={SECURE_OPTIONS} />
                 </Field>
@@ -600,9 +579,9 @@ export const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) =>
                       width: 100%;
                       height: 34px;
                       margin: 0;
-                      padding: 0;
-                      border: 0;
-                      background: transparent;
+                      padding: 0;                
+                      border: 0;                
+                      background: transparent;                          
                       box-shadow: none;
                       color: #6b7280;
                       font-size: 13px;
@@ -755,6 +734,24 @@ const OrgAdminPanel = () => {
 
   const currentUserId = localStorage.getItem("id");
 
+  const creatorUserId = useMemo(() => {
+    const flagged = users.find((user) =>
+      user.role === "admin" && (user.isOrgCreator || user.isCreator || user.isOwner)
+    );
+    if (flagged) return flagged.userId;
+
+    const admins = users.filter((user) => user.role === "admin");
+    if (admins.length === 0) return null;
+
+    return admins.reduce((earliest, user) => {
+      const earliestTime = new Date(earliest.addedAt).getTime();
+      const userTime = new Date(user.addedAt).getTime();
+      if (!Number.isFinite(userTime)) return earliest;
+      if (!Number.isFinite(earliestTime) || userTime < earliestTime) return user;
+      return earliest;
+    }).userId;
+  }, [users]);
+
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
@@ -776,7 +773,7 @@ const OrgAdminPanel = () => {
   useEffect(() => { if (isOrgAdmin) fetchUsers(); }, [isOrgAdmin, fetchUsers]);
 
   const handleRemove = async () => {
-    if (!removeTarget) return;
+    if (!removeTarget || removeTarget.userId === creatorUserId) return;
     try {
       const res = await removeOrgUser(removeTarget.userId);
       // API shape: { statusCode, data: { success, ... } }
@@ -859,6 +856,7 @@ const OrgAdminPanel = () => {
               <tbody>
                 {users.map(user => {
                   const isSelf = user.userId === currentUserId;
+                  const isOrgCreator = user.userId === creatorUserId;
                   return (
                     <tr key={user.membershipId} style={{ borderBottom: "1px solid #f3f4f6", background: isSelf ? "#fafffe" : "transparent" }}>
                       <td style={{ padding: "12px 16px", fontWeight: 500, color: "#111827" }}>
@@ -888,6 +886,7 @@ const OrgAdminPanel = () => {
                             title={`Change to ${user.role === "admin" ? "member" : "admin"}`}>
                             → {user.role === "admin" ? "Member" : "Admin"}
                           </button>
+                          {!isOrgCreator && (
                           <button type="button" className="btn-new"
                             style={{ fontSize: "0.75rem", padding: "4px 10px", background: isSelf ? "#f3f4f6" : "#fee2e2", color: isSelf ? "#9ca3af" : "#b91c1c", borderColor: isSelf ? "#e5e7eb" : "#fca5a5", cursor: isSelf ? "not-allowed" : "pointer" }}
                             disabled={isSelf}
@@ -895,6 +894,7 @@ const OrgAdminPanel = () => {
                             title={isSelf ? "You cannot remove yourself" : "Remove user"}>
                             Remove
                           </button>
+                          )}
                         </div>
                       </td>
                     </tr>

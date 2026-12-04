@@ -35,7 +35,7 @@ import { cancelScheduledEmail, getScheduleEmail } from "@services/scheduleEmail/
 import { getAllThreadEmails } from "@services/threadEmail/threadEmailService";
 import { formatDate, TimeFormat } from "@utils/dateUtil";
 import { getEmailPreviewText, isAiLabelBoxName, verifyBoxName } from "@utils/emailUtil";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMailData, useMailUI } from '../../context/index';
 import { HighlightText } from "@components/ui/HighlightText";
 import { useSocketEvent } from "@hooks/useSocket";
@@ -43,6 +43,10 @@ import { useSettings } from "@context/SettingsContext";
 import scheduledIcon from "@images/scheduled-icon.svg"
 import CalendarInviteCard from "@components/ui/calendar/CalendarInviteCard";
 import { canRenderCalendarInviteCard } from "@utils/calendarInviteUtil";
+import {
+    reapplyEmailDetailActionFocus,
+    registerOpenFirstThreadEmailHandler,
+} from "@utils/emailDetailActionKeyboardUtil";
 
 // Lazy loaded components
 const ThreadEmailItem = lazy(() => import("@components/ui/threadEmail/ThreadEmailItem"));
@@ -91,6 +95,8 @@ const EmailDetail = ({ email }: Props) => {
     const [isRootOpen, setIsRootOpen] = useState(() => !((email.threadCount ?? 0) > 1));
     const [autoOpenMessageId, setAutoOpenMessageId] = useState<string | null>(null);
     const prevAutoOpenRef = useRef<string | null>(null);
+    /** End-key asked to keep the first/root message open (skip auto-open newest). */
+    const keyboardRootOpenRef = useRef(false);
     const { settings } = useSettings();
     const { isDesktop } = useScreen();
     const { linkedAccounts, primaryAccount, activeAccountId } = useAccount();
@@ -100,8 +106,12 @@ const EmailDetail = ({ email }: Props) => {
     const hasCc = email.cc?.length > 0;
     const hasBcc = email.bcc?.length > 0;
     const hasMore = hasCc || hasBcc;
+    const toCount = email.to?.length ?? 0;
     const hasHiddenTo = toVisibleInfo.total > toVisibleInfo.visible;
-    const toReserveWidth = !isCcBccExpanded && hasMore ? 32 : 0;
+    const toReserveWidth = !isCcBccExpanded && (hasMore || toCount > 1) ? 32 : 0;
+    const showToToggle = isCcBccExpanded
+        ? !hasCc && !hasBcc
+        : (hasMore || hasHiddenTo);
 
     const toggleCcBcc = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -109,12 +119,17 @@ const EmailDetail = ({ email }: Props) => {
         setIsCcBccExpanded(prev => !prev);
     };
 
+    // Keep End-key action hover after React recreates the reply/forward anchors.
+    useLayoutEffect(() => {
+        reapplyEmailDetailActionFocus();
+    });
+
     const ToggleChevronButton = () => (
         <button
             type="button"
             className={`btn-new toggle-recipients-btn flex-shrink-0 ${isCcBccExpanded ? 'is-expanded' : ''}`}
             onClick={toggleCcBcc}
-            aria-label={isCcBccExpanded ? "Hide Cc/Bcc" : "Show Cc/Bcc"}
+            aria-label={isCcBccExpanded ? "Hide recipients" : "Show more recipients"}
         >
             <InteractiveIcon
                 defaultIcon={isCcBccExpanded ? chevronUpIcon : chevronDownIcon}
@@ -250,6 +265,34 @@ const EmailDetail = ({ email }: Props) => {
         && !isExcludedThreadBox
         && !emailDetailSelected?.isSearchEmail
         && settings.threadView;
+
+    // End from the mail list → expand the first (root) thread email so its action buttons exist.
+    // Must sit below expectsThreadReplies / threadEmails declarations (avoids TDZ crash on open).
+    useEffect(() => {
+        registerOpenFirstThreadEmailHandler(() => {
+            const isThread = expectsThreadReplies || threadEmails.length > 0;
+            if (!isThread) return false;
+
+            keyboardRootOpenRef.current = true;
+
+            // Keep the auto-open effect from immediately re-opening the newest reply.
+            const newestId = threadEmails[threadEmails.length - 1]?.messageId ?? null;
+            if (newestId) prevAutoOpenRef.current = newestId;
+
+            setAutoOpenMessageId(null);
+            setIsRootOpen(true);
+            setIsThreadExpanded(true);
+
+            window.setTimeout(() => {
+                document
+                    .querySelector<HTMLElement>('#emailActionsBtn, #singleEmailPage')
+                    ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }, 0);
+            return true;
+        });
+
+        return () => registerOpenFirstThreadEmailHandler(null);
+    }, [expectsThreadReplies, threadEmails]);
 
     useEffect(() => {
         if (!expectsThreadReplies) {
@@ -398,6 +441,7 @@ const EmailDetail = ({ email }: Props) => {
         setIsCcBccExpanded(false);
         setAutoOpenMessageId(null);
         prevAutoOpenRef.current = null;
+        keyboardRootOpenRef.current = false;
         // Collapse root immediately for known threads so the body never flashes open
         setIsRootOpen(!expectsThreadReplies);
     }, [email.threadId, expectsThreadReplies]);
@@ -439,6 +483,12 @@ const EmailDetail = ({ email }: Props) => {
 
         if (prevAutoOpenRef.current !== nextId) {
             prevAutoOpenRef.current = nextId;
+            // End-key flow keeps the first/root message open for action-button hover.
+            if (keyboardRootOpenRef.current) {
+                setAutoOpenMessageId(null);
+                setIsRootOpen(true);
+                return;
+            }
             setAutoOpenMessageId(nextId);
             setIsRootOpen(false);
         }
@@ -446,6 +496,7 @@ const EmailDetail = ({ email }: Props) => {
 
     const toggleRootOpen = () => {
         if (!canToggleRoot) return;
+        keyboardRootOpenRef.current = false;
         setIsRootOpen(prev => {
             if (prev) setIsCcBccExpanded(false);
             return !prev;
@@ -620,14 +671,9 @@ const EmailDetail = ({ email }: Props) => {
                                                 searchTerm={highlightTerm}
                                                 reserveWidth={toReserveWidth}
                                                 onVisibleCountChange={(visible, total) => setToVisibleInfo({ visible, total })}
-                                                trailingElement={!isCcBccExpanded && hasMore ? <ToggleChevronButton /> : null}
+                                                trailingElement={showToToggle ? <ToggleChevronButton /> : null}
                                                 expanded={isCcBccExpanded}
                                             />
-                                            {!isCcBccExpanded && !hasMore && hasHiddenTo && (
-                                                <span className="hidden-count-badge flex-shrink-0">
-                                                    +{toVisibleInfo.total - toVisibleInfo.visible}
-                                                </span>
-                                            )}
                                         </div>
                                     </div>
                                 )}
@@ -675,7 +721,7 @@ const EmailDetail = ({ email }: Props) => {
                                 <div className="application-btn-multi" id="emailActionsBtn" onClick={(e) => e.stopPropagation()}>
                                     <ul>
                                         <li>
-                                            <a href="" className="hover-link icon-hover-effect" onClick={(e) => { e.preventDefault(); openReplyForward("reply", email, "replyForwardSection"); }}>
+                                            <a href="" className="hover-link icon-hover-effect" data-email-detail-action="reply" onClick={(e) => { e.preventDefault(); openReplyForward("reply", email, "replyForwardSection"); }}>
                                                 <InteractiveIcon
                                                     defaultIcon={replyIcon}
                                                     hoverIcon={replyIconHover}
@@ -689,7 +735,7 @@ const EmailDetail = ({ email }: Props) => {
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="" className="hover-link icon-hover-effect" onClick={(e) => { e.preventDefault(); openReplyForward("replyAll", email, "replyForwardSection"); }}>
+                                            <a href="" className="hover-link icon-hover-effect" data-email-detail-action="replyAll" onClick={(e) => { e.preventDefault(); openReplyForward("replyAll", email, "replyForwardSection"); }}>
                                                 <InteractiveIcon
                                                     defaultIcon={replyAllIcon}
                                                     hoverIcon={replyAllIconHover}
@@ -703,7 +749,7 @@ const EmailDetail = ({ email }: Props) => {
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="" className="hover-link icon-hover-effect" onClick={(e) => { e.preventDefault(); openReplyForward("forward", email, "replyForwardSection"); }}>
+                                            <a href="" className="hover-link icon-hover-effect" data-email-detail-action="forward" onClick={(e) => { e.preventDefault(); openReplyForward("forward", email, "replyForwardSection"); }}>
                                                 <InteractiveIcon
                                                     defaultIcon={forwardIcon}
                                                     hoverIcon={forwardIconHover}
@@ -819,6 +865,7 @@ const EmailDetail = ({ email }: Props) => {
                         <li>
                             <a href="" onClick={(e) => { e.preventDefault(); openReplyForward("reply", email, 'replyForwardSection'); }}
                                 className="hover-link"
+                                data-email-detail-action="reply"
                                 data-tooltip-id="my-tooltip"
                                 data-tooltip-content="Reply"
                                 data-tooltip-place="top"
@@ -839,6 +886,7 @@ const EmailDetail = ({ email }: Props) => {
                         <li>
                             <a href="" onClick={(e) => { e.preventDefault(); openReplyForward("replyAll", email, 'replyForwardSection'); }}
                                 className="hover-link"
+                                data-email-detail-action="replyAll"
                                 data-tooltip-id="my-tooltip"
                                 data-tooltip-content="Reply all"
                                 data-tooltip-place="top"
@@ -859,6 +907,7 @@ const EmailDetail = ({ email }: Props) => {
                         <li>
                             <a href="" onClick={(e) => { e.preventDefault(); openReplyForward("forward", email, 'replyForwardSection'); }}
                                 className="hover-link"
+                                data-email-detail-action="forward"
                                 data-tooltip-id="my-tooltip"
                                 data-tooltip-content="Forward"
                                 data-tooltip-place="top"

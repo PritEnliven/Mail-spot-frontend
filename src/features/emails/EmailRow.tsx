@@ -23,6 +23,7 @@ interface EmailRowProps {
     isRead: boolean;
     isSelected: boolean;
     isActive: boolean;
+    isKeyboardFocus?: boolean;
     isSearch: boolean;
     isScheduled?: boolean;
     boxName: string;
@@ -64,7 +65,8 @@ const EmailRow = memo(({
     email,
     isRead,
     isSelected,
-    isActive, 
+    isActive,
+    isKeyboardFocus = false,
     isSearch,
     isScheduled = false,
     index,
@@ -144,7 +146,7 @@ const EmailRow = memo(({
             <td>
                 <div
                     ref={summaryRowRef}
-                    className={`mail-message-list ${isRead ? "mail-message-read" : ""} ${isActive ? "mail-message-active" : ""}${summaryLoading ? " mail-message-list--summary-preparing" : ""}`}
+                    className={`mail-message-list${isRead ? " mail-message-read" : ""}${isActive ? " mail-message-active" : ""}${isKeyboardFocus ? " is-keyboard-focus" : ""}${summaryLoading ? " mail-message-list--summary-preparing" : ""}`}
                     aria-busy={summaryLoading || undefined}
                     onClick={handleRowClick}
                     onMouseEnter={onSummaryMouseEnter}
@@ -270,7 +272,7 @@ const EmailRow = memo(({
                                 {/* Mark Read/Unread - Single element to prevent tooltip traveling */}
                                 <a
                                     className="hover-link align-items-center mail-received-hover-btn-link"
-                                    title={isRead ? "Mark as unread" : "Mark as read"}
+                                    // title={isRead ? "Mark as unread" : "Mark as read"}
                                     onClick={() =>
                                         onMarkReadUnread([email.messageId], !isRead)
                                     }
@@ -290,7 +292,7 @@ const EmailRow = memo(({
                                 {/* Delete */}
                                 <a
                                     className="hover-link mail-received-hover-btn-link"
-                                    title="Delete"
+                                    // title="Delete"
                                     onClick={() =>
                                         onDelete([email.messageId], verifyBoxName(boxName, 'draft'))
                                     }

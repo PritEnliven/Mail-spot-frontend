@@ -170,7 +170,6 @@ const AdminAiRuleMail = () => {
     const userQueryRef = useRef('');
     const userFilterRef = useRef<HTMLDivElement | null>(null);
     const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-    const [detailUser, setDetailUser] = useState<ViolationUser | null>(null);
     const [deletingGroup, setDeletingGroup] = useState(false);
     const [groupModal, setGroupModal] = useState<'create' | 'manage' | null>(null);
     const [groups, setGroups] = useState<RuleGroup[]>([]);
@@ -568,7 +567,6 @@ const AdminAiRuleMail = () => {
     const selectUser = (user: ViolationUser) => {
         if (user.id !== selectedUserId) {
             setSelectedUserId(user.id);
-            setDetailUser(user);
             resetMailSearchState();
         }
         if (!isDesktop) setIsUserListOpen(false);
@@ -901,7 +899,7 @@ const AdminAiRuleMail = () => {
                     <div className="admin-outside-mail__user-pager">
                         <button type="button" className="btn hover-link icon-hover-effect" disabled={groupPage <= 1 || groupsLoading} onClick={() => setGroupPage((page) => Math.max(1, page - 1))}>
                             <img src={chevronLeftIconBig} alt="Previous groups" />
-                        </button>
+                        </button> 
                         <span>{rangeLabel(groupPage, GROUP_PAGE_LIMIT, groupTotal)}</span>
                         <button type="button" className="btn hover-link icon-hover-effect" disabled={groupPage >= groupTotalPages || groupsLoading} onClick={() => setGroupPage((page) => Math.min(groupTotalPages, page + 1))}>
                             <img src={chevronRightIconBig} alt="Next groups" />

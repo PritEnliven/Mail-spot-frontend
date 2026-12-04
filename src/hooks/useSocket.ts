@@ -625,7 +625,8 @@ export const useAiFeaturesSocket = () => {
     permissionsRef.current = userPermissions;
 
     useSocketEvent('aiFeaturesUpdated', (payload: AiFeaturesUpdatedPayload) => {
-        const enabled = Boolean(payload?.aiFeatures ?? payload?.aiFeaturesEnabled);
+        const rawFlag = payload?.aiFeatures ?? payload?.aiFeaturesEnabled;
+        const enabled = rawFlag === true || (rawFlag as unknown) === 'true' || (rawFlag as unknown) === 1;
         const current = permissionsRef.current;
 
         if (current) {

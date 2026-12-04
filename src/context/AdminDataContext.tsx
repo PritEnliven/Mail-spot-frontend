@@ -27,7 +27,7 @@ const sidebarOptions = [
     },
     {
         id: 'outsideMail',
-        label: 'Outside Domain Emails',
+        label: 'External emails',
         icon: outsideMailIcon,
         activeIcon: outsideMailIconHover,
         boxKey: 'outsideMail'

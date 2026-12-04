@@ -238,9 +238,20 @@ p {
   border: 1px solid #bbc0c4;
 }
 
-.m-link:hover {
+.m-link:hover,
+.m-link.is-keyboard-focus {
   background-color: #e5e8ea;
   border: 1px solid #bbc0c4;
+}
+
+.m-link.is-keyboard-focus {
+  box-shadow: inset 3px 0 0 #0097ef;
+}
+
+.m-link.active.is-keyboard-focus {
+  background-color: #e8f6fe;
+  border: 1px solid #0097ef;
+  box-shadow: inset 3px 0 0 #0097ef;
 }
 
 .m-link.active svg {
@@ -1379,7 +1390,10 @@ span.copied-text.me-1 {
   margin-right: 6px !important;
 }
 
-.application-btn-multi ul li a:hover {
+.application-btn-multi ul li a:hover,
+.application-btn-multi ul li a.is-keyboard-focus,
+.application-btn-multi ul li button.is-keyboard-focus,
+.application-btn-multi ul li .dropdown-toggle.is-keyboard-focus {
   background-color: #e5e8ea;
   border-radius: 2px;
   color: #212121;
@@ -4413,7 +4427,6 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
   border-radius: 5px;
   min-width: 65px;
   line-height: 18px;
-  letter-spacing: 0.7px;
 }
 
 .btn-new:has(img) {
@@ -4716,7 +4729,8 @@ hr {
   cursor: pointer;
 }
 
-.icon-hover-effect:hover {
+.icon-hover-effect:hover,
+.icon-hover-effect.is-keyboard-focus {
   background-color: #e5e8ea;
 }
 

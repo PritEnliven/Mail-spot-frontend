@@ -7,6 +7,14 @@ import { useEmailAction } from '@hooks/useEmailAction';
 import { useSwipeGesture, type SwipeDirection } from '@hooks/useSwipeGesture';
 import { handleEmailDeletion, verifyBoxName } from '@utils/emailUtil';
 import { AI_SOURCES_BOX_TITLE, resolveEmailOpenBoxName } from '@utils/aiChatCitationUtil';
+import {
+    activateFocusedEmailDetailAction,
+    clearEmailDetailActionKeyboardFocus,
+    ensureEmailDetailActionFocus,
+    focusNextEmailDetailAction,
+    isEmailDetailActionKeyboardActive,
+    requestOpenFirstThreadEmailForKeyboard,
+} from '@utils/emailDetailActionKeyboardUtil';
 import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SimpleBar from 'simplebar-react';
 import { useMailData, useMailSelection, useMailUI } from '../../context/index';
@@ -61,6 +69,12 @@ const MailBoxPage = () => {
         collapsedGroups,
         toggleMailGroup,
         resetCollapsedMailGroups,
+        emailListKeyboardFocusId,
+        setEmailListKeyboardFocusId,
+        isEmailListKeyboardActive,
+        setIsEmailListKeyboardActive,
+        returnKeyboardFocusToSidebar,
+        isAiChatOpen,
     } = useMailUI();
     const { settings } = useSettings();
     const { markAsRead, markAsUnread, deleteEmail } = useEmailAction();
@@ -275,6 +289,7 @@ const MailBoxPage = () => {
         try {
             const isAlreadyViewingEmail = !isDesktop && !!activeEmailMessageId && !isMailListOpen;
 
+            // Keep list browse mode after open — only Home returns to the sidebar.
             setActiveEmailMessageId(messageId);
             // Keep current detail mounted while fetching the next mail so the mobile
             // list header (profile / inbox counts) cannot flash between swipes.
@@ -546,6 +561,298 @@ const MailBoxPage = () => {
         [arrangeBy, emails],
     );
 
+    const visibleTravelEmails = useMemo(() => {
+        return emails.filter((email: any) => {
+            const groupKey = email.groupKey || email.groupLabel || '';
+            if (!listHasGroups || !groupKey) return true;
+            return !collapsedGroups.has(groupKey);
+        });
+    }, [collapsedGroups, emails, listHasGroups]);
+
+    const visibleTravelEmailsRef = useRef(visibleTravelEmails);
+    const emailListFocusIdRef = useRef(emailListKeyboardFocusId);
+    const emailListKeyboardActiveRef = useRef(isEmailListKeyboardActive);
+    const activeEmailMessageIdRef = useRef(activeEmailMessageId);
+    const activeModalsRef = useRef(activeModals);
+    const isAiChatOpenRef = useRef(isAiChatOpen);
+    const isSearchRef = useRef(isSearchOrFilterMailList);
+    const currentBoxRef = useRef(currentActiveBox);
+    const openEmailDetailRef = useRef(openEmailDetailHandler);
+    const isMailListOpenRef = useRef(isMailListOpen);
+    const setIsMailListOpenRef = useRef(setIsMailListOpen);
+    const returnToSidebarRef = useRef(returnKeyboardFocusToSidebar);
+    const setEmailListKeyboardActiveRef = useRef(setIsEmailListKeyboardActive);
+
+    visibleTravelEmailsRef.current = visibleTravelEmails;
+    emailListFocusIdRef.current = emailListKeyboardFocusId;
+    emailListKeyboardActiveRef.current = isEmailListKeyboardActive;
+    activeEmailMessageIdRef.current = activeEmailMessageId;
+    activeModalsRef.current = activeModals;
+    isAiChatOpenRef.current = isAiChatOpen;
+    isSearchRef.current = isSearchOrFilterMailList;
+    currentBoxRef.current = currentActiveBox;
+    openEmailDetailRef.current = openEmailDetailHandler;
+    isMailListOpenRef.current = isMailListOpen;
+    setIsMailListOpenRef.current = setIsMailListOpen;
+    returnToSidebarRef.current = returnKeyboardFocusToSidebar;
+    setEmailListKeyboardActiveRef.current = setIsEmailListKeyboardActive;
+
+    // Leave mail-list browse when the mailbox/page changes.
+    useEffect(() => {
+        setEmailListKeyboardFocusId(null);
+        setIsEmailListKeyboardActive(false);
+        clearEmailDetailActionKeyboardFocus();
+    }, [boxName, mailListPage, setEmailListKeyboardFocusId, setIsEmailListKeyboardActive]);
+
+    useEffect(() => {
+        clearEmailDetailActionKeyboardFocus();
+    }, [activeEmailMessageId]);
+
+    useEffect(() => {
+        if (!emailListKeyboardFocusId) return;
+        const stillVisible = visibleTravelEmails.some(
+            (email: any) => (email.messageId || email._id) === emailListKeyboardFocusId
+        );
+        if (!stillVisible) setEmailListKeyboardFocusId(null);
+    }, [emailListKeyboardFocusId, setEmailListKeyboardFocusId, visibleTravelEmails]);
+
+    useEffect(() => {
+        if (!emailListKeyboardFocusId) return;
+        const timer = window.setTimeout(() => {
+            const focused = document.querySelector<HTMLElement>(
+                `#email-list .mail-message-list.is-keyboard-focus`
+            );
+            focused?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }, 0);
+        return () => window.clearTimeout(timer);
+    }, [emailListKeyboardFocusId]);
+
+    useEffect(() => {
+        const isTypingTarget = (target: EventTarget | null) => {
+            if (!(target instanceof HTMLElement)) return false;
+            if (target.isContentEditable) return true;
+            return Boolean(
+                target.closest(
+                    'input, textarea, select, [contenteditable="true"], .ck-editor, .ck-content, .modal.show, [role="dialog"], .ai-chat-panel, .react-select__control, .react-select__menu'
+                )
+            );
+        };
+
+        const emailRowId = (email: any) => email?.messageId || email?._id || '';
+
+        const openFocusedEmail = (messageId: string) => {
+            const email = visibleTravelEmailsRef.current.find(
+                (item: any) => emailRowId(item) === messageId
+            );
+            if (!email) return;
+            const openBox = resolveEmailOpenBoxName(email, currentBoxRef.current);
+            // Keep highlight / list ownership so PageUp/Down stay on this column.
+            void openEmailDetailRef.current(
+                openBox,
+                email.uid,
+                email.messageId,
+                isSearchRef.current || !!email.isSearchEmail,
+                email._id
+            );
+        };
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            const key = event.key;
+            const code = event.code;
+            const keyCode = (event as KeyboardEvent & { keyCode?: number }).keyCode;
+            const isEnd =
+                key === 'End' ||
+                code === 'End' ||
+                keyCode === 35 ||
+                key === 'ArrowRight' ||
+                key === 'Right' ||
+                code === 'ArrowRight';
+            const isHome =
+                key === 'Home' ||
+                code === 'Home' ||
+                keyCode === 36 ||
+                key === 'ArrowLeft' ||
+                key === 'Left' ||
+                code === 'ArrowLeft';
+            const isPageDown = key === 'PageDown' || code === 'PageDown';
+            const isPageUp = key === 'PageUp' || code === 'PageUp';
+            const goNext =
+                isEnd || isPageDown || key === 'ArrowDown' || key === 'Down';
+            const goPrev = isPageUp || key === 'ArrowUp' || key === 'Up';
+            const confirm = key === 'Enter';
+            const cancel = key === 'Escape';
+
+            if (!goNext && !goPrev && !confirm && !cancel && !isHome) return;
+            if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+            if (event.repeat && (confirm || cancel || isHome)) return;
+            if (activeModalsRef.current.length > 0 || isAiChatOpenRef.current) return;
+
+            const focusId = emailListFocusIdRef.current;
+            const browsing =
+                emailListKeyboardActiveRef.current || Boolean(focusId);
+            const detailActionsActive = isEmailDetailActionKeyboardActive();
+            const openMessageId = activeEmailMessageIdRef.current;
+
+            // Home / Left: detail actions → mail list → sidebar.
+            if (isHome) {
+                if (detailActionsActive) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    clearEmailDetailActionKeyboardFocus();
+                    const restoreId = openMessageId || focusId;
+                    if (restoreId) {
+                        emailListFocusIdRef.current = restoreId;
+                        emailListKeyboardActiveRef.current = true;
+                        setEmailListKeyboardActiveRef.current(true);
+                        setEmailListKeyboardFocusId(restoreId);
+                    }
+                    return;
+                }
+                if (!browsing) return;
+                event.preventDefault();
+                event.stopPropagation();
+                clearEmailDetailActionKeyboardFocus();
+                emailListFocusIdRef.current = null;
+                emailListKeyboardActiveRef.current = false;
+                returnToSidebarRef.current();
+                return;
+            }
+
+            // End/Right + open email → hover detail actions (before typing-target bail-out,
+            // so it still works when DOM focus is left in search).
+            if (isEnd && openMessageId) {
+                const target = event.target;
+                if (
+                    target instanceof HTMLElement &&
+                    target.closest('textarea, [contenteditable="true"], .ck-editor, .ck-content')
+                ) {
+                    return;
+                }
+                event.preventDefault();
+                event.stopPropagation();
+
+                const alreadyOnActions = isEmailDetailActionKeyboardActive();
+                if (alreadyOnActions) {
+                    focusNextEmailDetailAction();
+                    return;
+                }
+
+                // Clear list hover via state — re-apply action hover AFTER React paints,
+                // otherwise the remounted anchors lose the class immediately.
+                const hadListFocus = Boolean(emailListFocusIdRef.current);
+                emailListFocusIdRef.current = null;
+                if (hadListFocus) setEmailListKeyboardFocusId(null);
+                if (!emailListKeyboardActiveRef.current) {
+                    emailListKeyboardActiveRef.current = true;
+                    setEmailListKeyboardActiveRef.current(true);
+                }
+
+                // Thread: open the first (root) message so its Reply/Forward buttons are available.
+                requestOpenFirstThreadEmailForKeyboard();
+
+                const enterActions = (attempt: number) => {
+                    if (ensureEmailDetailActionFocus()) return;
+                    if (attempt >= 12) return;
+                    window.setTimeout(() => enterActions(attempt + 1), 40);
+                };
+                // Wait a frame for root expand / thread replies to close before focusing.
+                window.setTimeout(() => enterActions(0), 0);
+                return;
+            }
+
+            if (isTypingTarget(event.target)) return;
+
+            if (cancel) {
+                if (detailActionsActive) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    clearEmailDetailActionKeyboardFocus();
+                    return;
+                }
+                if (!browsing) return;
+                event.preventDefault();
+                event.stopPropagation();
+                emailListFocusIdRef.current = null;
+                emailListKeyboardActiveRef.current = false;
+                setEmailListKeyboardFocusId(null);
+                setEmailListKeyboardActiveRef.current(false);
+                return;
+            }
+
+            if (confirm) {
+                if (detailActionsActive) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    activateFocusedEmailDetailAction();
+                    return;
+                }
+                if (!focusId) return;
+                event.preventDefault();
+                event.stopPropagation();
+                openFocusedEmail(focusId);
+                return;
+            }
+
+            const list = visibleTravelEmailsRef.current;
+            // Allow End as soon as rows exist, even if a spinner flag is still set.
+            if (list.length === 0) return;
+
+            // End enters the list. Arrows/Page only move after browse has started.
+            if (
+                !isEnd &&
+                (isPageDown ||
+                    isPageUp ||
+                    key === 'ArrowDown' ||
+                    key === 'ArrowUp' ||
+                    key === 'Down' ||
+                    key === 'Up') &&
+                !browsing
+            ) {
+                return;
+            }
+
+            // Arrow/Page list travel clears detail-action hover.
+            if (detailActionsActive && (goNext || goPrev) && !isEnd) {
+                clearEmailDetailActionKeyboardFocus();
+            }
+
+            let index = list.findIndex((email: any) => emailRowId(email) === focusId);
+            if (index < 0 && activeEmailMessageIdRef.current) {
+                index = list.findIndex(
+                    (email: any) => emailRowId(email) === activeEmailMessageIdRef.current
+                );
+            }
+
+            // First End from the mailbox: land on the first row (or the open email).
+            let nextIndex: number;
+            if (isEnd && !browsing) {
+                nextIndex = index >= 0 ? index : 0;
+            } else if (goNext) {
+                nextIndex = index < 0 ? 0 : Math.min(index + 1, list.length - 1);
+            } else {
+                nextIndex = index < 0 ? 0 : Math.max(index - 1, 0);
+            }
+
+            const next = list[nextIndex];
+            const nextId = emailRowId(next);
+            if (!nextId) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            clearEmailDetailActionKeyboardFocus();
+            if (!isMailListOpenRef.current) {
+                setIsMailListOpenRef.current(true);
+            }
+            emailListFocusIdRef.current = nextId;
+            emailListKeyboardActiveRef.current = true;
+            setEmailListKeyboardActiveRef.current(true);
+            setEmailListKeyboardFocusId(nextId);
+        };
+
+        window.addEventListener('keydown', onKeyDown, true);
+        return () => window.removeEventListener('keydown', onKeyDown, true);
+    }, [setEmailListKeyboardFocusId]);
+
     return (
         <>
             {/* START:: Mail received box */}
@@ -619,7 +926,12 @@ const MailBoxPage = () => {
                                                                         void openEmailDetailHandler(openBox, uid, messageId, isSearch, mongoId);
                                                                     }}
                                                                     onMarkReadUnread={markAsReadUnreadEmailHandler}
-                                                                    onDelete={setupDeleteConfirmation} isActive={email.messageId === activeEmailMessageId} boxName={''} onToggleSelection={() => undefined} />
+                                                                    onDelete={setupDeleteConfirmation}
+                                                                    isActive={email.messageId === activeEmailMessageId}
+                                                                    isKeyboardFocus={(email.messageId || email._id) === emailListKeyboardFocusId}
+                                                                    boxName={''}
+                                                                    onToggleSelection={() => undefined}
+                                                                />
                                                             )}
                                                         </Fragment>
                                                     );

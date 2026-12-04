@@ -50,7 +50,7 @@ const AdminLeftPanel = () => {
         const nextId = getActiveBoxId();
         setActiveBoxId(nextId);
         if (nextId === 'outsideMail') {
-            setAdminBoxTitle('Outside Domain Emails');
+            setAdminBoxTitle('External emails');
         } else if (nextId === 'outOfHoursMail') {
             setAdminBoxTitle('Out of Hours Emails');
         } else if (nextId === 'aiRuleMail') {

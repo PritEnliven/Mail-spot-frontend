@@ -70,10 +70,34 @@ const RegisterOrgPage = () => {
         localStorage.setItem("id", data.id);
         localStorage.setItem("token", data.token);
 
-        // Stay on the current host for IMAP/SMTP setup first.
-        // After credentials + email fetch finish, RegisterPage redirects
-        // to {slug}.{domain}/mail/INBOX.
-        navigate("/register");
+        // A new admin still needs IMAP/SMTP. An existing individual account
+        // already has those credentials and the password from this form, so
+        // skip the name/email/password and mailbox steps.
+        if (data.onboardingRequired) {
+          navigate("/register");
+          return;
+        }
+
+        const orgSlug = data.slug as string | undefined;
+        const orgName = data.orgName as string | undefined;
+        const token = data.token as string;
+        if (orgSlug) {
+          const rootDomain = (
+            (import.meta.env.VITE_TENANT_ROOT_DOMAIN as string | undefined) ||
+            "localhost"
+          ).trim();
+          const { protocol, port } = window.location;
+          const portPart = port ? `:${port}` : "";
+          const url = new URL(
+            `${protocol}//${orgSlug}.${rootDomain}${portPart}/mail/INBOX`
+          );
+          url.searchParams.set("wstoken", token);
+          if (orgName) url.searchParams.set("orgName", orgName);
+          url.searchParams.set("orgSlug", orgSlug);
+          window.location.href = url.toString();
+          return;
+        }
+        window.location.href = "/mail/INBOX";
       } else {
         const msg =
           response?.data?.error ||
@@ -193,7 +217,7 @@ const RegisterOrgPage = () => {
 
               {/* Admin Username (optional) */}
               <div className="form-group">
-                <label className="control-label">Admin Username (optional)</label>
+                <label className="control-label">Admin Username</label>
                 <div className="input-group2">
                   <div className="input-control">
                     <div className="input-icon-add">
@@ -295,7 +319,7 @@ const RegisterOrgPage = () => {
                   type="submit"
                   className="btn-new w-100 loading-spinner"
                   onClick={() => {}}
-                  disabled={isSubmitting}
+                  loading={isSubmitting}
                 >
                   {isSubmitting ? "Creating Organization…" : "Create Organization"}
                 </SubmitButton>

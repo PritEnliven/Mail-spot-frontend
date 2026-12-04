@@ -8,22 +8,58 @@ import closeIconHover from '@images/close-icon-hover.svg';
 import { adminGetOutsideMailEmail } from '@services/adminService/adminService';
 import { useEffect, useState } from 'react';
 
+export interface OutsideMailParty {
+    name: string;
+    email: string;
+}
+
+export interface OutsideMailAttachment {
+    id: string;
+    filename: string;
+    contentType: string;
+    size: number;
+    cid: string | null;
+    contentDisposition: string | null;
+    downloadUrl?: string;
+}
+
+export interface OutsideMailUserSummary {
+    id: string;
+    name: string;
+    email: string;
+    domain: string;
+    initial: string;
+    status: 'active' | 'inactive';
+}
+
 export interface OutsideMailPreview {
     id: string;
+    type: 'sent' | 'received' | '';
+    direction: 'sent' | 'received' | '';
     from: string;
     to: string;
     cc: string;
     bcc: string;
+    fromList: OutsideMailParty[];
+    toList: OutsideMailParty[];
+    ccList: OutsideMailParty[];
+    bccList: OutsideMailParty[];
     subject: string;
     outsideDomain: string;
+    outsideDomains: string[];
     outsideAddresses: string[];
     date: string | null;
+    sentByUser: boolean;
     body: string;
     bodyText: string;
+    hasBody: boolean;
+    messageId: string;
+    attachments: OutsideMailAttachment[];
+    user: OutsideMailUserSummary | null;
 }
 
 interface OutsideMailDialogProps {
-    userId: string;
+    userId?: string;
     email: OutsideMailPreview;
     onClose: () => void;
 }
@@ -32,51 +68,199 @@ const textValue = (value: unknown): string => (typeof value === 'string' ? value
 
 const looksLikeHtml = (value: string): boolean => /<\/?[a-z][\s\S]*>/i.test(value);
 
-const formatMailDate = (value: string | null): string => {
+export const formatMailDate = (value: string | null, style: 'medium' | 'full' = 'full'): string => {
     if (!value) return '—';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '—';
     return new Intl.DateTimeFormat(undefined, {
-        dateStyle: 'full',
+        dateStyle: style === 'full' ? 'full' : 'medium',
         timeStyle: 'short',
     }).format(date);
 };
+
+export const formatBytes = (bytes: number): string => {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let size = bytes;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+        size /= 1024;
+        unit += 1;
+    }
+    const digits = unit === 0 ? 0 : size >= 10 ? 0 : 2;
+    return `${size.toFixed(digits)} ${units[unit]}`;
+};
+
+export const prettyDomain = (host: string): string => {
+    const raw = String(host || '').trim().toLowerCase();
+    if (!raw) return '';
+    const known: Record<string, string> = {
+        'gmail.com': 'Gmail',
+        'googlemail.com': 'Gmail',
+        'yahoo.com': 'Yahoo',
+        'yahoo.co.in': 'Yahoo',
+        'outlook.com': 'Outlook',
+        'hotmail.com': 'Hotmail',
+        'live.com': 'Live',
+        'icloud.com': 'iCloud',
+        'me.com': 'iCloud',
+        'proton.me': 'Proton',
+        'protonmail.com': 'Proton',
+        'aol.com': 'AOL',
+        'zoho.com': 'Zoho',
+    };
+    if (known[raw]) return known[raw];
+    const base = raw.replace(/^www\./, '');
+    const label = base.split('.')[0] || base;
+    return label.charAt(0).toUpperCase() + label.slice(1);
+};
+
+const partyList = (raw: unknown): OutsideMailParty[] => {
+    if (!Array.isArray(raw)) return [];
+    return raw
+        .map((item) => {
+            if (!item || typeof item !== 'object') return null;
+            const email = textValue((item as any).email || (item as any).address).trim();
+            if (!email) return null;
+            const name = textValue((item as any).name).trim();
+            return {
+                name: name && name.toLowerCase() !== email.toLowerCase() ? name : '',
+                email,
+            };
+        })
+        .filter((item): item is OutsideMailParty => item !== null);
+};
+
+const attachmentList = (raw: unknown): OutsideMailAttachment[] => {
+    if (!Array.isArray(raw)) return [];
+    return raw
+        .map((item, index) => {
+            if (!item || typeof item !== 'object') return null;
+            const filename = textValue((item as any).filename || (item as any).customFileName);
+            const contentType = textValue((item as any).contentType);
+            if (!filename && !contentType) return null;
+            return {
+                id: textValue((item as any).id) || `idx:${index}`,
+                filename: filename || `attachment-${index + 1}`,
+                contentType,
+                size: Number((item as any).size) || 0,
+                cid: typeof (item as any).cid === 'string' ? (item as any).cid : null,
+                contentDisposition: typeof (item as any).contentDisposition === 'string'
+                    ? (item as any).contentDisposition
+                    : null,
+                downloadUrl: textValue((item as any).downloadUrl) || undefined,
+            };
+        })
+        .filter((item): item is OutsideMailAttachment => item !== null);
+};
+
+const userSummary = (raw: any): OutsideMailUserSummary | null => {
+    const id = typeof raw?.id === 'string' ? raw.id.trim() : (raw?._id != null ? String(raw._id) : '');
+    if (!id) return null;
+    const name = textValue(raw?.name || raw?.username).trim();
+    const email = textValue(raw?.email).trim();
+    const initialSource = textValue(raw?.initial).trim();
+    return {
+        id,
+        name: name || email || 'User',
+        email,
+        domain: textValue(raw?.domain || raw?.service).trim(),
+        initial: (initialSource || name || email || 'U').charAt(0).toUpperCase(),
+        status: raw?.status === 'inactive' ? 'inactive' : 'active',
+    };
+};
+
+const directionValue = (raw: any): 'sent' | 'received' | '' => {
+    const value = String(raw?.direction || raw?.type || '').trim().toLowerCase();
+    if (value === 'sent') return 'sent';
+    if (value === 'received') return 'received';
+    return '';
+};
+
+export const normalizeOutsideMail = (raw: any, index = 0): OutsideMailPreview => {
+    const fromList = partyList(raw?.fromList);
+    const toList = partyList(raw?.toList);
+    const ccList = partyList(raw?.ccList);
+    const bccList = partyList(raw?.bccList);
+    const outsideDomains = Array.isArray(raw?.outsideDomains)
+        ? raw.outsideDomains.filter((item: unknown): item is string => typeof item === 'string' && item.trim() !== '')
+        : (typeof raw?.outsideDomain === 'string' && raw.outsideDomain
+            ? raw.outsideDomain.split(',').map((item: string) => item.trim()).filter(Boolean)
+            : []);
+    const outsideAddresses = Array.isArray(raw?.outsideAddresses)
+        ? raw.outsideAddresses.filter((item: unknown): item is string => typeof item === 'string' && item.trim() !== '')
+        : [];
+    const direction = directionValue(raw);
+    const body = textValue(raw?.body ?? raw?.html ?? raw?.bodyHtml ?? raw?.htmlBody);
+    const bodyText = textValue(raw?.bodyText ?? raw?.text ?? raw?.textBody ?? raw?.plainText);
+
+    return {
+        id: typeof raw?.id === 'string' && raw.id.trim() ? raw.id : `outside-mail-${index}`,
+        type: direction,
+        direction,
+        from: textValue(raw?.from),
+        to: textValue(raw?.to),
+        cc: textValue(raw?.cc),
+        bcc: textValue(raw?.bcc),
+        fromList,
+        toList,
+        ccList,
+        bccList,
+        subject: textValue(raw?.subject),
+        outsideDomain: outsideDomains.join(', ') || textValue(raw?.outsideDomain),
+        outsideDomains,
+        outsideAddresses,
+        date: typeof raw?.date === 'string' && raw.date ? raw.date : null,
+        sentByUser: Boolean(raw?.sentByUser),
+        body,
+        bodyText,
+        hasBody: Boolean(raw?.hasBody ?? (body.trim() || bodyText.trim())),
+        messageId: textValue(raw?.messageId),
+        attachments: attachmentList(raw?.attachments),
+        user: userSummary(raw?.user),
+    };
+};
+
+export const mergeOutsideMailDetail = (
+    current: OutsideMailPreview,
+    detail: Partial<OutsideMailPreview>,
+): OutsideMailPreview => ({
+    ...current,
+    ...detail,
+    from: detail.from || current.from,
+    to: detail.to || current.to,
+    cc: detail.cc || current.cc,
+    bcc: detail.bcc || current.bcc,
+    fromList: detail.fromList?.length ? detail.fromList : current.fromList,
+    toList: detail.toList?.length ? detail.toList : current.toList,
+    ccList: detail.ccList?.length ? detail.ccList : current.ccList,
+    bccList: detail.bccList?.length ? detail.bccList : current.bccList,
+    subject: detail.subject || current.subject,
+    outsideDomain: detail.outsideDomain || current.outsideDomain,
+    outsideDomains: detail.outsideDomains?.length ? detail.outsideDomains : current.outsideDomains,
+    outsideAddresses: detail.outsideAddresses?.length ? detail.outsideAddresses : current.outsideAddresses,
+    date: detail.date || current.date,
+    body: detail.body || current.body,
+    bodyText: detail.bodyText || current.bodyText,
+    hasBody: detail.hasBody ?? (Boolean(detail.body || detail.bodyText) || current.hasBody),
+    messageId: detail.messageId || current.messageId,
+    attachments: detail.attachments?.length ? detail.attachments : current.attachments,
+    type: detail.type || current.type,
+    direction: detail.direction || current.direction,
+    user: detail.user || current.user,
+});
 
 const readDetail = (response: any): Partial<OutsideMailPreview> | null => {
     if (response?.statusCode && response.statusCode !== 200) return null;
     const payload = response?.data ?? {};
     const raw = payload.email ?? payload.message ?? payload;
     if (!raw || typeof raw !== 'object') return null;
-    const outsideAddresses = Array.isArray(raw.outsideAddresses)
-        ? raw.outsideAddresses.filter((address: unknown): address is string => typeof address === 'string' && address.trim() !== '')
-        : undefined;
+    const normalized = normalizeOutsideMail(raw);
     return {
-        from: textValue(raw.from),
-        to: textValue(raw.to),
-        cc: textValue(raw.cc),
-        bcc: textValue(raw.bcc),
-        subject: textValue(raw.subject),
-        outsideDomain: textValue(raw.outsideDomain),
-        outsideAddresses,
-        date: typeof raw.date === 'string' && raw.date ? raw.date : undefined,
-        body: textValue(raw.body ?? raw.html ?? raw.bodyHtml ?? raw.htmlBody),
-        bodyText: textValue(raw.bodyText ?? raw.text ?? raw.textBody ?? raw.plainText),
+        ...normalized,
+        user: userSummary(payload.user) || normalized.user,
     };
 };
-
-const mergeDetail = (current: OutsideMailPreview, detail: Partial<OutsideMailPreview>): OutsideMailPreview => ({
-    ...current,
-    from: detail.from || current.from,
-    to: detail.to || current.to,
-    cc: detail.cc || current.cc,
-    bcc: detail.bcc || current.bcc,
-    subject: detail.subject || current.subject,
-    outsideDomain: detail.outsideDomain || current.outsideDomain,
-    outsideAddresses: detail.outsideAddresses?.length ? detail.outsideAddresses : current.outsideAddresses,
-    date: detail.date || current.date,
-    body: detail.body || current.body,
-    bodyText: detail.bodyText || current.bodyText,
-});
 
 const Field = ({ label, value }: { label: string; value: string }) => {
     if (!value.trim()) return null;
@@ -106,7 +290,8 @@ const OutsideMailDialog = ({ userId, email, onClose }: OutsideMailDialogProps) =
             setLoadingBody(true);
             setBodyError('');
             try {
-                const response = await adminGetOutsideMailEmail(userId, email.id);
+                const ownerId = userId || email.user?.id;
+                const response = await adminGetOutsideMailEmail(ownerId, email.id);
                 if (cancelled) return;
                 const detail = readDetail(response);
                 if (!detail) {
@@ -118,7 +303,7 @@ const OutsideMailDialog = ({ userId, email, onClose }: OutsideMailDialogProps) =
                     );
                     return;
                 }
-                setMessage((current) => mergeDetail(current, detail));
+                setMessage((current) => mergeOutsideMailDetail(current, detail));
             } catch (error) {
                 console.error('Failed to load outside mail email', error);
                 if (!cancelled) setBodyError('The message body could not be loaded.');

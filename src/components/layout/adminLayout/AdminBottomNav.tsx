@@ -37,7 +37,7 @@ const AdminBottomNav = () => {
             role: 'admin',
             isAdmin: true,
         });
-        setAdminBoxTitle('Outside Domain Emails');
+        setAdminBoxTitle('External emails');
         navigate(`${adminBasePath}/outside-mail`);
     };
 

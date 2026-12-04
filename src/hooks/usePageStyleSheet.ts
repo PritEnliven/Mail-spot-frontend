@@ -45,6 +45,7 @@ type StyleRecord = { nodes: HTMLElement[]; refs: number };
 
 const styleRecords = new Map<PageStyleKey, StyleRecord>();
 const styleInflight = new Map<PageStyleKey, Promise<void>>();
+let styleLoadQueue: Promise<void> = Promise.resolve();
 
 function styleNodes(): HTMLElement[] {
     return Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'));
@@ -54,13 +55,18 @@ async function acquireStyle(key: PageStyleKey) {
     if (!styleRecords.has(key)) {
         let pending = styleInflight.get(key);
         if (!pending) {
-            pending = (async () => {
+            const run = async () => {
+                if (styleRecords.has(key)) return;
                 const before = new Set(styleNodes());
                 await styleLoaders[key]();
-                const added = styleNodes().filter((node) => !before.has(node));
+                const added = styleNodes().filter(
+                    (node) => !before.has(node) && !node.hasAttribute('data-ms-style')
+                );
                 added.forEach((node) => node.setAttribute('data-ms-style', key));
                 styleRecords.set(key, { nodes: added, refs: 0 });
-            })().finally(() => styleInflight.delete(key));
+            };
+            pending = styleLoadQueue.then(run, run).finally(() => styleInflight.delete(key));
+            styleLoadQueue = pending.catch(() => {});
             styleInflight.set(key, pending);
         }
         await pending;
@@ -79,7 +85,11 @@ function releaseStyle(key: PageStyleKey) {
     if (!record || record.refs === 0) return;
     record.refs -= 1;
     if (record.refs === 0 && ephemeralStyleKeys.has(key)) {
-        record.nodes.forEach((node) => node.remove());
+        record.nodes.forEach((node) => {
+            if (node.getAttribute('data-ms-style') === key) {
+                node.remove();
+            }
+        });
     }
 }
 
@@ -132,15 +142,25 @@ export const pageStyles: Record<PageStyleKey, PageStyleKey> = {
 
 
 
+function areStylesReady(keys: PageStyleKey[]): boolean {
+    return keys.every((key) => {
+        const record = styleRecords.get(key);
+        return Boolean(record && record.nodes.every((node) => node.isConnected));
+    });
+}
+
 export function usePageStylesheet(keys: PageStyleKey | PageStyleKey[]): boolean {
     const stylesheets = Array.isArray(keys) ? keys : [keys];
     const signature = stylesheets.join(',');
-    const [loaded, setLoaded] = useState(false);
+    const [loaded, setLoaded] = useState(() => areStylesReady(stylesheets));
     useEffect(() => {
         const requested = signature ? signature.split(',') as PageStyleKey[] : [];
         if (requested.length === 0) {
             setLoaded(true);
             return;
+        }
+        if (!areStylesReady(requested)) {
+            setLoaded(false);
         }
         let active = true;
         const acquired: PageStyleKey[] = [];

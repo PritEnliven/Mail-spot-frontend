@@ -1515,6 +1515,13 @@ type SingleSelectProps = {
   typeable?: boolean | true;
   isDisabled?: boolean;
   formatOptionLabel?: (option: any, meta?: { context: 'menu' | 'value' }) => React.ReactNode;
+  /** Controlled menu, used by the create-folder keyboard path. */
+  menuIsOpen?: boolean;
+  onMenuOpen?: () => void;
+  onMenuClose?: () => void;
+  onKeyDown?: (event: React.KeyboardEvent) => void;
+  inputId?: string;
+  selectRef?: React.Ref<{ focus: () => void } | null>;
 };
 
 type Select2WrapperProps = MultiSelectProps | SingleSelectProps;
@@ -2153,6 +2160,16 @@ const MultiSelect = ({
   );
 };
 
+const assignSelectRef = (
+  node: { focus: () => void } | null,
+  internalRef: React.MutableRefObject<any>,
+  externalRef?: React.Ref<{ focus: () => void } | null>,
+) => {
+  internalRef.current = node;
+  if (typeof externalRef === "function") externalRef(node);
+  else if (externalRef) externalRef.current = node;
+};
+
 const renderSingleSelect = ({
   value,
   onChange,
@@ -2163,6 +2180,12 @@ const renderSingleSelect = ({
   typeable = false,
   isDisabled = false,
   formatOptionLabel,
+  menuIsOpen,
+  onMenuOpen,
+  onMenuClose,
+  onKeyDown,
+  inputId,
+  selectRef: externalSelectRef,
 }: SingleSelectProps, _isMobile: boolean) => {
   const selectedOption = getSelectedSingleOption(options, value);
   const { selectRef, menuPlacement, handleMenuOpen } = useMenuPlacement();
@@ -2173,7 +2196,8 @@ const renderSingleSelect = ({
 
   return (
     <Select<SingleOption, false>
-      ref={selectRef}
+      ref={(node) => assignSelectRef(node, selectRef, externalSelectRef)}
+      inputId={inputId}
       isMulti={false}
       options={options}
       value={selectedOption}
@@ -2183,7 +2207,13 @@ const renderSingleSelect = ({
       menuPortalTarget={typeof document !== 'undefined' ? document.body : undefined}
       menuPosition="fixed"
       menuPlacement={menuPlacement}
-      onMenuOpen={handleMenuOpen}
+      {...(menuIsOpen === undefined ? {} : { menuIsOpen })}
+      onMenuOpen={() => {
+        handleMenuOpen();
+        onMenuOpen?.();
+      }}
+      onMenuClose={onMenuClose}
+      onKeyDown={onKeyDown}
       styles={getSelectStyles("single", moduleName, isModal) as any}
       components={{
         MenuList,

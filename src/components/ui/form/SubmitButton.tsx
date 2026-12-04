@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 
 interface SubmitButtonProps {
     children: React.ReactNode;
@@ -6,9 +6,10 @@ interface SubmitButtonProps {
     className?: string;
     loading?: boolean;
     type?: 'button' | 'submit';
+    buttonRef?: Ref<HTMLButtonElement>;
 }
 
-function SubmitButton({ children, onClick, className = '', loading: propLoading = false, type = 'button' }: SubmitButtonProps) {
+function SubmitButton({ children, onClick, className = '', loading: propLoading = false, type = 'button', buttonRef }: SubmitButtonProps) {
     const [internalLoading, setInternalLoading] = useState(false);
     const isLoading = propLoading || internalLoading;
 
@@ -23,6 +24,7 @@ function SubmitButton({ children, onClick, className = '', loading: propLoading 
 
     return (
         <button
+            ref={buttonRef}
             type={type}
             className={`${className} ${isLoading ? '' : 'btn-new-bg'} ${isLoading ? 'disabled' : ''}`}
             disabled={isLoading}

@@ -12,6 +12,7 @@ interface ActionsCellProps {
     onClickDeleteUser: (id: string) => void;
     onClickLoginAsUser: (id: string) => void;
     deleteTooltip?: string;
+    showDelete?: boolean;
 }
 
 const ActionsCell = ({
@@ -20,6 +21,7 @@ const ActionsCell = ({
     onClickDeleteUser,
     onClickLoginAsUser,
     deleteTooltip = "Delete user",
+    showDelete = true,
 }: ActionsCellProps) => {
     return (
         <div className="d-flex align-items-center">
@@ -43,6 +45,7 @@ const ActionsCell = ({
                 />
             </a>
 
+            {showDelete && (
             <a
                 href="#"
                 className="hover-link d-flex align-items-center me-2"
@@ -62,6 +65,7 @@ const ActionsCell = ({
                     tooltip={deleteTooltip}
                 />
             </a>
+            )}
 
             <a
                 href="#"

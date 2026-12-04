@@ -256,6 +256,12 @@ interface ColorSingleSelectProps {
     onChange: (value: ColorOption | null) => void;
     placeholder?: string;
     isDisabled?: boolean;
+    menuIsOpen?: boolean;
+    onMenuOpen?: () => void;
+    onMenuClose?: () => void;
+    onKeyDown?: (event: React.KeyboardEvent) => void;
+    inputId?: string;
+    selectRef?: React.Ref<{ focus: () => void } | null>;
 }
 
 // ---------- manual menu placement ----------
@@ -345,6 +351,12 @@ const ColorSingleSelect = ({
     onChange,
     placeholder = "",
     isDisabled = false,
+    menuIsOpen,
+    onMenuOpen,
+    onMenuClose,
+    onKeyDown,
+    inputId,
+    selectRef: externalSelectRef,
 }: ColorSingleSelectProps) => {
     const { selectRef, menuPlacement, handleMenuOpen } = useMenuPlacement();
 
@@ -356,7 +368,12 @@ const ColorSingleSelect = ({
 
     return (
         <Select
-            ref={selectRef}
+            ref={(node) => {
+                selectRef.current = node;
+                if (typeof externalSelectRef === "function") externalSelectRef(node);
+                else if (externalSelectRef) externalSelectRef.current = node;
+            }}
+            inputId={inputId}
             isMulti={false}
             options={options}
             value={selectedValue}
@@ -367,7 +384,13 @@ const ColorSingleSelect = ({
             menuPortalTarget={typeof document !== "undefined" ? document.body : undefined}
             menuPosition="fixed"
             menuPlacement={menuPlacement}
-            onMenuOpen={handleMenuOpen}
+            {...(menuIsOpen === undefined ? {} : { menuIsOpen })}
+            onMenuOpen={() => {
+                handleMenuOpen();
+                onMenuOpen?.();
+            }}
+            onMenuClose={onMenuClose}
+            onKeyDown={onKeyDown}
             styles={getSelectStyles("single", "select2ColorOption", false) as any}
             components={{
                 Option: ColorOptionComponent,

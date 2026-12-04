@@ -15,12 +15,13 @@ interface SidebarProps {
     items: SidebarItemType[];
     boxCounts: Record<string, BoxCount>;  // Change from BoxCount[] to Record<string, BoxCount>
     activeBoxId: string;
+    keyboardFocusId?: string | null;
     onChangeBox: (boxName: string, boxId: string, label: string) => void;
     isLoading?: boolean;
     isCountLoading?: boolean;
 }
 
-const Sidebar = ({ items, boxCounts, activeBoxId, onChangeBox, isLoading = false, isCountLoading = false }: SidebarProps) => {
+const Sidebar = ({ items, boxCounts, activeBoxId, keyboardFocusId = null, onChangeBox, isLoading = false, isCountLoading = false }: SidebarProps) => {
     return (
         <>
             {isLoading ? (
@@ -28,6 +29,7 @@ const Sidebar = ({ items, boxCounts, activeBoxId, onChangeBox, isLoading = false
             ) : (
                 items.map(item => {
                     const isActive = activeBoxId === item.id;
+                    const isKeyboardFocus = keyboardFocusId === item.id;
                     const specificBoxCount = boxCounts[item.boxName];
                     const isSettings = item.boxName?.toLowerCase() === 'settings' || item.id === 'settings';
                     return (
@@ -39,7 +41,7 @@ const Sidebar = ({ items, boxCounts, activeBoxId, onChangeBox, isLoading = false
                         >
                             <a
                                 href="#"
-                                className={`m-link can-be-active hover-link ${isActive ? 'active' : ''}`}
+                                className={`m-link can-be-active hover-link${isActive ? ' active' : ''}${isKeyboardFocus ? ' is-keyboard-focus' : ''}`}
                                 onClick={e => e.preventDefault()} // prevent <a> default
                             >
                                 <InteractiveIcon

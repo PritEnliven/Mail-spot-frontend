@@ -132,7 +132,12 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
     const hasCc = email.cc?.length > 0;
     const hasBcc = email.bcc?.length > 0;
     const hasMore = hasCc || hasBcc;
+    const toCount = email.to?.length ?? 0;
     const hasHiddenTo = toVisibleInfo.total > toVisibleInfo.visible;
+    const toReserveWidth = !isCcBccExpanded && (hasMore || toCount > 1) ? 32 : 0;
+    const showToToggle = isCcBccExpanded
+        ? !hasCc && !hasBcc
+        : (hasMore || hasHiddenTo);
 
     const toggleCcBcc = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -145,7 +150,7 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
             type="button"
             className={`btn-new toggle-recipients-btn flex-shrink-0 ${isCcBccExpanded ? 'is-expanded' : ''}`}
             onClick={toggleCcBcc}
-            aria-label={ isCcBccExpanded ? "Hide Cc/Bcc" : "Show Cc/Bcc" }
+            aria-label={isCcBccExpanded ? "Hide recipients" : "Show more recipients"}
         >
             <InteractiveIcon
                 defaultIcon={isCcBccExpanded ? chevronUpIcon : chevronDownIcon}
@@ -155,8 +160,6 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
             />
         </button>
     );
-
-    const toReserveWidth = !isCcBccExpanded && hasMore ? 32 : 0;
 
     const updateSidebarAfterRemoval = () => {
         const unreadDelta = email.isSeen ? 0 : -1;
@@ -205,7 +208,7 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
         >
             <ul>
                 <li>
-                    <a href="" onClick={(e) => { e.preventDefault(); e.stopPropagation(); openReplyForward("reply", email, `threadReplyForwardSection${index}`); }} className="hover-link">
+                    <a href="" data-email-detail-action="reply" onClick={(e) => { e.preventDefault(); e.stopPropagation(); openReplyForward("reply", email, `threadReplyForwardSection${index}`); }} className="hover-link">
                         <InteractiveIcon
                             defaultIcon={replyIcon}
                             hoverIcon={replyIconHover}
@@ -219,7 +222,7 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
                     </a>
                 </li>
                 <li className="thread-email-hide-on-mobile">
-                    <a href="" onClick={(e) => { e.preventDefault(); e.stopPropagation(); openReplyForward("replyAll", email, `threadReplyForwardSection${index}`); }} className="hover-link">
+                    <a href="" data-email-detail-action="replyAll" onClick={(e) => { e.preventDefault(); e.stopPropagation(); openReplyForward("replyAll", email, `threadReplyForwardSection${index}`); }} className="hover-link">
                         <InteractiveIcon
                             defaultIcon={replyAllIcon}
                             hoverIcon={replyAllIconHover}
@@ -233,7 +236,7 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
                     </a>
                 </li>
                 <li className="thread-email-hide-on-mobile">
-                    <a href="" onClick={(e) => { e.preventDefault(); e.stopPropagation(); openReplyForward("forward", email, `threadReplyForwardSection${index}`); }} className="hover-link">
+                    <a href="" data-email-detail-action="forward" onClick={(e) => { e.preventDefault(); e.stopPropagation(); openReplyForward("forward", email, `threadReplyForwardSection${index}`); }} className="hover-link">
                         <InteractiveIcon
                             defaultIcon={forwardIcon}
                             hoverIcon={forwardIconHover}
@@ -256,6 +259,7 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
                         <Dropdown.Toggle
                             as="button"
                             type="button"
+                            data-email-detail-action="more"
                             className="hover-link d-flex align-items-center icon-hover-effect btn btn-link p-0 border-0"
                             onClick={(e: React.MouseEvent) => {
                                 e.preventDefault();
@@ -401,14 +405,9 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
                                                         emails={email.to}
                                                         reserveWidth={toReserveWidth}
                                                         onVisibleCountChange={(visible, total) => setToVisibleInfo({ visible, total })}
-                                                        trailingElement={!isCcBccExpanded && hasMore ? <ToggleChevronButton /> : null}
+                                                        trailingElement={showToToggle ? <ToggleChevronButton /> : null}
                                                         expanded={isCcBccExpanded}
                                                     />
-                                                    {!isCcBccExpanded && !hasMore && hasHiddenTo && (
-                                                        <span className="hidden-count-badge flex-shrink-0">
-                                                            +{toVisibleInfo.total - toVisibleInfo.visible}
-                                                        </span>
-                                                    )}
                                                 </div>
                                             </div>
                                         )}

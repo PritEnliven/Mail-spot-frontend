@@ -4,7 +4,9 @@ import arrowPointingOutIconHover from "@images/arrows-pointing-out-icon-hover.sv
 import closeIcon from "@images/close-icon.svg";
 import closeIconHover from "@images/close-icon-hover.svg";
 import aiLabelsIcon from "@images/ai-labels-icon.svg";
+import { useEffect } from "react";
 import { useMailUI } from "@context/MailUIContext";
+import { useMailData } from "@context/MailDataContext";
 import { createAiLabelFormSchema, type CreateAiLabelFormValues } from "./createAiLabel.schema";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +17,7 @@ import { colorListConfi } from "../../../../config/fullCalendar.config";
 import { createAiLabel, updateAiLabel } from "@services/aiService/aiLabelService";
 import { showError, showSuccess } from "@components/ui/toast/toastNotification";
 import SimpleBar from "simplebar-react";
+import { useFolderFormEnterNav } from "../useFolderFormEnterNav";
 
 const defaultColor =
     colorListConfi.find((c) => c.label === "Blue")?.value ??
@@ -39,6 +42,15 @@ function CreateAiLabelModal({
     ...props
 }: CreateAiLabelModalProps) {
     const { closeModal } = useMailUI();
+    const { userPermissions } = useMailData();
+    const aiFeaturesEnabled = Boolean(userPermissions?.aiFeatures);
+    const labelNav = useFolderFormEnterNav(1, { trailingText: true });
+
+    useEffect(() => {
+        if (!aiFeaturesEnabled) {
+            closeModal(modalId);
+        }
+    }, [aiFeaturesEnabled, closeModal, modalId]);
 
     const {
         control,
@@ -62,6 +74,10 @@ function CreateAiLabelModal({
     };
 
     const onSubmit = async (data: CreateAiLabelFormValues) => {
+        if (!aiFeaturesEnabled) {
+            onClose();
+            return;
+        }
         const response = props.isEdit && props.labelId
             ? await updateAiLabel({
                 labelId: props.labelId,
@@ -95,6 +111,8 @@ function CreateAiLabelModal({
             `Label ${props.isEdit ? "updated" : "created"} failed`;
         showError(typeof message === "string" ? message : "Something went wrong");
     };
+
+    if (!aiFeaturesEnabled) return null;
 
     return (
         <BaseModal
@@ -176,7 +194,13 @@ function CreateAiLabelModal({
                                                         className="form-control"
                                                         maxLength={100}
                                                         placeholder="e.g. Invoices"
+                                                        autoFocus
                                                         {...field}
+                                                        ref={(node) => {
+                                                            field.ref(node);
+                                                            labelNav.nameRef.current = node;
+                                                        }}
+                                                        onKeyDown={labelNav.onNameKeyDown}
                                                     />
                                                 )}
                                             />
@@ -202,6 +226,8 @@ function CreateAiLabelModal({
                                                                 onChange={(option) => {
                                                                     field.onChange(option?.value ?? "");
                                                                 }}
+                                                                inputId="aiLabelIconColor"
+                                                                {...labelNav.selectProps(0)}
                                                             />
                                                         );
                                                     }}
@@ -232,6 +258,11 @@ function CreateAiLabelModal({
                                                     placeholder="Describe which emails should get this label…"
                                                     style={{ minHeight: 160, resize: 'vertical' }}
                                                     {...field}
+                                                    ref={(node) => {
+                                                        field.ref(node);
+                                                        labelNav.promptRef.current = node;
+                                                    }}
+                                                    onKeyDown={labelNav.onPromptKeyDown}
                                                 />
                                             )}
                                         />
@@ -247,6 +278,7 @@ function CreateAiLabelModal({
                                             Cancel
                                         </button>
                                         <SubmitButton
+                                            buttonRef={labelNav.saveRef}
                                             className="btn-new loading-spinner"
                                             onClick={handleSubmit(onSubmit)}
                                         >

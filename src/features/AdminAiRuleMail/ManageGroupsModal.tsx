@@ -47,18 +47,26 @@ const ManageGroupsModal = ({ onClose, onChanged, startCreating = false, initialG
     const [includeFutureMembers, setIncludeFutureMembers] = useState(true);
     const [excludedUserIds, setExcludedUserIds] = useState<string[]>([]);
     const [members, setMembers] = useState<RulePerson[]>([]);
+    const [pendingMemberIds, setPendingMemberIds] = useState<string[]>([]);
     const [memberQuery, setMemberQuery] = useState('');
     const [directory, setDirectory] = useState<RulePerson[]>([]);
     const [membersLoading, setMembersLoading] = useState(false);
     const peopleByKeyRef = useRef(new Map<string, RulePerson>());
     const [saving, setSaving] = useState(false);
+    const registerPerson = (person: RulePerson) => {
+        const emailKey = person.email.trim().toLowerCase();
+        const idKey = person.id.trim().toLowerCase();
+        if (emailKey) peopleByKeyRef.current.set(emailKey, person);
+        if (idKey) peopleByKeyRef.current.set(idKey, person);
+    };
+
     const memberSelectOptions = useMemo(() => {
         const merged = new Map<string, RulePerson>();
         [...members, ...directory].forEach((person) => {
             const key = personKey(person);
             if (!key) return;
             merged.set(key, person);
-            peopleByKeyRef.current.set(key, person);
+            registerPerson(person);
         });
         return Array.from(merged.values()).map(personOption);
     }, [members, directory]);
@@ -73,6 +81,7 @@ const ManageGroupsModal = ({ onClose, onChanged, startCreating = false, initialG
             next.push(person);
         });
         setMembers(next);
+        setPendingMemberIds([]);
     };
 
     useEffect(() => {
@@ -87,6 +96,8 @@ const ManageGroupsModal = ({ onClose, onChanged, startCreating = false, initialG
                 if (!detail) return;
                 setName(detail.name);
                 setMembers(detail.members);
+                const resolvedIds = new Set(detail.members.map((member) => member.id));
+                setPendingMemberIds((detail.memberIds ?? []).filter((id) => !resolvedIds.has(id)));
                 setPrompt(detail.rulePrompt.slice(0, RULE_PROMPT_MAX));
                 const data = response?.data && typeof response.data === 'object' ? response.data : {};
                 const rule = data.group?.rule || data.rule;
@@ -105,12 +116,45 @@ const ManageGroupsModal = ({ onClose, onChanged, startCreating = false, initialG
     }, [initialGroupId]);
 
     useEffect(() => {
+        if (directory.length === 0) return;
+        const byId = new Map(directory.map((person) => [person.id, person]));
+        setMembers((current) => {
+            let changed = false;
+            const seen = new Set<string>();
+            const hydrated = current.map((member) => {
+                seen.add(member.id);
+                const match = byId.get(member.id);
+                if (match && (!member.email || member.name === 'User')) {
+                    changed = true;
+                    return match;
+                }
+                return member;
+            });
+            pendingMemberIds.forEach((id) => {
+                if (seen.has(id)) return;
+                const match = byId.get(id);
+                if (match) {
+                    seen.add(id);
+                    hydrated.push(match);
+                    changed = true;
+                }
+            });
+            return changed ? hydrated : current;
+        });
+        if (pendingMemberIds.length > 0) {
+            setPendingMemberIds((current) => current.filter((id) => !byId.has(id)));
+        }
+    }, [directory, pendingMemberIds]);
+
+    useEffect(() => {
         const handle = setTimeout(async () => {
             const term = memberQuery.trim().toLowerCase();
             setMembersLoading(true);
             try {
                 const response = await adminGetUserList({ page: 1, limit: 100, search: memberQuery.trim() || undefined });
-                const rows = Array.isArray(response?.data) ? response.data : (response?.data?.users ?? []);
+                const rows = Array.isArray(response?.data)
+                    ? response.data
+                    : (response?.data?.users ?? response?.users ?? []);
                 const people = (Array.isArray(rows) ? rows : [])
                     .map(normalizePerson)
                     .filter((person): person is RulePerson => !!person)
@@ -118,10 +162,7 @@ const ManageGroupsModal = ({ onClose, onChanged, startCreating = false, initialG
                         if (!term) return true;
                         return person.name.toLowerCase().includes(term) || person.email.toLowerCase().includes(term);
                     });
-                people.forEach((person) => {
-                    const key = personKey(person);
-                    if (key) peopleByKeyRef.current.set(key, person);
-                });
+                people.forEach(registerPerson);
                 setDirectory(people);
             } catch (error) {
                 console.error('Failed to search users', error);

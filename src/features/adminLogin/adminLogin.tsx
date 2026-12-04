@@ -1,3 +1,4 @@
+import AppLoader from "@components/layout/AppLoader";
 import SubmitButton from "@components/ui/form/SubmitButton";
 import { showError, showSuccess } from "@components/ui/toast/toastNotification";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { adminLoginSchema, type AdminLoginFormValues } from "./adminLogin.schema";
 
 const LoginPage = () => {
-    usePageStylesheet([pageStyles.adminCss, pageStyles.headerCss]);
+    const cssLoaded = usePageStylesheet([pageStyles.adminCss, pageStyles.headerCss]);
 
     const navigate = useNavigate();
     const [showPassword, setShowPassword] = useState(false);
@@ -58,6 +59,10 @@ const LoginPage = () => {
             rememberMe: false,
         },
     });
+
+    if (!cssLoaded) {
+        return <AppLoader />;
+    }
 
     return (
         <div className="admin-login">

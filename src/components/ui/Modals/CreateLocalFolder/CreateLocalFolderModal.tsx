@@ -15,6 +15,7 @@ import { useMailData } from "@context/MailDataContext";
 import { createLocalFolder, renameLocalFolder } from "@services/localFolder/localFolderService";
 import { showError, showSuccess } from "@components/ui/toast/toastNotification";
 import SimpleBar from "simplebar-react";
+import { useFolderFormEnterNav } from "../useFolderFormEnterNav";
 
 const defaultColor = colorListConfi.find(c => c.default)?.value ?? colorListConfi[0].value;
 
@@ -34,6 +35,7 @@ function CreateLocalFolderModal({
 }: CreateLocalFolderModalProps) {
     const { setSidebarStateFromAPI } = useMailData();
     const { closeModal } = useMailUI();
+    const folderNav = useFolderFormEnterNav(1);
 
     const {
         control,
@@ -150,7 +152,13 @@ function CreateLocalFolderModal({
                                                         id="localFolderName"
                                                         className="form-control"
                                                         maxLength={100}
+                                                        autoFocus
                                                         {...field}
+                                                        ref={(node) => {
+                                                            field.ref(node);
+                                                            folderNav.nameRef.current = node;
+                                                        }}
+                                                        onKeyDown={folderNav.onNameKeyDown}
                                                     />
                                                 )}
                                             />
@@ -176,6 +184,8 @@ function CreateLocalFolderModal({
                                                                 onChange={(option) => {
                                                                     field.onChange(option?.value ?? "");
                                                                 }}
+                                                                inputId="localFolderIconColor"
+                                                                {...folderNav.selectProps(0)}
                                                             />
                                                         );
                                                     }}
@@ -193,6 +203,7 @@ function CreateLocalFolderModal({
                                             Cancel
                                         </button>
                                         <SubmitButton
+                                            buttonRef={folderNav.saveRef}
                                             className="btn-new loading-spinner"
                                             onClick={handleSubmit(onSubmit)}
                                         >

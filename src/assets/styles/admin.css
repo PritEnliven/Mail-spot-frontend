@@ -1745,7 +1745,6 @@ span.input-tag {
   border-radius: 5px;
   min-width: 65px;
   line-height: 18px;
-  letter-spacing: 0.7px;
 }
 
 .btn-new-bg {
@@ -5019,6 +5018,14 @@ hr {
   overflow: visible;
 }
 
+.admin-outside-mail__toolbar-start {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .admin-outside-mail__toolbar-end {
   display: flex;
   align-items: center;
@@ -5026,6 +5033,7 @@ hr {
   margin-left: auto;
   min-width: 0;
   overflow: visible;
+  flex-shrink: 0;
 }
 
 .admin-outside-mail__toolbar .admin-page-size {
@@ -5042,6 +5050,16 @@ hr {
 .admin-outside-mail__email-search--filter {
   width: 320px;
   max-width: 320px;
+}
+
+.admin-outside-mail--external .admin-outside-mail__toolbar-start .admin-outside-mail__tabs {
+  flex-shrink: 0;
+}
+
+.admin-outside-mail--external .admin-outside-mail__email-search--filter {
+  width: min(360px, 100%);
+  max-width: 420px;
+  flex: 0 1 360px;
 }
 
 .admin-outside-mail__email-search--filter > .form-control {
@@ -5074,6 +5092,90 @@ hr {
 .admin-pagination-row {
   border-top: 1px solid #d0d9de;
   margin-top: 8px;
+}
+
+.admin-outside-pagination {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px 4px;
+  background: #fff;
+}
+
+.admin-outside-pagination__summary {
+  justify-self: start;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #717d84;
+  white-space: nowrap;
+}
+
+.admin-outside-pagination__controls {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  gap: 4px;
+}
+
+.admin-outside-pagination__spacer {
+  justify-self: end;
+}
+
+.admin-outside-pagination__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.admin-outside-pagination__arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.admin-outside-pagination__arrow:not(:disabled):hover {
+  background: #f5f5f5;
+}
+
+.admin-outside-pagination__page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: #717d84;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+
+.admin-outside-pagination__page:hover:not(.is-active):not(:disabled) {
+  color: #212121;
+  background: #f5f5f5;
+}
+
+.admin-outside-pagination__page.is-active {
+  color: #fff;
+  background: #212121;
+}
+
+.admin-outside-pagination__ellipsis {
+  min-width: 20px;
+  font-size: 13px;
+  line-height: 28px;
+  text-align: center;
+  color: #717d84;
 }
 
 .admin-outside-mail__table-scroll {
@@ -5170,33 +5272,10 @@ hr {
   max-width: 56px;
   text-align: center;
   overflow: visible;
-  position: sticky;
-  right: 0;
-}
-
-.admin-outside-table th.view {
-  z-index: 3;
-  background-color: #fff;
-  box-shadow:
-    inset 0 -6px 0 #fff,
-    -6px 0 8px rgba(0, 0, 0, 0.06);
-}
-
-.admin-outside-table td.view {
-  z-index: 1;
-  box-shadow: -6px 0 8px rgba(0, 0, 0, 0.06);
-}
-
-.admin-outside-table tbody tr:nth-child(odd) td.view {
-  background-color: #f5f5f5;
-}
-
-.admin-outside-table tbody tr:nth-child(even) td.view {
-  background-color: #fff;
-}
-
-.admin-outside-table tbody tr:hover td.view {
-  background-color: #e5e8ea;
+  position: static;
+  right: auto;
+  z-index: auto;
+  box-shadow: none;
 }
 
 .admin-outside-view-btn {
@@ -5280,11 +5359,13 @@ hr {
   display: inline-flex;
   align-items: center;
   max-width: 260px;
+  height: 22px;
   padding: 2px 8px;
-  border-radius: 999px;
-  background-color: #e5e8ea;
+  border: 1px solid #d0d9de;
+  border-radius: 4px;
+  background-color: #fff;
   color: #212121;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   line-height: 16px;
   overflow: hidden;
@@ -5320,25 +5401,553 @@ hr {
   display: none;
 }
 
+.admin-outside-mail--external {
+  display: block;
+  height: calc(100dvh - 53px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.admin-outside-mail__detail--full {
+  height: 100%;
+  padding: 12px 16px 12px;
+}
+
+.admin-outside-mail__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 10px;
+}
+
+.admin-outside-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 24px;
+  padding: 2px 8px;
+  border: 1px solid #d0d9de;
+  border-radius: 4px;
+  background: #fff;
+  color: #212121;
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.admin-outside-filter-chip span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-outside-filter-chip__close {
+  flex-shrink: 0;
+  color: #717d84;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.admin-outside-filter-chip:hover {
+  border-color: #bbc0c4;
+  background: #fff;
+}
+
+.admin-outside-filter-chip--clear {
+  height: auto;
+  border-color: transparent;
+  background: transparent;
+  color: #0097ef;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 4px;
+}
+
+.admin-outside-party {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-outside-party .mail-profile-label.admin-outside-party__avatar {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 4px;
+  background-color: #d4ebf9;
+  color: #0097ef;
+}
+
+.admin-outside-party__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.admin-outside-party__name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-outside-party__name,
+.admin-outside-party__email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-outside-party__name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #212121;
+}
+
+.admin-outside-party__email {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #717d84;
+}
+
+.admin-outside-party__extra {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: transparent;
+  color: #0073b6;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.admin-outside-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.admin-outside-badge--sent {
+  background: #e3f2fb;
+  color: #0097ef;
+}
+
+.admin-outside-badge--received {
+  background: #398415;
+  color: #fff;
+}
+
+.admin-outside-table--external {
+  table-layout: fixed;
+  width: 100%;
+  border-spacing: 0 4px;
+}
+
+.admin-outside-table--external td.admin-outside-table__party,
+.admin-outside-table--external td.admin-outside-table__no {
+  overflow: visible;
+  white-space: normal;
+  max-width: none;
+}
+
+.admin-outside-table--external td.admin-outside-table__no {
+  width: 48px;
+  color: #717d84;
+}
+
+.admin-outside-col-no {
+  width: 48px;
+}
+
+.admin-outside-col-from,
+.admin-outside-col-to {
+  width: 18%;
+}
+
+.admin-outside-col-subject {
+  width: auto;
+}
+
+.admin-outside-col-date {
+  width: 150px;
+}
+
+.admin-outside-col-domain {
+  width: 120px;
+}
+
+.admin-outside-col-view {
+  width: 56px;
+}
+
+/* Expanded summary uses the same <td> columns as collapsed rows — keep padding/widths identical. */
+.admin-outside-table--external tbody tr.admin-outside-table__open-summary td,
+.admin-outside-table--external tbody tr.admin-outside-table__open-summary:hover td {
+  background: #fff !important;
+  border-top: 1px solid #d0d9de;
+  border-bottom: 1px solid #eeeeee;
+  border-radius: 0 !important;
+  box-sizing: border-box;
+}
+
+.admin-outside-table--external tbody tr.admin-outside-table__open-summary td:first-child {
+  border-left: 1px solid #d0d9de;
+  border-top-left-radius: 8px !important;
+}
+
+.admin-outside-table--external tbody tr.admin-outside-table__open-summary td:last-child {
+  border-right: 1px solid #d0d9de;
+  border-top-right-radius: 8px !important;
+}
+
+.admin-outside-table--external tbody tr.admin-outside-table__open-detail td,
+.admin-outside-table--external tbody tr.admin-outside-table__open-detail:hover td {
+  background: #fff !important;
+  padding: 0 !important;
+  max-width: none !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  border-left: 1px solid #d0d9de;
+  border-right: 1px solid #d0d9de;
+  border-bottom: 1px solid #d0d9de;
+  border-top: 0;
+  border-radius: 0 0 8px 8px !important;
+}
+
+/* Collapse the row gap so summary + preview read as one bordered card. */
+.admin-outside-table--external tbody tr.admin-outside-table__open-detail {
+  position: relative;
+  top: -4px;
+}
+
+.admin-outside-open {
+  background: #fff;
+  overflow: hidden;
+  border-radius: 0 0 8px 8px;
+  width: 100%;
+}
+
+.admin-outside-expand {
+  max-height: 524px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px 12px 12px;
+  border-top: 0;
+  background: #fff;
+  margin: 0;
+  border-radius: 0;
+  scrollbar-gutter: stable;
+}
+
+.admin-outside-expand__subject {
+  margin: 0 0 14px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  color: #212121;
+}
+
+/* Mirror inbox EmailDetail From/To header (inbox-style.css not loaded on admin). */
+.admin-outside-expand .mail-message-send--information-details-box {
+  padding: 0 0 16px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid #d0d9de;
+  position: relative;
+}
+
+.admin-outside-expand .mail-details-information-details-box {
+  margin: 0 0 10px;
+}
+
+.admin-outside-expand .mail-details-information-details-box .mail-profile-name {
+  margin: 0 0 4px;
+  max-width: 230px;
+  color: #212121;
+}
+
+.admin-outside-expand .mail-details-information-details-box .mail-profile-id {
+  max-width: 230px;
+  color: #717d84;
+}
+
+.admin-outside-expand .from-cc-details {
+  color: #212121;
+  border-color: #b0bcc3;
+  background: #fff;
+}
+
+.admin-outside-expand .mail-details-information-details-box .label-sm {
+  min-width: 39px;
+  display: block;
+}
+
+.admin-outside-expand .info-received-details {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #717d84;
+  font-weight: 400;
+  line-height: 100%;
+}
+
+.admin-outside-expand .cc-bcc-to-info .label-sm {
+  margin-top: 10px;
+}
+
+.admin-outside-expand .tomail-list {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+
+.admin-outside-expand__drop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 8px 8px 0 0;
+  padding: 0;
+  border: 1px solid #b0bcc3;
+  border-radius: 5px;
+  background: #fff;
+  line-height: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.admin-outside-expand__drop-btn:hover {
+  background: #f5f5f5;
+}
+
+.admin-outside-expand__drop-btn img {
+  width: 14px;
+  height: 14px;
+}
+
+.admin-outside-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 280px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f0f3f5;
+  color: #212121;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-outside-chip--email {
+  border: 1px solid #d0d9de;
+  border-radius: 999px;
+  background: #fff;
+  color: #212121;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.admin-outside-expand__body {
+  margin: 0 0 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eeeeee;
+  color: #212121;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.admin-outside-expand__plain {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.admin-outside-expand__status,
+.admin-outside-expand__empty {
+  margin: 0;
+  color: #717d84;
+}
+
+.admin-outside-expand__attachments {
+  margin: 0;
+  border-bottom: 0;
+}
+
+.admin-outside-expand__attachments-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #212121;
+}
+
+.admin-outside-expand__attachments-head .space-size {
+  color: #717d84;
+  font-weight: 500;
+}
+
+.admin-outside-expand .attachments-pdf-box-main {
+  gap: 0;
+}
+
+.admin-outside-expand .attachments-pdf-box.admin-outside-attachment-card {
+  width: 180px;
+  margin: 0 16px 16px 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: default;
+}
+
+.admin-outside-expand .attachments-img-box {
+  position: relative;
+  width: 180px;
+  height: 120px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #f5f5f5;
+  border-radius: 4px;
+  outline: 1px solid rgba(0, 0, 0, 0.08);
+  outline-offset: -1px;
+}
+
+.admin-outside-expand .attachments-img-box-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: 20px;
+  image-rendering: auto;
+}
+
+/* Mockup: small download chip at bottom-left of the preview box (not full overlay). */
+.admin-outside-expand .attachments-pdf-download {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: auto;
+  height: auto;
+  position: absolute;
+  top: auto;
+  right: auto;
+  bottom: 8px;
+  left: 8px;
+  background: transparent;
+  z-index: 1;
+}
+
+.admin-outside-expand .attachments-pdf-box:hover .attachments-pdf-download {
+  display: flex;
+}
+
+.admin-outside-expand .attachments-pdf-download .single-icon {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 1px solid #bbc0c4;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12);
+}
+
+.admin-outside-attachment-card__caption {
+  width: 180px;
+  min-width: 0;
+  margin-top: 10px;
+  padding: 0 2px;
+}
+
+.admin-outside-attachment-card__name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #212121;
+  margin: 0 0 4px;
+  min-height: 16px;
+}
+
+.admin-outside-attachment-card__caption .space-size {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  color: #717d84;
+}
+
 /* Match mailbox ≤992 master/detail: users list OR emails, not cramped side-by-side */
 @media screen and (max-width: 992px) {
-  .admin-outside-mail__users {
+  .admin-outside-mail:not(.admin-outside-mail--external) .admin-outside-mail__users {
     width: 100%;
     flex: 1 1 auto;
     border-right: 0;
   }
 
-  .admin-outside-mail__detail {
+  .admin-outside-mail:not(.admin-outside-mail--external) .admin-outside-mail__detail {
     display: none;
     padding: 12px 16px 8px;
   }
 
-  .admin-outside-mail--detail .admin-outside-mail__users {
+  .admin-outside-mail--detail:not(.admin-outside-mail--external) .admin-outside-mail__users {
     display: none;
   }
 
-  .admin-outside-mail--detail .admin-outside-mail__detail {
+  .admin-outside-mail--detail:not(.admin-outside-mail--external) .admin-outside-mail__detail {
     display: flex;
+  }
+
+  .admin-outside-mail--external .admin-outside-mail__detail {
+    display: flex;
+  }
+
+  .admin-outside-mail__detail--full {
+    padding: 12px 12px 8px;
+  }
+
+  .admin-outside-expand .mail-details-information-details-box {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-outside-expand .info-received-details {
+    width: 100%;
+    text-align: left;
   }
 
   .admin-outside-mail__back {
@@ -5367,14 +5976,20 @@ hr {
     flex-wrap: wrap;
   }
 
-  .admin-outside-mail__toolbar-end {
+  .admin-outside-mail__toolbar-start {
     width: 100%;
-    margin-left: 0;
+    flex-wrap: wrap;
+  }
+
+  .admin-outside-mail__toolbar-end {
+    width: auto;
+    margin-left: auto;
   }
 
   .admin-outside-mail__email-search,
-  .admin-outside-mail__email-search--filter {
-    flex: 1;
+  .admin-outside-mail__email-search--filter,
+  .admin-outside-mail--external .admin-outside-mail__email-search--filter {
+    flex: 1 1 220px;
     width: auto;
     max-width: none;
   }

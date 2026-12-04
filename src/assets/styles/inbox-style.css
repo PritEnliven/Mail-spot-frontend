@@ -306,10 +306,12 @@
   transform: translate(0, -50%);
   border-left: 1px solid #007fc8;
 }
-.mail-message-list:hover::before {
+.mail-message-list:hover::before,
+.mail-message-list.is-keyboard-focus::before {
   display: block;
 }
-.mail-message-list:hover::after {
+.mail-message-list:hover::after,
+.mail-message-list.is-keyboard-focus::after {
   display: block;
 }
 .mail-message-list:has(.mail-received-attachment-box) .mail-received-first {
@@ -604,7 +606,8 @@ tr:has(+ tr .mail-message-list.mail-message-active) .mail-message-list {
 .mail-received-hover-btn .mail-received-hover-btn-link:last-child {
   margin: 0;
 }
-.mail-message-list:hover .mail-received-hover-btn {
+.mail-message-list:hover .mail-received-hover-btn,
+.mail-message-list.is-keyboard-focus .mail-received-hover-btn {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
