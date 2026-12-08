@@ -342,11 +342,19 @@ api.interceptors.response.use(
         ? localStorage.getItem('adminToken')
         : localStorage.getItem('token');
       const authMessage = getErrorMessage(error.response.data, '');
+      const data = error.response.data;
+      // Permission denials (calendar sharing etc.) are real 403s with a valid
+      // session: they carry a machine `code`, or come from calendar/event
+      // endpoints while the JWT is still valid. Never treat them as logout.
+      const isPermissionDenied =
+        Boolean(data?.code || data?.data?.code) ||
+        (/^\/?(calendar|event)\//i.test(url) && !isJwtExpired(token));
       const looksLikeExpiredSession =
         isJwtExpired(token) ||
-        /unauthorized|unauthenticated|token|jwt|expired|authentication|invalid session|please\s+log\s*in|please\s+sign\s*in/i.test(
-          authMessage
-        );
+        (!isPermissionDenied &&
+          /unauthorized|unauthenticated|token|jwt|expired|authentication|invalid session|please\s+log\s*in|please\s+sign\s*in/i.test(
+            authMessage
+          ));
 
       if (looksLikeExpiredSession) {
         redirectToLogin(isAdminApiRequest(url));

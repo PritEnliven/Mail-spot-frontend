@@ -44,7 +44,7 @@ function clearFocusDate() {
     document.querySelectorAll('.selected-day, .focused-day')
         .forEach(el => {
             el.classList.remove('selected-day');
-            el.classList.remove('focused-day');
+            el.classList.remove('focused-day');                      
         });
     document.querySelectorAll('.subcalendar-day-box')
         .forEach(el => el.classList.remove('subcalendar-day-box'));
@@ -89,6 +89,12 @@ const normalizeEventForModal = (event: any): EventDetail => {
         calendarColor: event.calendarColor || event.extendedProps?.calendarColor || '',
         eventColor: event.eventColor
     };
+
+    // Server-resolved edit right for this session (from GET /event/get/:id)
+    const canEdit = event.canEdit ?? event.extendedProps?.canEdit;
+    if (typeof canEdit === 'boolean') normalized.canEdit = canEdit;
+    const effectivePermission = event.effectivePermission ?? event.extendedProps?.effectivePermission;
+    if (effectivePermission) normalized.effectivePermission = effectivePermission;
 
     return normalized;
 };

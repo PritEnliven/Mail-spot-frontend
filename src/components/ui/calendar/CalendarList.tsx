@@ -7,9 +7,13 @@ import { useScreen } from '@context/ScreenContext';
 import type { UserCalendar } from '@models/CalendarModels';
 import { deleteCalendar, revokeCalendarShare } from '@services/calendar/calendarsService';
 import {
+    calendarPermissionOf,
+    canDeleteCalendar,
+    canEditSettings,
     canLeaveShare,
     canManageShares,
-    isOwnedCalendar,
+    canWriteEvents,
+    limitedAccessHint,
     permissionLabel,
 } from '@utils/calendarPermissionUtil';
 import chevronDownIcon from '@images/chevron-down-icon.svg';
@@ -170,9 +174,15 @@ function CalendarList() {
                     {calendars.map((calendar) => {
                         const checkboxId = `calendar-visible-${calendar._id}`;
                         const isChecked = selectedCalendarIds.includes(calendar._id);
-                        const owned = isOwnedCalendar(calendar);
+                        const showEdit = canEditSettings(calendar);
+                        const showDelete = canDeleteCalendar(calendar);
                         const showShare = canManageShares(calendar);
                         const showLeave = canLeaveShare(calendar);
+                        const isReadOnly = !canWriteEvents(calendar);
+                        const accessLabel = isReadOnly
+                            ? 'View only'
+                            : permissionLabel(calendarPermissionOf(calendar));
+                        const accessHint = limitedAccessHint(calendar);
 
                         return (
                             <li key={calendar._id} className="calendar-list-row">
@@ -204,9 +214,15 @@ function CalendarList() {
                                                     {calendar.ownerEmail}
                                                 </span>
                                             )}
-                                            {calendar.permission && (
-                                                <span>{permissionLabel(calendar.permission)}</span>
-                                            )}
+                                            <span title={accessHint || undefined}>{accessLabel}</span>
+                                        </div>
+                                    )}
+                                    {accessHint && (
+                                        <div
+                                            className="calendar-list-access-hint"
+                                            style={{ fontSize: '11px', color: '#717D84', lineHeight: 1.3 }}
+                                        >
+                                            {accessHint}
                                         </div>
                                     )}
                                 </div>
@@ -214,9 +230,9 @@ function CalendarList() {
                                     <FolderActionsDropdown
                                         isOpen={openDropdownId === calendar._id}
                                         onToggle={(nextOpen) => setOpenDropdownId(nextOpen ? calendar._id : null)}
-                                        showEdit={owned}
+                                        showEdit={showEdit}
                                         onEdit={() => openEditModal(calendar)}
-                                        showDelete={owned && !calendar.isDefault}
+                                        showDelete={showDelete}
                                         onDelete={() => confirmDelete(calendar)}
                                         showShare={showShare}
                                         onShare={() => openShareModal(calendar)}

@@ -1001,6 +1001,7 @@ const AdminAiRuleMail = () => {
                                                     renderAs="img"
                                                     tooltip="Show search options"
                                                 />
+                                                
                                             </button>
                                             <div className={`dropdown-menu more-list admin-rule-user-filter-menu admin-rule-mail-filter-menu${isMailFilterOpen ? ' show' : ''}`}>
                                                 <form

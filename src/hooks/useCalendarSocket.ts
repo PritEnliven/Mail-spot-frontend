@@ -67,7 +67,6 @@ export const useCalendarSocket = () => {
     const {
         calendars,
         fetchCalendars,
-        updateCalendarPermission,
         removeCalendarLocally,
         upsertLiveEvent,
         removeLiveEvent,
@@ -89,9 +88,12 @@ export const useCalendarSocket = () => {
                 (!payload.shareId || calendar.shareId === payload.shareId)
         );
 
+        // Socket payloads carry the *stored* permission, not this session's
+        // effective one (which depends on tenant vs personal login), so always
+        // re-read /calendar/get instead of trusting payload.permission.
         if (payload.action === 'permission_updated') {
             if (isInvitee || knownShared) {
-                updateCalendarPermission(payload.calendarId, payload.permission);
+                void fetchCalendars();
             }
             if (isOwner) {
                 dispatchShareListRefresh(payload.calendarId);
@@ -104,6 +106,7 @@ export const useCalendarSocket = () => {
                 removeCalendarLocally(payload.calendarId);
                 closeCalendarModalsForCalendar(payload.calendarId, activeModals, closeModal);
                 setSelectedEvent(null);
+                void fetchCalendars();
             }
             if (isOwner) {
                 dispatchShareListRefresh(payload.calendarId);
@@ -122,6 +125,9 @@ export const useCalendarSocket = () => {
         }
 
         if (payload.action === 'declined') {
+            if (isInvitee) {
+                void fetchCalendars();
+            }
             if (isOwner) {
                 dispatchShareListRefresh(payload.calendarId);
             }

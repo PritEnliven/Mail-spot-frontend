@@ -4,6 +4,7 @@ import backBtnIcon from "@images/back-btn-icon.svg";
 import backBtnIconHover from "@images/back-btn-icon-hover.svg";
 import { useMailUI } from "@context/MailUIContext";
 import { getEventById } from "@services/calendar/calendarService";
+import { showError } from "@components/ui/toast/toastNotification";
 import { normalizeEventForModal } from "@utils/calendarUtil";
 import { formatDate, TimeFormat, formatTime12HrFrom24HrString } from "@utils/dateUtil";
 import { groupSearchEventsByDate } from "@utils/calendarUtil";
@@ -33,7 +34,7 @@ interface CalendarAllEventListProps {
 const CalendarAllEventList = (_props: CalendarAllEventListProps) => {
 
     // TODO: Use startDate and endDate for filtering or displaying date range information
-    const { calendarAllSearchedEvents, setSelectedEvent, getAllEventList, exitCalendarAllSearch, mainCalendarRef } = useCalendar();
+    const { calendarAllSearchedEvents, setSelectedEvent, getAllEventList, exitCalendarAllSearch, mainCalendarRef, fetchCalendars } = useCalendar();
     const { openModal } = useMailUI();
 
     const formatDateInfo = (dateStr: string) => {
@@ -73,6 +74,11 @@ const CalendarAllEventList = (_props: CalendarAllEventListProps) => {
             event.selectedEventDate = event.startDate;
             setSelectedEvent(event);
             openModal('eventInfo', { event })
+            return
+        }
+        showError(response.message || 'You no longer have access to this event')
+        if (response.statusCode === 403 || response.statusCode === 404) {
+            void fetchCalendars()
         }
     }
 

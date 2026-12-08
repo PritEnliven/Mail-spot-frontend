@@ -1,12 +1,13 @@
 import type { CalendarApi } from '@fullcalendar/core'
 import FullCalendar from '@fullcalendar/react';
-import type { CalendarEvent, CalendarSharePermission, EventDetail, UserCalendar } from '@models/CalendarModels';
+import type { CalendarEvent, EventDetail, UserCalendar } from '@models/CalendarModels';
 import type { ApiResponse } from '@models/Response';
 import { useAccount } from '@context/AccountContext';
 import { getActiveAccountId } from '@services/apiService';
 import { getAllEvents } from '@services/calendar/calendarService';
 import { getCalendars } from '@services/calendar/calendarsService';
 import { clearFocusDate, formatCalendarEvents } from '@utils/calendarUtil';
+import { markReadOnlyEvents } from '@utils/calendarPermissionUtil';
 import {
     eventBelongsToCalendar,
     eventMatchesId,
@@ -69,7 +70,6 @@ interface CalendarContextType {
     fetchCalendars: (options?: FetchCalendarsOptions) => Promise<UserCalendar[]>,
     toggleCalendarVisibility: (calendarId: string) => void,
     setCalendarVisible: (calendarId: string, visible: boolean) => void,
-    updateCalendarPermission: (calendarId: string, permission: CalendarSharePermission) => void,
     removeCalendarLocally: (calendarId: string) => void,
     upsertLiveEvent: (calendarId: string, eventId: string, event: CalendarLiveEventPayload) => void,
     removeLiveEvent: (eventId: string) => void,
@@ -234,13 +234,15 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
                             : []
 
                 const formattedEvents = normalizeWeekdays(formatCalendarEvents(list))
+                // State keeps the unmarked events; read-only flags are applied
+                // per render pass so they follow capability changes.
                 setEvents(formattedEvents)
 
                 const existingSources = api.getEventSources()
                 existingSources.forEach(source => source.remove())
 
                 if (formattedEvents.length > 0) {
-                    api.addEventSource(formattedEvents)
+                    api.addEventSource(markReadOnlyEvents(formattedEvents, calendarsRef.current))
                 }
 
                 // Month dayGrid sometimes needs a size pass after sources change
@@ -327,19 +329,8 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         if (!api) return
         api.getEventSources().forEach((source) => source.remove())
         if (nextEvents.length > 0) {
-            api.addEventSource(normalizeWeekdays(nextEvents))
+            api.addEventSource(markReadOnlyEvents(normalizeWeekdays(nextEvents), calendarsRef.current))
         }
-    }, [])
-
-    const updateCalendarPermission = useCallback((
-        calendarId: string,
-        permission: CalendarSharePermission
-    ) => {
-        setCalendars((prev) =>
-            prev.map((calendar) =>
-                calendar._id === calendarId ? { ...calendar, permission } : calendar
-            )
-        )
     }, [])
 
     const removeCalendarLocally = useCallback((calendarId: string) => {
@@ -424,6 +415,15 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         if (!calendarsLoaded) return
         void getAllEventList()
     }, [selectedCalendarIds, calendarsLoaded, getAllEventList])
+
+    // Re-apply read-only flags when calendar capabilities change (e.g. after a
+    // permission_updated socket event refetches /calendar/get).
+    const eventsRef = useRef<CalendarEvent[]>([])
+    eventsRef.current = events
+    useEffect(() => {
+        if (eventsRef.current.length === 0) return
+        syncMainEventSource(eventsRef.current)
+    }, [calendars, syncMainEventSource])
 
     let resetLastClickedDateFn: (() => void) | null = null
 
@@ -577,7 +577,6 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         fetchCalendars,
         toggleCalendarVisibility,
         setCalendarVisible,
-        updateCalendarPermission,
         removeCalendarLocally,
         upsertLiveEvent,
         removeLiveEvent,

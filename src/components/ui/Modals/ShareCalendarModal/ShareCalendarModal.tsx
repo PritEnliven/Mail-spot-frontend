@@ -13,19 +13,25 @@ import { useAccount } from '@context/AccountContext';
 import { useCalendar } from '@context/CalendarContext';
 import { useContacts } from '@context/ContactsContext';
 import { useMailUI } from '@context/MailUIContext';
-import type { CalendarShare, CalendarSharePermission } from '@models/CalendarModels';
+import type {
+    CalendarShare,
+    CalendarSharePermission,
+    ShareRecipientCheck,
+} from '@models/CalendarModels';
 import {
+    checkShareRecipient,
+    getExternalRecipientRejection,
     listCalendarShares,
     revokeCalendarShare,
     shareCalendar,
     updateCalendarShare,
 } from '@services/calendar/calendarsService';
 import { SHARE_LIST_REFRESH_EVENT } from '@hooks/useCalendarSocket';
-import { permissionLabel } from '@utils/calendarPermissionUtil';
+import { ALL_SHARE_PERMISSIONS, canManageShares, permissionLabel } from '@utils/calendarPermissionUtil';
 import { parseEmailAddress } from '@utils/emailUtil';
 import { filterGuestByEmail, normalizeGuests } from '@utils/guestUtil';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import SimpleBar from 'simplebar-react';
 import {
@@ -65,9 +71,22 @@ function normalizeInviteEmails(emails: string[]): string[] {
 
 function shareStatusLabel(status: CalendarShare['status']): string {
     if (status === 'accepted') return 'Accepted';
-    if (status === 'declined') return 'Declined';                        
+    if (status === 'declined') return 'Declined';
     if (status === 'revoked') return 'Revoked';
     return 'Pending';
+}
+
+const EXTERNAL_VIEW_ONLY_NOTE = 'People outside your organization can only view this calendar.';
+
+/** Permission options limited to what the server allows. */
+function permissionOptionsFor(allowed: CalendarSharePermission[]) {
+    return SHARE_PERMISSION_OPTIONS.filter((option) => allowed.includes(option.value));
+}
+
+function shareAllowedPermissions(share: CalendarShare): CalendarSharePermission[] {
+    if (share.allowedPermissions && share.allowedPermissions.length > 0) return share.allowedPermissions;
+    if (share.recipientType === 'external') return ['view'];
+    return ALL_SHARE_PERMISSIONS;
 }
 
 function ShareCalendarModal({
@@ -78,7 +97,11 @@ function ShareCalendarModal({
     color = '#49BA14',
 }: ShareCalendarModalProps) {
     const { closeModal, openModal } = useMailUI();
-    const { fetchCalendars } = useCalendar();
+    const { fetchCalendars, calendars } = useCalendar();
+    const currentCalendar = calendars.find((calendar) => calendar._id === calendarId);
+    // Defensive: the modal is only opened when sharing is allowed, but the
+    // server may have downgraded this session since.
+    const canShare = currentCalendar ? canManageShares(currentCalendar) : true;
     const { activeAccountEmail } = useAccount();
     const {
         contacts,
@@ -95,6 +118,12 @@ function ShareCalendarModal({
     const [listLoading, setListLoading] = useState(true);
     const [listError, setListError] = useState('');
     const [updatingShareId, setUpdatingShareId] = useState<string | null>(null);
+    const [isSendingInvite, setIsSendingInvite] = useState(false);
+    /** check-recipient results, keyed by normalized email. */
+    const [recipientChecks, setRecipientChecks] = useState<Record<string, ShareRecipientCheck>>({});
+    /** Emails the server rejected for Edit/Manage on the last submit. */
+    const [rejectedEmails, setRejectedEmails] = useState<Set<string>>(new Set());
+    const requestedChecksRef = useRef<Set<string>>(new Set());
 
     const {
         control,
@@ -117,10 +146,67 @@ function ShareCalendarModal({
         name: 'emails',
     });
     const invitees: Guest[] = normalizeGuests(emailsList);
+    const selectedEmails = useMemo(() => normalizeInviteEmails(emailsList || []), [emailsList]);
+
+    const permissionValue = useWatch({ control, name: 'permission' });
+
+    // Ask the server whether each newly added email is internal or external.
+    useEffect(() => {
+        const pending = selectedEmails.filter((email) => !requestedChecksRef.current.has(email));
+        if (pending.length === 0) return;
+
+        const timeoutId = window.setTimeout(() => {
+            pending.forEach((email) => {
+                requestedChecksRef.current.add(email);
+                void checkShareRecipient({ calendarId, email }).then((response) => {
+                    if (response?.statusCode !== 200 || !response.data) {
+                        // Unknown: let the server decide on submit; allow a retry later.
+                        requestedChecksRef.current.delete(email);
+                        return;
+                    }
+                    setRecipientChecks((prev) => ({ ...prev, [email]: response.data }));
+                });
+            });
+        }, 400);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [selectedEmails, calendarId]);
+
+    // Permissions allowed for every selected recipient (intersection).
+    const allowedInvitePermissions = useMemo<CalendarSharePermission[]>(() => {
+        return selectedEmails.reduce<CalendarSharePermission[]>((allowed, email) => {
+            const check = recipientChecks[email];
+            if (rejectedEmails.has(email)) return allowed.filter((p) => p === 'view');
+            if (!check) return allowed;
+            const fromServer = check.allowedPermissions?.length
+                ? check.allowedPermissions
+                : check.recipientType === 'external' ? ['view'] : ALL_SHARE_PERMISSIONS;
+            return allowed.filter((p) => fromServer.includes(p));
+        }, ALL_SHARE_PERMISSIONS);
+    }, [selectedEmails, recipientChecks, rejectedEmails]);
+
+    const hasExternalInvitee = selectedEmails.some(
+        (email) => recipientChecks[email]?.recipientType === 'external' || rejectedEmails.has(email)
+    );
+
+    // Reset to View when an external recipient makes Edit/Manage unavailable.
+    useEffect(() => {
+        if (permissionValue && !allowedInvitePermissions.includes(permissionValue)) {
+            setValue('permission', 'view', { shouldDirty: true });
+        }
+    }, [allowedInvitePermissions, permissionValue, setValue]);
 
     const onRemoveInvitee = (email: string) => {
         const current = getValues('emails') || [];
         setValue('emails', filterGuestByEmail(current, email), { shouldDirty: true });
+        const normalized = email.trim().toLowerCase();
+        if (rejectedEmails.has(normalized)) {
+            setRejectedEmails((prev) => {
+                const next = new Set(prev);
+                next.delete(normalized);
+                return next;
+            });
+        }
     };
 
     const loadShares = async () => {
@@ -154,6 +240,7 @@ function ShareCalendarModal({
     }, [calendarId]);
 
     const onClose = () => {
+        setRejectedEmails(new Set());
         reset({ emails: [], permission: 'view' });
         closeModal(modalId);
     };
@@ -171,15 +258,49 @@ function ShareCalendarModal({
             return;
         }
 
-        const response = await shareCalendar({
-            calendarId,
-            shares: emails.map((email) => ({
-                email,
-                permission: data.permission,
-            })),
-        });
+        if (isSendingInvite) return;
+        setIsSendingInvite(true);
+        let response: Awaited<ReturnType<typeof shareCalendar>>;
+        try {
+            response = await shareCalendar({
+                calendarId,
+                shares: emails.map((email) => ({
+                    email,
+                    permission: data.permission,
+                })),
+            });
+        } finally {
+            setIsSendingInvite(false);
+        }
 
         if (response.statusCode !== 200) {
+            const rejection = getExternalRecipientRejection(response);
+            if (rejection) {
+                // Nothing was saved. Flag the external emails, keep the form so
+                // the user can switch to View (or remove them) and resubmit.
+                const flagged = new Set(
+                    (rejection.emails || []).map((item) => item.email.trim().toLowerCase())
+                );
+                setRejectedEmails(flagged);
+                setRecipientChecks((prev) => {
+                    const next = { ...prev };
+                    for (const item of rejection.emails || []) {
+                        const email = item.email.trim().toLowerCase();
+                        next[email] = {
+                            email,
+                            recipientType: 'external',
+                            allowedPermissions: ['view'],
+                            reason: item.reason ?? null,
+                        };
+                    }
+                    return next;
+                });
+                setError('emails', {
+                    type: 'server',
+                    message: rejection.error || EXTERNAL_VIEW_ONLY_NOTE,
+                });
+                return;
+            }
             showError(response.message || 'Failed to send invite');
             return;
         }
@@ -193,6 +314,7 @@ function ShareCalendarModal({
             showError(item.error || `Failed for ${item.email}`);
         }
 
+        setRejectedEmails(new Set());
         reset({ emails: [], permission: 'view' });
         await loadShares();
         await fetchCalendars();
@@ -213,7 +335,8 @@ function ShareCalendarModal({
             return;
         }
 
-        showError(response.message || 'Failed to update permission');
+        const rejection = getExternalRecipientRejection(response);
+        showError(rejection?.error || response.message || 'Failed to update permission');
         await loadShares();
     };
 
@@ -345,14 +468,38 @@ function ShareCalendarModal({
                                                         autoHide={false}
                                                         forceVisible="y"
                                                     >
-                                                        {invitees.map((guest, index) => (
-                                                            <GuestTag
-                                                                key={`${guest.email}-${index}`}
-                                                                guest={guest}
-                                                                mode="edit"
-                                                                onRemove={onRemoveInvitee}
-                                                            />
-                                                        ))}
+                                                        {invitees.map((guest, index) => {
+                                                            const email = String(guest.email || '').trim().toLowerCase();
+                                                            const isRejected = rejectedEmails.has(email);
+                                                            const isExternal =
+                                                                isRejected || recipientChecks[email]?.recipientType === 'external';
+                                                            return (
+                                                                <div
+                                                                    key={`${guest.email}-${index}`}
+                                                                    className={`share-invitee-tag${isExternal ? ' is-external' : ''}${isRejected ? ' is-rejected' : ''}`}
+                                                                    style={isRejected ? { outline: '1px solid #EA3843', borderRadius: 6 } : undefined}
+                                                                    title={isExternal ? EXTERNAL_VIEW_ONLY_NOTE : undefined}
+                                                                >
+                                                                    <GuestTag
+                                                                        guest={guest}
+                                                                        mode="edit"
+                                                                        onRemove={onRemoveInvitee}
+                                                                    />
+                                                                    {isExternal && (
+                                                                        <span
+                                                                            className="share-invitee-external-badge"
+                                                                            style={{
+                                                                                fontSize: 11,
+                                                                                color: isRejected ? '#EA3843' : '#717D84',
+                                                                                marginLeft: 4,
+                                                                            }}
+                                                                        >
+                                                                            External · View only
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        })}
                                                     </SimpleBar>
                                                 </div>
                                             </div>
@@ -371,21 +518,44 @@ function ShareCalendarModal({
                                                         onChange={(val) =>
                                                             field.onChange((val || 'view') as CalendarSharePermission)
                                                         }
-                                                        options={[...SHARE_PERMISSION_OPTIONS]}
+                                                        options={permissionOptionsFor(allowedInvitePermissions)}
                                                         isMulti={false}
                                                         isModal={true}
+                                                        isDisabled={!canShare}
                                                         placeholder="Permission"
                                                     />
                                                 )}
                                             />
                                         </div>
                                         <button
-                                            className="btn-new btn-new-bg btn-new-bg loading-spinner "
+                                            className="btn-new btn-new-bg"
                                             onClick={handleSubmit(onSendInvite)}
+                                            disabled={!canShare || isSendingInvite}
+                                            aria-busy={isSendingInvite}
+                                            style={{ minWidth: 100 }}
                                         >
-                                            Send invite
+                                            {isSendingInvite ? (
+                                                <span
+                                                    className="spinner-border spinner-border-sm"
+                                                    role="status"
+                                                    aria-label="Sending invite"
+                                                    style={{ width: 16, height: 16, borderWidth: 2, color: '#fff' }}
+                                                />
+                                            ) : (
+                                                'Send invite'
+                                            )}
                                         </button>
                                     </div>
+                                    {hasExternalInvitee && (
+                                        <p className="share-calendar-external-note small mb-2" style={{ color: '#717D84' }}>
+                                            {EXTERNAL_VIEW_ONLY_NOTE}
+                                        </p>
+                                    )}
+                                    {!canShare && (
+                                        <p className="small text-danger mb-2">
+                                            You no longer have permission to manage sharing for this calendar.
+                                        </p>
+                                    )}
 
                                     <div className="share-calendar-shared-list">
                                         <div className="share-calendar-modal-subtitle">Shared with</div>
@@ -407,7 +577,13 @@ function ShareCalendarModal({
                                         )}
                                         {!listLoading && !listError && shares.length > 0 && (
                                             <ul className="share-calendar-people-list list-unstyled mb-0 mt-2">
-                                                {shares.map((share) => (
+                                                {shares.map((share) => {
+                                                    const rowAllowed = shareAllowedPermissions(share);
+                                                    const isExternalRow =
+                                                        share.recipientType === 'external' || !rowAllowed.includes('edit');
+                                                    const isOwnerRow = Boolean(share.isOwner);
+                                                    const rowEditable = canShare && !isOwnerRow;
+                                                    return (
                                                     <li
                                                         key={share._id}
                                                         className="share-calendar-people-row"
@@ -416,6 +592,15 @@ function ShareCalendarModal({
                                                             <span className="share-calendar-people-email">
                                                                 {share.inviteeEmail}
                                                             </span>
+                                                            {isExternalRow && !isOwnerRow && (
+                                                                <span
+                                                                    className="share-calendar-external-badge"
+                                                                    title={EXTERNAL_VIEW_ONLY_NOTE}
+                                                                    style={{ fontSize: 11, color: '#717D84' }}
+                                                                >
+                                                                    External · View only
+                                                                </span>
+                                                            )}
                                                             <span
                                                                 className={`status-badge1 ${share.status === 'pending' ? 'orange' : share.status === 'accepted' ? 'green' : 'red'}`}
                                                             >
@@ -423,6 +608,10 @@ function ShareCalendarModal({
                                                             </span>
                                                         </div>
                                                         <div className="share-calendar-people-actions">
+                                                            {isOwnerRow ? (
+                                                                <span className="small text-muted">Owner</span>
+                                                            ) : (
+                                                            <>
                                                             <div className="share-calendar-permission-select">
                                                                 <Select2Wrapper
                                                                     value={share.permission}
@@ -431,13 +620,19 @@ function ShareCalendarModal({
                                                                         if (next === share.permission) return;
                                                                         void onPermissionChange(share._id, next);
                                                                     }}
-                                                                    options={[...SHARE_PERMISSION_OPTIONS]}
+                                                                    options={permissionOptionsFor(
+                                                                        // Keep the current value selectable even if no longer allowed
+                                                                        rowAllowed.includes(share.permission)
+                                                                            ? rowAllowed
+                                                                            : [...rowAllowed, share.permission]
+                                                                    )}
                                                                     isMulti={false}
                                                                     isModal={true}
-                                                                    isDisabled={updatingShareId === share._id}
+                                                                    isDisabled={!rowEditable || updatingShareId === share._id}
                                                                     placeholder={permissionLabel(share.permission)}
                                                                 />
                                                             </div>
+                                                            {rowEditable && (
                                                             <button
                                                                 type="button"
                                                                 className="btn hover-link btn-sm share-calendar-remove-btn"
@@ -454,16 +649,21 @@ function ShareCalendarModal({
                                                                     tooltip="Remove"
                                                                 />
                                                             </button>
+                                                            )}
+                                                            </>
+                                                            )}
                                                         </div>
                                                     </li>
-                                                ))}
+                                                    );
+                                                })}
                                             </ul>
                                         )}
                                     </div>
 
                                     <p className="share-calendar-note mb-3">
-                                        Edit and Manage work in MailSpot. Guests can also subscribe in
-                                        Gmail/Outlook from the invite email.
+                                        Edit and Manage work in MailSpot for people in your organization.
+                                        People outside it can only view. Guests can also subscribe
+                                        (read-only) in Gmail/Outlook from the invite email.
                                     </p>
 
                                     <div className="d-flex align-items-center justify-content-end">

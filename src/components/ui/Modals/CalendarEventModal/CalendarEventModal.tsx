@@ -14,7 +14,7 @@ import ColorSingleSelect from "@components/ui/form/Select2ColorOption";
 import Select2Wrapper from "@components/ui/form/Select2Wrapper";
 import SubmitButton from "@components/ui/form/SubmitButton";
 import InteractiveIcon from "@components/ui/InteractiveIcon";
-import { showSuccess } from "@components/ui/toast/toastNotification";
+import { showError, showSuccess } from "@components/ui/toast/toastNotification";
 import TimerList from "@components/ui/Modals/CalendarEventModal/TimerList";
 import { useFlatpickrMonthDropdown } from "@components/ui/useFlatpickrMonthDropdown";
 import { useCalendar } from "@context/CalendarContext";
@@ -130,7 +130,7 @@ export function getISTRoundedStartEndTime(
 function CalendarEventModal({ modalId, zIndex, ...props }: CalendarEventModalProps) {
     const { contacts, searchContacts, fetchContacts, resetContactSuggestions, loadMoreContacts, hasMoreContacts, isLoadingContacts, isLoadingMoreContacts } = useContacts();
     const { closeModal, openModal } = useMailUI();
-    const { getAllEventList, selectedEvent, calendars } = useCalendar();
+    const { getAllEventList, selectedEvent, calendars, fetchCalendars } = useCalendar();
     const pendingEditDataRef = useRef<any>(null);
     const { startTime, endTime } = getISTRoundedStartEndTime(props.dateStr);
 
@@ -184,11 +184,20 @@ function CalendarEventModal({ modalId, zIndex, ...props }: CalendarEventModalPro
     const writable = writableCalendars(calendars);
     const defaultCalendarId =
         writable.find((calendar) => calendar.isDefault)?._id || writable[0]?._id || '';
-    const calendarOptions = writable.map((calendar) => ({
-        value: calendar._id,
-        label: calendar.name,
-    }));
     const selectedCalendar = calendars.find((calendar) => calendar._id === selectedCalendarId);
+    // When editing an event whose calendar is no longer writable, keep it visible
+    // (marked view only) instead of silently pointing at a missing option.
+    const isSelectedCalendarReadOnly =
+        !!selectedCalendar && !writable.some((calendar) => calendar._id === selectedCalendar._id);
+    const calendarOptions = [
+        ...writable.map((calendar) => ({
+            value: calendar._id,
+            label: calendar.name,
+        })),
+        ...(isSelectedCalendarReadOnly && selectedCalendar
+            ? [{ value: selectedCalendar._id, label: `${selectedCalendar.name} (view only)` }]
+            : []),
+    ];
     const selectedCalendarColor = selectedCalendar?.color || '';
 
     const resolveEventColor = (eventColor: string | undefined, calendarId: string) => {
@@ -371,7 +380,9 @@ function CalendarEventModal({ modalId, zIndex, ...props }: CalendarEventModalPro
                             if (response.statusCode === 200) {
                                 getAllEventList();
                                 onClose();
+                                return;
                             }
+                            handleSaveFailure(response);
                         }).catch((error) => {
                             console.error('Error editing event:', error);
                         });
@@ -384,6 +395,8 @@ function CalendarEventModal({ modalId, zIndex, ...props }: CalendarEventModalPro
                 if (response.statusCode === 200) {
                     getAllEventList();
                     onClose();
+                } else {
+                    handleSaveFailure(response);
                 }
             }
             return;
@@ -395,8 +408,18 @@ function CalendarEventModal({ modalId, zIndex, ...props }: CalendarEventModalPro
             showSuccess('Event created successfully');
             getAllEventList();
             onClose();
+        } else {
+            handleSaveFailure(response);
         }
     };
+
+    /** 403: calendar visible but not editable; 404: calendar no longer visible. */
+    function handleSaveFailure(response: { statusCode?: number; message?: string }) {
+        showError(response?.message || 'Failed to save event');
+        if (response?.statusCode === 403 || response?.statusCode === 404) {
+            void fetchCalendars();
+        }
+    }
 
     const handleInvalidSubmit = (formErrors: FieldErrors<CalendarEventModalFormValues>) => {
         console.log('SUBMIT BLOCKED BY ERRORS:', formErrors);

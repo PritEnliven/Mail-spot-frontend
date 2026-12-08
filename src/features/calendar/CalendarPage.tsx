@@ -289,8 +289,13 @@ function CalendarPage() {
             event.selectedEventDate = info.event.start;
             setSelectedEvent(event);
             openModal('eventInfo', { event })
+            return
         }
-    }, [openModal, setSelectedEvent])
+        showError(response.message || 'You no longer have access to this event')
+        if (response.statusCode === 403 || response.statusCode === 404) {
+            void fetchCalendars()
+        }
+    }, [openModal, setSelectedEvent, fetchCalendars])
 
     useSocketEvent('event:rsvp', () => {
         void getAllEventList()
@@ -349,7 +354,7 @@ function CalendarPage() {
 
     const mainCalendarConfig = useMemo(() => createMainCalendarConfig({
         onDatesSet: (arg) => handleDatesSetRef.current(arg),
-        onSelect: (arg) => handleSelectRef.current(arg),
+        onSelect: () => handleSelectRef.current(),
         onEventClick: (arg) => handleEventClickRef.current(arg),
         onDateClick: (info) => handleDateClickRef.current?.(info),
         initialView: calendarView,

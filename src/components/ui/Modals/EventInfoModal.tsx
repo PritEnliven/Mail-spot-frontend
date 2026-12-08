@@ -36,11 +36,19 @@ interface EventInfoModalProps {
 
 function EventInfoModal({ modalId, zIndex, event }: EventInfoModalProps) {
     const { closeModal, openModal } = useMailUI();
-    const { calendars, selectedEvent, getAllEventList, setSelectedEvent } = useCalendar();
+    const { calendars, selectedEvent, getAllEventList, setSelectedEvent, fetchCalendars } = useCalendar();
     const [guestList, setGuestList] = useState(event.guestList);
     const eventCalendarId = event.calendarId || selectedEvent?.calendarId;
     const eventCalendar = calendars.find((calendar) => calendar._id === eventCalendarId);
-    const canEditEvent = !eventCalendar || canWriteEvents(eventCalendar);
+    // Server's per-event flag wins; otherwise use the calendar's capabilities.
+    // An event pointing at a calendar this session can't see is not editable
+    // (legacy events with no calendarId at all keep the old behaviour).
+    const serverCanEdit = event.canEdit ?? selectedEvent?.canEdit;
+    const canEditEvent = typeof serverCanEdit === 'boolean'
+        ? serverCanEdit
+        : eventCalendar
+            ? canWriteEvents(eventCalendar)
+            : !eventCalendarId;
 
     useEffect(() => {
         setGuestList(event.guestList);
@@ -117,7 +125,10 @@ function EventInfoModal({ modalId, zIndex, event }: EventInfoModalProps) {
             onClose();
         }
         else {
-            showError('Error while delete event');
+            showError(response.message || 'Error while delete event');
+            if (response.statusCode === 403 || response.statusCode === 404) {
+                void fetchCalendars();
+            }
         }
 
     }

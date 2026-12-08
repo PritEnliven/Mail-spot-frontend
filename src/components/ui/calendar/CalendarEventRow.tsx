@@ -3,6 +3,7 @@ import { useCalendar } from "@context/CalendarContext";
 import { useMailUI } from "@context/MailUIContext";
 import type { CalendarEvent } from "@models/CalendarModels";
 import { getEventById } from "@services/calendar/calendarService";
+import { showError } from "@components/ui/toast/toastNotification";
 import { formatSearchEventDateTime, normalizeEventForModal } from "@utils/calendarUtil";
 
 interface CalendarEventRowProps {
@@ -11,7 +12,7 @@ interface CalendarEventRowProps {
 
 const CalendarEventRow = ({ data }: CalendarEventRowProps) => {
     const { openModal } = useMailUI();
-    const { setSelectedEvent, setIsSearchResultDropdownOpen } = useCalendar();
+    const { setSelectedEvent, setIsSearchResultDropdownOpen, fetchCalendars } = useCalendar();
 
     // Support both flat events and `{ date, events[] }` API groups
     const event = (data as any).events?.[0] ?? data;
@@ -36,6 +37,11 @@ const CalendarEventRow = ({ data }: CalendarEventRowProps) => {
             normalized.selectedEventDate = eventDate || normalized.startDate;
             setSelectedEvent(normalized);
             openModal('eventInfo', { event: normalized });
+            return;
+        }
+        showError(response.message || 'You no longer have access to this event');
+        if (response.statusCode === 403 || response.statusCode === 404) {
+            void fetchCalendars();
         }
     };
 

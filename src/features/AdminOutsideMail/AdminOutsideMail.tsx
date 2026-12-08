@@ -1442,7 +1442,7 @@ import {
     type OutsideMailPreview,
 } from './OutsideMailDialog';
 import RecipientsTooltip from '@components/layout/RecipientsTooltip';
-import SimpleBar from "simplebar-react";
+// import SimpleBar from "simplebar-react";
 
 const Flatpickr = lazy(() => import('react-flatpickr'));
 

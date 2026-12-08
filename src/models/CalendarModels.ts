@@ -10,6 +10,28 @@ interface CalendarEvent {
 type CalendarSharePermission = 'view' | 'edit' | 'manage';
 type CalendarShareStatus = 'pending' | 'accepted' | 'declined' | 'revoked';
 
+/** Server-resolved permission for the current session (owner is never a share). */
+type EffectivePermission = 'owner' | CalendarSharePermission;
+
+/** Server-resolved actions for the current session. UI gates read only these. */
+interface CalendarCapabilities {
+    viewEvents: boolean;
+    editEvents: boolean;
+    editSettings: boolean;
+    manageSharing: boolean;
+    deleteCalendar: boolean;
+}
+
+type CalendarAccessReason = 'NON_TENANT_SESSION' | 'EXTERNAL_RECIPIENT';
+
+type RecipientType = 'internal' | 'external';
+type RecipientReason =
+    | 'UNREGISTERED'
+    | 'NOT_MEMBER'
+    | 'OTHER_TENANT'
+    | 'MEMBERSHIP_INACTIVE'
+    | 'PERSONAL_CALENDAR';
+
 interface UserCalendar {
     _id: string;
     name: string;
@@ -18,9 +40,19 @@ interface UserCalendar {
     createdAt?: string;
     updatedAt?: string;
     isShared?: boolean;
-    permission?: CalendarSharePermission;
+    /** Legacy alias of effectivePermission (never 'owner' on older servers). */
+    permission?: CalendarSharePermission | EffectivePermission;
     ownerEmail?: string;
     shareId?: string;
+    isOwner?: boolean;
+    accessRole?: RecipientType;
+    effectivePermission?: EffectivePermission;
+    /** Only sent to sessions that can manage sharing. */
+    grantedPermission?: EffectivePermission;
+    capabilities?: CalendarCapabilities;
+    accessReason?: CalendarAccessReason | null;
+    organizationName?: string;
+    orgName?: string;
 }
 
 interface CalendarShare {
@@ -31,6 +63,17 @@ interface CalendarShare {
     status: CalendarShareStatus;
     feedToken?: string;
     respondedAt?: string;
+    recipientType?: RecipientType;
+    allowedPermissions?: CalendarSharePermission[];
+    recipientReason?: RecipientReason | null;
+    isOwner?: boolean;
+}
+
+interface ShareRecipientCheck {
+    email: string;
+    recipientType: RecipientType;
+    allowedPermissions: CalendarSharePermission[];
+    reason: RecipientReason | null;
 }
 
 interface EventDetail {
@@ -54,13 +97,21 @@ interface EventDetail {
     calendarId?: string,
     calendarName?: string,
     calendarColor?: string,
+    canEdit?: boolean,
+    effectivePermission?: EffectivePermission,
 }
 
 export type {
+    CalendarAccessReason,
+    CalendarCapabilities,
     CalendarEvent,
     CalendarShare,
     CalendarSharePermission,
     CalendarShareStatus,
+    EffectivePermission,
     EventDetail,
+    RecipientReason,
+    RecipientType,
+    ShareRecipientCheck,
     UserCalendar,
 }

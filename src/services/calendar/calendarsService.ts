@@ -1,6 +1,9 @@
 import type {
     CalendarShare,
     CalendarSharePermission,
+    RecipientReason,
+    RecipientType,
+    ShareRecipientCheck,
     UserCalendar,
 } from '@models/CalendarModels';
 import type { ApiResponse } from '@models/Response';
@@ -165,8 +168,50 @@ async function revokeCalendarShare(
     }
 }
 
+interface CheckShareRecipientPayload {
+    calendarId: string;
+    email: string;
+}
+
+/** Ask the server whether a recipient is internal (any permission) or external (view only). */
+async function checkShareRecipient(
+    payload: CheckShareRecipientPayload
+): Promise<ApiResponse<ShareRecipientCheck>> {
+    try {
+        const response = await postData('calendar/share/check-recipient', payload);
+        return response;
+    } catch (error: any) {
+        console.error('Error checking share recipient:', error);
+        return error;
+    }
+}
+
+/** Body of a 403 from share / share/update when Edit or Manage targets an external recipient. */
+interface ExternalRecipientRejection {
+    error: string;
+    code: 'EXTERNAL_RECIPIENT_VIEW_ONLY';
+    emails: Array<{
+        email: string;
+        requestedPermission: CalendarSharePermission;
+        recipientType: RecipientType;
+        reason: RecipientReason | null;
+    }>;
+}
+
+const EXTERNAL_RECIPIENT_VIEW_ONLY = 'EXTERNAL_RECIPIENT_VIEW_ONLY';
+
+/** Extract the external-recipient rejection from a failed share response, if that is what it is. */
+function getExternalRecipientRejection(response: unknown): ExternalRecipientRejection | null {
+    const outer = response as { code?: string; data?: { code?: string } } | null | undefined;
+    if (outer?.data?.code === EXTERNAL_RECIPIENT_VIEW_ONLY) return outer.data as ExternalRecipientRejection;
+    if (outer?.code === EXTERNAL_RECIPIENT_VIEW_ONLY) return outer as unknown as ExternalRecipientRejection;
+    return null;
+}
+
 export {
     addCalendar,
+    checkShareRecipient,
+    getExternalRecipientRejection,
     deleteCalendar,
     editCalendar,
     getCalendars,
@@ -175,4 +220,4 @@ export {
     shareCalendar,
     updateCalendarShare,
 };
-export type { ShareInviteItem };
+export type { ExternalRecipientRejection, ShareInviteItem };
