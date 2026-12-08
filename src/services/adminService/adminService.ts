@@ -155,11 +155,14 @@ interface GetAiRuleMailParams {
 }
 
 interface GetOutOfHoursMailParams {
-    userId: string;
+    userId?: string;
     type?: OutOfHoursMailType;
     search?: string;
     page?: number;
     limit?: number;
+    domains?: string[];
+    fromAddresses?: string[];
+    toAddresses?: string[];
     subject?: string;
     startDate?: string;
     endDate?: string;
@@ -457,24 +460,40 @@ async function adminGetAiRuleMailEmail(userId: string, id: string) {
     }
 }
 
+const joinParamValues = (values: string[] | undefined): string =>
+    (values || [])
+        .map((item) => String(item || '').trim())
+        .filter(Boolean)
+        .join(',');
+
 async function adminGetOutOfHoursMail({
     userId,
     type = 'all',
     search = '',
     page = 1,
     limit = 25,
+    domains,
+    fromAddresses,
+    toAddresses,
     subject,
     startDate,
     endDate,
-}: GetOutOfHoursMailParams) {
+}: GetOutOfHoursMailParams = {}) {
     try {
+        const domainValue = joinParamValues(domains);
+        const fromValue = joinParamValues(fromAddresses);
+        const toValue = joinParamValues(toAddresses);
+
         const response = await getData('admin/getOutOfHoursMail', {
             params: {
-                userId,
+                ...(userId ? { userId } : {}),
                 type,
                 search,
                 page,
                 limit,
+                ...(domainValue ? { domains: domainValue } : {}),
+                ...(fromValue ? { fromAddresses: fromValue } : {}),
+                ...(toValue ? { toAddresses: toValue } : {}),
                 ...(subject ? { subject } : {}),
                 ...(startDate ? { startDate } : {}),
                 ...(endDate ? { endDate } : {}),
@@ -647,10 +666,10 @@ async function adminGetAiGroupRuleMailEmail(userId: string, id: string) {
     }
 }
 
-async function adminGetOutOfHoursMailEmail(userId: string, id: string) {
+async function adminGetOutOfHoursMailEmail(userId: string | undefined, id: string) {
     try {
         const response = await getData('admin/getOutOfHoursMailEmail', {
-            params: { userId, id, emailId: id },
+            params: { ...(userId ? { userId } : {}), id },
         });
         return response;
     } catch (error: any) {

@@ -3825,6 +3825,10 @@ a.hover-link.d-flex.align-items-center.me-2 img {
   animation: moveGradientRight 4s ease-in-out infinite;
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 @keyframes moveGradientLeft {
   0% {
     background-position: 100% 0%;
@@ -4567,7 +4571,7 @@ hr {
 
 .admin-outside-mail__email-search > img {
   position: absolute;
-  left: 10px;
+  left: 5px;
   top: 50%;
   transform: translateY(-50%);
   width: 20px;
@@ -4591,10 +4595,10 @@ hr {
 .admin-outside-mail__user-search .form-control,
 .admin-outside-mail__email-search .form-control {
   width: 100%;
-  height: 32px;
+  height: 30px;
   padding: 6px 10px 6px 34px;
   border: 1px solid #bbc0c4;
-  border-radius: 6px;
+  border-radius: 5px;
   background-color: #fff;
   font-size: 13px;
   color: #212121;
@@ -4648,8 +4652,7 @@ hr {
   margin: 0;
   padding: 0;
   border: 1px solid #bbc0c4;
-  border-top: 0;
-  border-radius: 0 0 5px 5px;
+  border-radius:5px;
   background: #fff;
   box-shadow: 0px 1px 3px 0px #00000029;
   z-index: 20;
@@ -4668,7 +4671,6 @@ hr {
 .admin-rule-user-filter-menu .form-group.form-row {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   margin: 0 0 12px;
 }
 
@@ -4930,11 +4932,11 @@ hr {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  gap: 4px;
+  gap: 0px;
   box-sizing: border-box;
-  height: 32px;
-  padding: 3px;
-  background-color: #f5f5f5;
+  height: 30px;
+  padding: 2px;
+  background-color: #F5F5F5;
   border-radius: 5px;
 }
 
@@ -4944,15 +4946,15 @@ hr {
   align-items: center;
   justify-content: center;
   height: 26px;
-  padding: 4px 16px;
+  padding:4px 7px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: 3px;
   background: transparent;
   font-family: "DM Sans", sans-serif;
   font-size: 13px;
   font-weight: 500;
-  line-height: 18px;
-  color: #717d84;
+  line-height: 14px;
+  color: #717D84;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -5014,14 +5016,15 @@ hr {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 0 12px;
+  padding: 0 0 7px 0;
+  border-bottom:1px dashed #D0D9DE;
   overflow: visible;
 }
 
 .admin-outside-mail__toolbar-start {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   flex: 1 1 auto;
 }
@@ -5039,7 +5042,12 @@ hr {
 .admin-outside-mail__toolbar .admin-page-size {
   flex-shrink: 0;
 }
-
+.admin-outside-mail__toolbar .admin-page-size .react-select__value-container{
+  padding: 2px 0 2px 8px;
+}
+.admin-outside-mail__toolbar .admin-page-size .react-select__control{
+  min-height: 30px;
+}
 .admin-outside-mail__email-search {
   width: 280px;
   max-width: 280px;
@@ -5057,22 +5065,23 @@ hr {
 }
 
 .admin-outside-mail--external .admin-outside-mail__email-search--filter {
-  width: min(360px, 100%);
+  width: min(380px, 100%);
   max-width: 420px;
-  flex: 0 1 360px;
+  flex: 0 1 380px;
 }
 
+.admin-outside-mail__email-search .admin-rule-mail-filter-menu.dropdown-menu
 .admin-outside-mail__email-search--filter > .form-control {
   padding-right: 36px;
 }
 
-.admin-outside-mail__email-search--filter:has(.admin-rule-mail-filter-menu.show) > .form-control {
-  border-radius: 6px 6px 0 0;
-  border-bottom-color: #d0d9de;
+.admin-outside-mail__email-search .admin-rule-user-filter-menu .input-control .form-control, .admin-outside-mail__email-search .admin-rule-user-filter-menu .input-icon-add .form-control{
+height: 30px;
 }
 
+
 .admin-outside-mail__email-search .admin-rule-user-filter-btn {
-  right: 4px;
+  right: 1px;
   top: 50%;
   width: 28px;
   height: 28px;
@@ -5083,10 +5092,9 @@ hr {
 }
 
 .admin-outside-mail__email-search .admin-rule-mail-filter-menu.dropdown-menu {
-  top: 100%;
+  top: calc(12px + 22px);
   left: 0;
   right: 0;
-  min-width: 280px;
 }
 
 .admin-pagination-row {
@@ -5121,6 +5129,69 @@ hr {
 
 .admin-outside-pagination__spacer {
   justify-self: end;
+}
+
+/* Go-to-page box: page number input + arrow button, right side of the footer. */
+.admin-outside-pagination__goto {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  border: 1px solid #d0d9de;
+  border-radius: 5px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.admin-outside-pagination__goto:focus-within {
+  border-color: #0097ef;
+}
+
+.admin-outside-pagination__goto-input {
+  width: 40px;
+  height: 100%;
+  padding: 0 4px 0 10px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: #212121;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.admin-outside-pagination__goto-input::placeholder {
+  color: #212121;
+}
+
+.admin-outside-pagination__goto-input::-webkit-outer-spin-button,
+.admin-outside-pagination__goto-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.admin-outside-pagination__goto-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #717d84;
+  cursor: pointer;
+}
+
+.admin-outside-pagination__goto-btn:not(:disabled):hover {
+  color: #fff;
+  background: #0097ef;
+}
+
+.admin-outside-pagination__goto-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .admin-outside-pagination__arrow {
@@ -5182,11 +5253,11 @@ hr {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  margin-top: 5px;
 }
 
 .admin-outside-table {
   width: 100%;
-  border-collapse: separate;
   border-spacing: 0 6px;
 }
 
@@ -5194,7 +5265,7 @@ hr {
   position: sticky;
   top: 0;
   z-index: 2;
-  padding: 4px 8px 8px;
+  padding: 4px 8px 17px;
   background-color: #fff;
   font-size: 12px;
   font-weight: 500;
@@ -5203,27 +5274,32 @@ hr {
   text-align: left;
   white-space: nowrap;
   vertical-align: middle;
-  /* Keep first body row from showing through under sticky headers */
   box-shadow: inset 0 -6px 0 #fff;
 }
 
+.admin-outside-table thead th:first-child{padding-left: 0;}
+.admin-outside-table thead th:last-child{padding-right: 0;}
 .admin-outside-table th .admin-outside-table__head-label {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px;
-  border-radius: 5px;
-  background-color: #f5f5f5;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  color: #212121;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;   
+    min-width: 30px;     
+    padding: 0 5px;            
+    box-sizing: border-box;
+    border-radius: 5px;
+    background-color: #F5F5F5;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    color: #212121;
+    white-space: nowrap;       
 }
 
 .admin-outside-table td {
   max-width: 220px;
-  padding: 6px 10px;
-  font-size: 13px;
-  font-weight: 400;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 18px;
   color: #212121;
   overflow: hidden;
@@ -5235,13 +5311,13 @@ hr {
 .admin-outside-table tbody tr td:first-child {
   border-top-left-radius: 8px;
   border-bottom-left-radius: 8px;
-  padding-left: 12px;
+  padding-left: 16px;
 }
 
 .admin-outside-table tbody tr td:last-child {
   border-top-right-radius: 8px;
   border-bottom-right-radius: 8px;
-  padding-right: 12px;
+  padding-right: 16px;
 }
 
 .admin-outside-table tbody tr:nth-child(odd) td {
@@ -5267,10 +5343,10 @@ hr {
 
 .admin-outside-table th.view,
 .admin-outside-table td.view {
-  width: 56px;
-  min-width: 56px;
-  max-width: 56px;
-  text-align: center;
+  width: 50px;
+  min-width: 50px;
+  max-width: 50px;
+  text-align: end;
   overflow: visible;
   position: static;
   right: auto;
@@ -5279,7 +5355,19 @@ hr {
 }
 
 .admin-outside-view-btn {
-  padding: 2px;
+  padding: 0 !important;
+  position: relative;
+}
+.admin-outside-view-btn:hover{
+  background: unset  !important;
+}
+.admin-outside-view-btn::before{
+  content: "";
+  width:1px;
+  height: 16px;
+  background:#D0D9DE;
+  display: inline-block;
+  margin-right: 5px;
 }
 
 .admin-outside-mail-dialog .modal-dialog {
@@ -5359,15 +5447,15 @@ hr {
   display: inline-flex;
   align-items: center;
   max-width: 260px;
-  height: 22px;
-  padding: 2px 8px;
-  border: 1px solid #d0d9de;
+  height: 20px;
+  padding: 2px 5px;
+  border: 1px solid #B0BCC3;
   border-radius: 4px;
-  background-color: #fff;
+  background-color: transparent;
   color: #212121;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 16px;
+  line-height: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -5410,15 +5498,40 @@ hr {
 
 .admin-outside-mail__detail--full {
   height: 100%;
-  padding: 12px 16px 12px;
+  padding:7px 8px;
 }
-
+.table-th-text-separation-cross{
+  color: #B0BCC3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin:0 3px;
+}
 .admin-outside-mail__chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 0 0 10px;
+  padding:8px 0;
+  border-bottom:1px solid #D0D9DE;
+}
+
+.admin-outside-filter-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-right: 6px;
+}
+
+.admin-outside-filter-group__label {
+  color: #212121;
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .admin-outside-filter-chip {
@@ -5471,20 +5584,14 @@ hr {
 .admin-outside-party {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
 }
 
 .admin-outside-party .mail-profile-label.admin-outside-party__avatar {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: 4px;
-  background-color: #d4ebf9;
-  color: #0097ef;
+  margin:0;
+  min-width: 40px;
+  min-height: 40px;
 }
 
 .admin-outside-party__text {
@@ -5497,7 +5604,7 @@ hr {
 .admin-outside-party__name-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -5509,32 +5616,42 @@ hr {
 }
 
 .admin-outside-party__name {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 18px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16px;
   color: #212121;
+  margin-bottom: 4px;
 }
 
 .admin-outside-party__email {
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 16px;
-  color: #717d84;
+  color: #717D84;
+}
+
+.admin-outside-party__email-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .admin-outside-party__extra {
+  cursor: pointer;
+  outline: none;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 18px;
   height: 16px;
-  padding: 0 4px;
+  padding:0;
   border-radius: 3px;
   background: transparent;
-  color: #0073b6;
-  font-size: 12px;
-  font-weight: 600;
+  color: #0073B6;
+  font-size: 13px;
+  font-weight: 500;
   text-decoration: underline;
 }
 
@@ -5543,16 +5660,15 @@ hr {
   display: inline-flex;
   align-items: center;
   height: 16px;
-  padding: 0 6px;
-  border-radius: 999px;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 12px;                                                   
+  font-weight: 500;                      
 }
 
 .admin-outside-badge--sent {
-  background: #e3f2fb;
-  color: #0097ef;
+  background:#0073B6;
+  color:#fff;
 }
 
 .admin-outside-badge--received {
@@ -5561,7 +5677,7 @@ hr {
 }
 
 .admin-outside-table--external {
-  table-layout: fixed;
+  /* table-layout: fixed; */
   width: 100%;
   border-spacing: 0 4px;
 }
@@ -5575,7 +5691,6 @@ hr {
 
 .admin-outside-table--external td.admin-outside-table__no {
   width: 48px;
-  color: #717d84;
 }
 
 .admin-outside-col-no {
@@ -5587,12 +5702,98 @@ hr {
   width: 18%;
 }
 
+/* "+N" recipients tooltip (portal, fixed). Dark card with a blue glow at the bottom. */
+.admin-outside-recipients-tip {
+  position: fixed;
+  z-index: 2000;
+  width: max-content;
+  min-width: 220px;
+  max-width: 340px;
+  padding: 14px 16px 16px;
+  border-radius: 8px;
+  background:
+    radial-gradient(120% 70% at 0% 100%, rgba(0, 151, 239, 0.75) 0%, rgba(0, 151, 239, 0) 70%),
+    #212121;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  pointer-events: none;
+}
+
+.admin-outside-recipients-tip::before {
+  content: "";
+  position: absolute;
+  left: var(--caret-left, 50%);
+  width: 12px;
+  height: 12px;
+  background: #212121;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+
+.admin-outside-recipients-tip--bottom::before {
+  top: -5px;
+}
+
+.admin-outside-recipients-tip--top::before {
+  bottom: -5px;
+  background: #0d5f90;
+}
+
+.admin-outside-recipients-tip__label {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #e5e8ea;
+}
+
+.admin-outside-recipients-tip__list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-outside-recipients-tip__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-outside-recipients-tip__name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #fff;
+}
+
+.admin-outside-recipients-tip__email {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #d0d9de;
+  word-break: break-all;
+}
+
 .admin-outside-col-subject {
   width: auto;
 }
 
 .admin-outside-col-date {
   width: 150px;
+}
+
+.admin-outside-col-activity {
+  width: 140px;
 }
 
 .admin-outside-col-domain {
@@ -5603,24 +5804,61 @@ hr {
   width: 56px;
 }
 
+/* Room for the open card's border + shadow inside the overflow:auto scroller. */
+.admin-outside-mail--external .admin-outside-mail__table-scroll {
+  padding: 0 8px;
+}
+
+/* Sticky header: sit above the open card and widen it over the scroller's 8px side padding,
+   so scrolled rows don't peek out beside or through the header. */
+.admin-outside-mail--external .admin-outside-table thead th {
+  z-index: 10;
+}
+
+/* Trap every positioned/z-indexed element of the rows and the open preview (incl. email HTML)
+   in one layer under the sticky header, so nothing scrolls through it. */
+.admin-outside-mail--external .admin-outside-table tbody {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+.admin-outside-mail--external .admin-outside-table thead th:first-child {
+  box-shadow: inset 0 -6px 0 #fff, -8px 0 0 #fff;
+}
+
+.admin-outside-mail--external .admin-outside-table thead th:last-child {
+  box-shadow: inset 0 -6px 0 #fff, 8px 0 0 #fff;
+}
+
 /* Expanded summary uses the same <td> columns as collapsed rows — keep padding/widths identical. */
 .admin-outside-table--external tbody tr.admin-outside-table__open-summary td,
 .admin-outside-table--external tbody tr.admin-outside-table__open-summary:hover td {
   background: #fff !important;
-  border-top: 1px solid #d0d9de;
-  border-bottom: 1px solid #eeeeee;
+  border: 0;
   border-radius: 0 !important;
   box-sizing: border-box;
 }
 
+/* Blue marker on the open row. */
 .admin-outside-table--external tbody tr.admin-outside-table__open-summary td:first-child {
-  border-left: 1px solid #d0d9de;
-  border-top-left-radius: 8px !important;
+  position: relative;
+}
+
+.admin-outside-table--external tbody tr.admin-outside-table__open-summary td:first-child::before {
+  content: "";             
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%); 
+  width: 2px;
+  height: 32px;
+  background: #0097EF;
+  border-radius: 2px;
 }
 
 .admin-outside-table--external tbody tr.admin-outside-table__open-summary td:last-child {
-  border-right: 1px solid #d0d9de;
-  border-top-right-radius: 8px !important;
+  border-top-right-radius: 5px !important;
 }
 
 .admin-outside-table--external tbody tr.admin-outside-table__open-detail td,
@@ -5630,32 +5868,68 @@ hr {
   max-width: none !important;
   overflow: visible !important;
   white-space: normal !important;
-  border-left: 1px solid #d0d9de;
-  border-right: 1px solid #d0d9de;
-  border-bottom: 1px solid #d0d9de;
-  border-top: 0;
-  border-radius: 0 0 8px 8px !important;
+  border: 0;
+  border-radius: 0 0 5px 5px !important;
+}
+
+.admin-outside-table--external tbody tr.admin-outside-table__open-summary {
+  position: relative;
 }
 
 /* Collapse the row gap so summary + preview read as one bordered card. */
 .admin-outside-table--external tbody tr.admin-outside-table__open-detail {
   position: relative;
-  top: -4px;
+  top: 0;
+}
+
+/*
+ * One outline + shadow per row half instead of per-cell borders, so corners stay round.
+ * Each half overshoots the seam by 24px and clips it back, so the side shadows join seamlessly.
+ */
+.admin-outside-table--external tbody tr.admin-outside-table__open-summary::after,
+.admin-outside-table--external tbody tr.admin-outside-table__open-detail::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  border: 1px solid #d0d9de;
+  pointer-events: none;
+}
+
+.admin-outside-table--external tbody tr.admin-outside-table__open-summary::after {
+  top: 0;
+  bottom: -24px;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  clip-path: inset(-32px -32px 24px -32px);
+  box-shadow: 0px 1px 3px 0px #0000001F;
+}
+
+.admin-outside-table--external tbody tr.admin-outside-table__open-detail::after {
+  top: -24px;
+  bottom: 0;
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  clip-path: inset(24px -32px -32px -32px);
+  box-shadow: 0px 1px 3px 0px #0000001F;
 }
 
 .admin-outside-open {
   background: #fff;
   overflow: hidden;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 5px 5px;
   width: 100%;
+  padding:0 16px 16px 16px;
+  box-sizing: border-box;
 }
 
+/* Dashed top edge separates the summary row from the preview. */
 .admin-outside-expand {
   max-height: 524px;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 16px 12px 12px;
-  border-top: 0;
+  padding:14px 0 0 0;
+  border-top: 1px dashed #d0d9de;
   background: #fff;
   margin: 0;
   border-radius: 0;
@@ -5663,10 +5937,12 @@ hr {
 }
 
 .admin-outside-expand__subject {
-  margin: 0 0 14px;
+  margin: 0 0 16px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid #d0d9de;
   font-family: "DM Sans", sans-serif;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 21px;
+  font-weight: 500;
   line-height: 24px;
   color: #212121;
 }
@@ -5728,13 +6004,14 @@ hr {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   margin: 8px 8px 0 0;
   padding: 0;
-  border: 1px solid #b0bcc3;
+  border: 1px solid #B0BCC3;
   border-radius: 5px;
   background: #fff;
+  box-shadow: 0px 1px 3px 0px #0000001F;
   line-height: 0;
   cursor: pointer;
   flex-shrink: 0;
@@ -5745,8 +6022,9 @@ hr {
 }
 
 .admin-outside-expand__drop-btn img {
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
 }
 
 .admin-outside-chip {
@@ -5775,9 +6053,6 @@ hr {
 }
 
 .admin-outside-expand__body {
-  margin: 0 0 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #eeeeee;
   color: #212121;
   font-size: 13px;
   line-height: 1.55;
@@ -5936,9 +6211,7 @@ hr {
     display: flex;
   }
 
-  .admin-outside-mail__detail--full {
-    padding: 12px 12px 8px;
-  }
+
 
   .admin-outside-expand .mail-details-information-details-box {
     flex-wrap: wrap;
@@ -6662,4 +6935,99 @@ h6.admin-setting-section-title {
   .admin-standard-hours-modal__time-field {
     flex: 1 1 0;
   }
+}
+
+
+
+
+/* "+N" trigger */
+:where(.detail-tip-recipients-trigger) {
+  border: 0;
+  padding: 0 4px;
+  background: transparent;
+  color: #0074bd;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Tooltip box */
+.detail-tip-recipients {
+  position: fixed;
+  z-index: 2000;
+  min-width: 220px;
+  max-width: 320px;
+  padding: 12px 0;
+  border-radius: 4px;
+  background: #212121;
+  color: #fff;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+/* Arrow pointing at the trigger */
+.detail-tip-recipients::before {
+  content: "";
+  position: absolute;
+  left: var(--caret-left);
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  background: #212121;
+  transform: translateX(-50%) rotate(45deg);
+  z-index: -1;
+}
+
+.detail-tip-recipients-bottom::before { top: -3px; }
+.detail-tip-recipients-top::before { bottom: -3px; }
+
+/* Gradient variant: blue glow always at the bottom left */
+.detail-tip-recipients-gradient {
+  background:
+    linear-gradient(180deg, #212121 60%, rgba(33, 33, 33, 0) 100%),
+    linear-gradient(270deg, #212121 0%, #0073b6 100%);
+}
+
+/* Opens upwards: arrow takes the gradient color at its position */
+.detail-tip-recipients-gradient.detail-tip-recipients-top::before {
+  background: color-mix(in srgb, #212121 var(--caret-mix), #0073b6);
+}
+
+.detail-tip-recipients-label {
+  background: #FFFFFF29;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 500;
+  padding: 1px 5px;
+}
+
+/* Scroll (SimpleBar): height yahan se, list par nahi */
+.detail-tip-scroll {
+  max-height: 200px;
+}
+
+.detail-tip-recipients-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-tip-recipients-item {
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-tip-recipients-name,
+.detail-tip-recipients-email {
+  display: block;
+}
+
+.detail-tip-recipients-name {
+  font-weight: 600;
+}
+
+/* Scrollbar color */
+.detail-tip-recipients .simplebar-scrollbar:before {
+  background-color: #F5F5F5 !important;
+  opacity: 1 !important;
 }

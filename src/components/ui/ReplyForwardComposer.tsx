@@ -38,6 +38,7 @@ import { prepareUniqueAttachmentFiles } from '@utils/attachmentNameUtil';
 import { useSettings } from "@context/SettingsContext";
 import { useScreen } from '@context/ScreenContext';
 import { useComposeActionsOverflow } from '@hooks/useComposeActionsOverflow';
+import { useShortcutAction } from '@hooks/useShortcutAction';
 
 const extractBodyHtml = (html: string): string => {
     try {
@@ -447,6 +448,20 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
     };
 
     onSubmitRef.current = onSubmit;
+
+    // Ctrl/Cmd + Enter (send_email shortcut) sends the reply/forward —
+    // only when focus is inside this composer, so other open composers aren't triggered.
+    const isShortcutSendingRef = useRef(false);
+    useShortcutAction('send_email', () => {
+        const root = composerRef.current;
+        if (!root || !root.contains(document.activeElement)) return;
+        if (isShortcutSendingRef.current) return;
+
+        isShortcutSendingRef.current = true;
+        handleSubmit((data) => onSubmitRef.current(data))().finally(() => {
+            isShortcutSendingRef.current = false;
+        });
+    });
 
     useEffect(() => {
         registerSubmitHandler((data, scheduleAt) => onSubmitRef.current(data, scheduleAt));

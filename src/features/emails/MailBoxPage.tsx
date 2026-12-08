@@ -12,6 +12,8 @@ import {
     clearEmailDetailActionKeyboardFocus,
     ensureEmailDetailActionFocus,
     focusNextEmailDetailAction,
+    focusPrevEmailDetailAction,
+    moveEmailDetailActionBar,
     isEmailDetailActionKeyboardActive,
     requestOpenFirstThreadEmailForKeyboard,
 } from '@utils/emailDetailActionKeyboardUtil';
@@ -75,6 +77,8 @@ const MailBoxPage = () => {
         setIsEmailListKeyboardActive,
         returnKeyboardFocusToSidebar,
         isAiChatOpen,
+        sidebarKeyboardFocusId,
+        setSidebarKeyboardFocusId,
     } = useMailUI();
     const { settings } = useSettings();
     const { markAsRead, markAsUnread, deleteEmail } = useEmailAction();
@@ -582,7 +586,11 @@ const MailBoxPage = () => {
     const setIsMailListOpenRef = useRef(setIsMailListOpen);
     const returnToSidebarRef = useRef(returnKeyboardFocusToSidebar);
     const setEmailListKeyboardActiveRef = useRef(setIsEmailListKeyboardActive);
+    const sidebarKeyboardFocusIdRef = useRef(sidebarKeyboardFocusId);
+    const setSidebarKeyboardFocusIdRef = useRef(setSidebarKeyboardFocusId);
 
+    sidebarKeyboardFocusIdRef.current = sidebarKeyboardFocusId;
+    setSidebarKeyboardFocusIdRef.current = setSidebarKeyboardFocusId;
     visibleTravelEmailsRef.current = visibleTravelEmails;
     emailListFocusIdRef.current = emailListKeyboardFocusId;
     emailListKeyboardActiveRef.current = isEmailListKeyboardActive;
@@ -683,6 +691,9 @@ const MailBoxPage = () => {
             const cancel = key === 'Escape';
 
             if (!goNext && !goPrev && !confirm && !cancel && !isHome) return;
+            // LeftPanel may have already moved sidebar → first row for this End/Right;
+            // React flushes between window listeners, so handling it again would skip to row 2.
+            if ((isEnd || isHome) && event.defaultPrevented) return;
             if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
             if (event.repeat && (confirm || cancel || isHome)) return;
             if (activeModalsRef.current.length > 0 || isAiChatOpenRef.current) return;
@@ -692,12 +703,19 @@ const MailBoxPage = () => {
                 emailListKeyboardActiveRef.current || Boolean(focusId);
             const detailActionsActive = isEmailDetailActionKeyboardActive();
             const openMessageId = activeEmailMessageIdRef.current;
+            // End/Right pressed while the sidebar owns the highlight → enter the mail list
+            // first (never jump straight to the open email's action buttons).
+            const fromSidebar =
+                !detailActionsActive &&
+                (Boolean(sidebarKeyboardFocusIdRef.current) || !browsing);
 
             // Home / Left: detail actions → mail list → sidebar.
             if (isHome) {
                 if (detailActionsActive) {
                     event.preventDefault();
                     event.stopPropagation();
+                    // Step back through the buttons first; only the first button leaves to the list.
+                    if (focusPrevEmailDetailAction()) return;
                     clearEmailDetailActionKeyboardFocus();
                     const restoreId = openMessageId || focusId;
                     if (restoreId) {
@@ -720,7 +738,7 @@ const MailBoxPage = () => {
 
             // End/Right + open email → hover detail actions (before typing-target bail-out,
             // so it still works when DOM focus is left in search).
-            if (isEnd && openMessageId) {
+            if (isEnd && openMessageId && !fromSidebar) {
                 const target = event.target;
                 if (
                     target instanceof HTMLElement &&
@@ -761,6 +779,18 @@ const MailBoxPage = () => {
             }
 
             if (isTypingTarget(event.target)) return;
+
+            // Down / Up on an email's action buttons → next / previous email in the thread.
+            // (PageDown / PageUp still move through the mail list.)
+            const isArrowDown = key === 'ArrowDown' || key === 'Down';
+            const isArrowUp = key === 'ArrowUp' || key === 'Up';
+            if (detailActionsActive && (isArrowDown || isArrowUp)) {
+                if (moveEmailDetailActionBar(isArrowDown ? 1 : -1)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
+            }
 
             if (cancel) {
                 if (detailActionsActive) {
@@ -816,7 +846,10 @@ const MailBoxPage = () => {
                 clearEmailDetailActionKeyboardFocus();
             }
 
-            let index = list.findIndex((email: any) => emailRowId(email) === focusId);
+            // From the sidebar, ignore any stale list highlight — start at the open email.
+            let index = fromSidebar && isEnd
+                ? -1
+                : list.findIndex((email: any) => emailRowId(email) === focusId);
             if (index < 0 && activeEmailMessageIdRef.current) {
                 index = list.findIndex(
                     (email: any) => emailRowId(email) === activeEmailMessageIdRef.current
@@ -825,7 +858,7 @@ const MailBoxPage = () => {
 
             // First End from the mailbox: land on the first row (or the open email).
             let nextIndex: number;
-            if (isEnd && !browsing) {
+            if (isEnd && fromSidebar) {
                 nextIndex = index >= 0 ? index : 0;
             } else if (goNext) {
                 nextIndex = index < 0 ? 0 : Math.min(index + 1, list.length - 1);
@@ -840,6 +873,10 @@ const MailBoxPage = () => {
             event.preventDefault();
             event.stopPropagation();
             clearEmailDetailActionKeyboardFocus();
+            if (isEnd && fromSidebar && sidebarKeyboardFocusIdRef.current) {
+                sidebarKeyboardFocusIdRef.current = null;
+                setSidebarKeyboardFocusIdRef.current(null);
+            }
             if (!isMailListOpenRef.current) {
                 setIsMailListOpenRef.current(true);
             }

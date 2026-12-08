@@ -56,6 +56,7 @@ export interface OutsideMailPreview {
     messageId: string;
     attachments: OutsideMailAttachment[];
     user: OutsideMailUserSummary | null;
+    reason: string;
 }
 
 interface OutsideMailDialogProps {
@@ -133,25 +134,26 @@ const partyList = (raw: unknown): OutsideMailParty[] => {
 
 const attachmentList = (raw: unknown): OutsideMailAttachment[] => {
     if (!Array.isArray(raw)) return [];
-    return raw
-        .map((item, index) => {
-            if (!item || typeof item !== 'object') return null;
-            const filename = textValue((item as any).filename || (item as any).customFileName);
-            const contentType = textValue((item as any).contentType);
-            if (!filename && !contentType) return null;
-            return {
-                id: textValue((item as any).id) || `idx:${index}`,
-                filename: filename || `attachment-${index + 1}`,
-                contentType,
-                size: Number((item as any).size) || 0,
-                cid: typeof (item as any).cid === 'string' ? (item as any).cid : null,
-                contentDisposition: typeof (item as any).contentDisposition === 'string'
-                    ? (item as any).contentDisposition
-                    : null,
-                downloadUrl: textValue((item as any).downloadUrl) || undefined,
-            };
-        })
-        .filter((item): item is OutsideMailAttachment => item !== null);
+    const result: OutsideMailAttachment[] = [];
+    raw.forEach((item, index) => {
+        if (!item || typeof item !== 'object') return;
+        const filename = textValue((item as any).filename || (item as any).customFileName);
+        const contentType = textValue((item as any).contentType);
+        if (!filename && !contentType) return;
+        const downloadUrl = textValue((item as any).downloadUrl) || undefined;
+        result.push({
+            id: textValue((item as any).id) || `idx:${index}`,
+            filename: filename || `attachment-${index + 1}`,
+            contentType,
+            size: Number((item as any).size) || 0,
+            cid: typeof (item as any).cid === 'string' ? (item as any).cid : null,
+            contentDisposition: typeof (item as any).contentDisposition === 'string'
+                ? (item as any).contentDisposition
+                : null,
+            ...(downloadUrl !== undefined && { downloadUrl }),
+        });
+    });
+    return result;
 };
 
 const userSummary = (raw: any): OutsideMailUserSummary | null => {
@@ -171,9 +173,11 @@ const userSummary = (raw: any): OutsideMailUserSummary | null => {
 };
 
 const directionValue = (raw: any): 'sent' | 'received' | '' => {
-    const value = String(raw?.direction || raw?.type || '').trim().toLowerCase();
-    if (value === 'sent') return 'sent';
-    if (value === 'received') return 'received';
+    for (const candidate of [raw?.direction, raw?.type]) {
+        const value = String(candidate || '').trim().toLowerCase();
+        if (value === 'sent' || value === 'outbound') return 'sent';
+        if (value === 'received' || value === 'inbound') return 'received';
+    }
     return '';
 };
 
@@ -218,6 +222,7 @@ export const normalizeOutsideMail = (raw: any, index = 0): OutsideMailPreview =>
         messageId: textValue(raw?.messageId),
         attachments: attachmentList(raw?.attachments),
         user: userSummary(raw?.user),
+        reason: textValue(raw?.reason),
     };
 };
 
@@ -248,6 +253,7 @@ export const mergeOutsideMailDetail = (
     type: detail.type || current.type,
     direction: detail.direction || current.direction,
     user: detail.user || current.user,
+    reason: detail.reason || current.reason,
 });
 
 const readDetail = (response: any): Partial<OutsideMailPreview> | null => {
@@ -381,7 +387,9 @@ const OutsideMailDialog = ({ userId, email, onClose }: OutsideMailDialogProps) =
                             <Field label="Domain" value={message.outsideDomain} />
                             <div className="admin-outside-mail-dialog__message">
                                 {loadingBody ? (
-                                    <p className="admin-outside-mail-dialog__status">Loading email…</p>
+                                    <div className="admin-outside-mail-dialog__status d-flex justify-content-center align-items-center py-3">
+                                        <div style={{ width: 28, height: 28, border: '3px solid #e0e0e0', borderTop: '3px solid #0097ef', borderRadius: '50%', animation: 'spin 0.75s linear infinite' }} />
+                                    </div>
                                 ) : htmlBody ? (
                                     <EmailBody html={htmlBody} />
                                 ) : plainBody ? (

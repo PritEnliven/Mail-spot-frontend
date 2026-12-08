@@ -3,6 +3,8 @@ const ACTION_ATTR = 'data-email-detail-action';
 
 /** Survives React re-renders that recreate the action anchors. */
 let focusedActionKey: string | null = null;
+/** Which email's action bar owns the hover (bar element id), for thread Up/Down travel. */
+let focusedBarId: string | null = null;
 
 /** EmailDetail registers this so End can expand the first (root) thread message. */
 let openFirstThreadEmailHandler: (() => boolean) | null = null;
@@ -72,6 +74,15 @@ export const getEmailDetailActionButtons = (): HTMLElement[] => {
     const section = document.querySelector<HTMLElement>('.email-detail-section');
     if (!section) return [];
 
+    // Up/Down moved the hover to a specific email's bar — keep using that bar.
+    if (focusedBarId) {
+        const bar = section.querySelector<HTMLElement>(`[id="${focusedBarId}"]`);
+        if (bar && isElementVisible(bar)) {
+            const buttons = pickActionControls(bar);
+            if (buttons.length > 0) return buttons;
+        }
+    }
+
     const header = section.querySelector<HTMLElement>('#emailActionsBtn');
     if (header && isElementVisible(header)) {
         const buttons = pickActionControls(header);
@@ -97,6 +108,7 @@ export const getEmailDetailActionButtons = (): HTMLElement[] => {
 
 export const clearEmailDetailActionKeyboardFocus = () => {
     focusedActionKey = null;
+    focusedBarId = null;
     document
         .querySelectorAll<HTMLElement>(`.application-btn-multi .${ACTION_FOCUS_CLASS}`)
         .forEach((el) => el.classList.remove(ACTION_FOCUS_CLASS));
@@ -116,6 +128,7 @@ const applyFocusToButton = (button: HTMLElement) => {
         .querySelectorAll<HTMLElement>(`.application-btn-multi .${ACTION_FOCUS_CLASS}`)
         .forEach((el) => el.classList.remove(ACTION_FOCUS_CLASS));
     focusedActionKey = button.getAttribute(ACTION_ATTR);
+    focusedBarId = button.closest<HTMLElement>('.application-btn-multi')?.id || null;
     button.classList.add(ACTION_FOCUS_CLASS);
     button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 };
@@ -175,6 +188,113 @@ export const focusNextEmailDetailAction = (): boolean => {
         currentIndex < 0 ? 0 : Math.min(currentIndex + 1, buttons.length - 1);
 
     applyFocusToButton(buttons[nextIndex]);
+    return true;
+};
+
+/**
+ * One entry per email in the open detail, top to bottom:
+ * root header bar (or standalone bottom bar), then each thread reply.
+ * `bar` is null for a collapsed thread reply — `item` is clicked to expand it.
+ */
+interface ActionBarSlot {
+    bar: HTMLElement | null;
+    item: HTMLElement | null;
+}
+
+const getActionBarSlots = (): ActionBarSlot[] => {
+    const section = document.querySelector<HTMLElement>('.email-detail-section');
+    if (!section) return [];
+
+    const slots: ActionBarSlot[] = [];
+    const usable = (bar: HTMLElement | null) =>
+        bar && isElementVisible(bar) && pickActionControls(bar).length > 0 ? bar : null;
+
+    const header = usable(section.querySelector<HTMLElement>('#emailActionsBtn'));
+    if (header) slots.push({ bar: header, item: null });
+
+    const bottom = usable(section.querySelector<HTMLElement>('#replyForwardActionButtons'));
+    if (bottom) slots.push({ bar: bottom, item: null });
+
+    section
+        .querySelectorAll<HTMLElement>('#threadEmailsSection .accordion-item[id^="thread-"]')
+        .forEach((item) => {
+            if (!isElementVisible(item)) return;
+            slots.push({
+                bar: usable(item.querySelector<HTMLElement>('.application-btn-multi')),
+                item,
+            });
+        });
+
+    return slots;
+};
+
+const focusFirstActionInBar = (bar: HTMLElement): boolean => {
+    const buttons = pickActionControls(bar);
+    if (buttons.length === 0) return false;
+    applyFocusToButton(buttons[0]);
+    return true;
+};
+
+/**
+ * Down / Up while on an email's action buttons → the first button (Reply) of the
+ * next / previous email in the thread. Collapsed replies are expanded.
+ * Returns true when the key was handled (including staying put at the ends).
+ */
+export const moveEmailDetailActionBar = (direction: 1 | -1): boolean => {
+    const slots = getActionBarSlots();
+    if (slots.length === 0) return false;
+
+    const focused = getFocusedEmailDetailActionButton();
+    const currentBar =
+        focused?.closest<HTMLElement>('.application-btn-multi') ||
+        (focusedBarId ? document.getElementById(focusedBarId) : null);
+    const currentIndex = slots.findIndex((slot) => slot.bar && slot.bar === currentBar);
+    if (currentIndex < 0) return false;
+
+    const targetIndex = currentIndex + direction;
+    if (targetIndex < 0 || targetIndex >= slots.length) return true; // stay on first / last
+
+    const target = slots[targetIndex];
+    if (target.bar) return focusFirstActionInBar(target.bar);
+
+    // Collapsed reply: expand it, then hover its buttons once React renders them.
+    const item = target.item;
+    if (!item) return true;
+    item.querySelector<HTMLElement>('.accordion-header [role="button"]')?.click();
+
+    const tryFocus = (attempt: number) => {
+        const bar = item.isConnected
+            ? item.querySelector<HTMLElement>('.application-btn-multi')
+            : null;
+        if (bar && isElementVisible(bar) && focusFirstActionInBar(bar)) return;
+        if (attempt >= 12) return;
+        window.setTimeout(() => tryFocus(attempt + 1), 40);
+    };
+    window.setTimeout(() => tryFocus(0), 0);
+    return true;
+};
+
+/**
+ * Left on the action buttons: Forward → Reply All → Reply.
+ * Returns false when already on the first button (caller then leaves the actions).
+ */
+export const focusPrevEmailDetailAction = (): boolean => {
+    const buttons = getEmailDetailActionButtons();
+    if (buttons.length === 0) return false;
+
+    let currentIndex = -1;
+    if (focusedActionKey) {
+        currentIndex = buttons.findIndex(
+            (btn) => btn.getAttribute(ACTION_ATTR) === focusedActionKey
+        );
+    }
+    if (currentIndex < 0) {
+        const current = getFocusedEmailDetailActionButton();
+        currentIndex = current ? buttons.indexOf(current) : -1;
+    }
+    if (currentIndex <= 0) return false;
+
+    applyFocusToButton(buttons[currentIndex - 1]);
     return true;
 };
 

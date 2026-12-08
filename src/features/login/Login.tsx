@@ -24,6 +24,19 @@ export const REMEMBERED_EMAIL_KEY = "rememberedEmail";
 export const getAuthStorage = (): Storage =>
   localStorage.getItem("token") ? localStorage : sessionStorage;
 
+const GENERIC_LOGIN_ERROR = "Invalid email or password.";
+
+// Never surface server messages that reveal an organization, tenant or URL
+// (e.g. "This is an organization account. Please sign in at https://<org>…").
+const sanitizeLoginError = (message?: string): string => {
+  if (!message || typeof message !== "string") return GENERIC_LOGIN_ERROR;
+  const leaksOrgInfo =
+    /organi[sz]ation|tenant|workspace|sign in at|https?:\/\/|\b[\w-]+\.[\w-]+\.(local|com|net|org|io|in|app|dev)\b/i.test(
+      message
+    );
+  return leaksOrgInfo ? GENERIC_LOGIN_ERROR : message;
+};
+
 const LoginPage = () => {
   const navigate = useNavigate();
   const { setAuth } = useAuth();
@@ -165,10 +178,11 @@ const LoginPage = () => {
       } else {
         if (!isOrgLogin) localStorage.removeItem("ms_org_slug");
         showError(
-          response.data?.data?.error ||
-            response.data?.error ||
-            response.message ||
-            "Something went wrong!"
+          sanitizeLoginError(
+            response.data?.data?.error ||
+              response.data?.error ||
+              response.message
+          )
         );
       }
     } catch (error: any) {
@@ -176,7 +190,7 @@ const LoginPage = () => {
       if (error?.isRateLimit) {
         showError(error.message || "Too many requests. Please try again later.");
       } else {
-        showError(error.message || "Invalid credentials or something went wrong!");
+        showError(sanitizeLoginError(error?.message));
       }
     }
   };

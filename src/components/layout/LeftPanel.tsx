@@ -33,6 +33,7 @@ import { useScreen } from '@context/ScreenContext';
 import { writableCalendars } from '@utils/calendarPermissionUtil';
 import {
     clearEmailDetailActionKeyboardFocus,
+    focusPrevEmailDetailAction,
     isEmailDetailActionKeyboardActive,
 } from '@utils/emailDetailActionKeyboardUtil';
 
@@ -145,7 +146,7 @@ const LeftPanel = () => {
         refreshSidebarFolders,
         clearMailSearch,
         userPermissions } = useMailData();
-    const { setToolbarState, openModal, closeModal, activeModals, isMailListOpen, setIsMailListOpen, isSidebarOpen, setIsSidebarOpen, isSidebarExpandedMobile, setIsSidebarExpandedMobile, activeBoxId, setActiveBoxId, isAiChatOpen, emailListKeyboardFocusId, setEmailListKeyboardFocusId, isEmailListKeyboardActive, setIsEmailListKeyboardActive, sidebarKeyboardFocusId, setSidebarKeyboardFocusId, returnKeyboardFocusToSidebar, collapsedGroups } = useMailUI();
+    const { setToolbarState, openModal, closeModal, activeModals, isMailListOpen, setIsMailListOpen, isSidebarOpen, setIsSidebarOpen, isSidebarExpandedMobile, setIsSidebarExpandedMobile, activeBoxId, setActiveBoxId, isAiChatOpen, emailListKeyboardFocusId, setEmailListKeyboardFocusId, isEmailListKeyboardActive, setIsEmailListKeyboardActive, sidebarKeyboardFocusId, setSidebarKeyboardFocusId, returnKeyboardFocusToSidebar, setSidebarHomeBoxId, collapsedGroups } = useMailUI();
     const { fetchContacts } = useContacts();
     const { isMobile } = useScreen();
     const { activeAccountId } = useAccount();
@@ -597,6 +598,14 @@ const LeftPanel = () => {
         return items;
     }, [aiFeaturesEnabled, aiLabelFolders, customFolders, localFolders, sidebarItems]);
 
+    // Left from the mail list always lands on Inbox, whichever mailbox is open.
+    useEffect(() => {
+        const inbox =
+            sidebarTravelItems.find((item) => normalizeTravelBoxName(item.boxName) === 'inbox') ||
+            sidebarTravelItems.find((item) => item.id.toLowerCase().includes('inbox'));
+        setSidebarHomeBoxId(inbox?.id ?? null);
+    }, [sidebarTravelItems, setSidebarHomeBoxId]);
+
     const travelItemsRef = useRef(sidebarTravelItems);
     const activeBoxIdRef = useRef(activeBoxId);
     const boxNameRef = useRef(boxName);
@@ -714,8 +723,13 @@ const LeftPanel = () => {
                 event.code === 'ArrowRight' ||
                 (event as KeyboardEvent & { keyCode?: number }).keyCode === 35;
             if (isGoToMailList) {
+                // MailBoxPage may have already handled this keypress (both listen on window) —
+                // handling it twice skips the first row.
+                if (event.defaultPrevented) return;
                 if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
                 if (activeModalsRef.current.length > 0 || isAiChatOpenRef.current) return;
+                // Settings page has no mail list — SettingsPage owns Right/End (field travel).
+                if (normalizeTravelBoxName(boxNameRef.current) === 'settings') return;
                 // Don't require the sidebar item to own DOM focus — browse highlight is visual only.
                 if (isActivelyTyping()) return;
 
@@ -730,26 +744,34 @@ const LeftPanel = () => {
                 const browsingList =
                     emailListKeyboardActiveRef.current || Boolean(emailListFocusIdRef.current);
                 const openMessageId = activeEmailMessageIdRef.current;
+                // Sidebar owns the highlight (or list browse not started) → enter the list first.
+                const fromSidebar =
+                    !isEmailDetailActionKeyboardActive() &&
+                    (Boolean(keyboardFocusIdRef.current) || !browsingList);
 
-                // Open email: MailBoxPage owns End/Right → detail action buttons.
-                // Do not stopPropagation — let MailBoxPage handle it.
-                if (openMessageId) {
+                // Already in the list with an email open: MailBoxPage owns End/Right →
+                // detail action buttons. Do not stopPropagation — let MailBoxPage handle it.
+                if (openMessageId && !fromSidebar) {
                     return;
                 }
 
-                let index = list.findIndex(
-                    (email: any) => emailRowId(email) === emailListFocusIdRef.current
-                );
-                if (index < 0 && activeEmailMessageIdRef.current) {
+                // From the sidebar, ignore any stale list highlight — start at the open email.
+                let index = fromSidebar
+                    ? -1
+                    : list.findIndex(
+                        (email: any) => emailRowId(email) === emailListFocusIdRef.current
+                    );
+                if (index < 0 && openMessageId) {
                     index = list.findIndex(
-                        (email: any) => emailRowId(email) === activeEmailMessageIdRef.current
+                        (email: any) => emailRowId(email) === openMessageId
                     );
                 }
 
-                // First jump from sidebar → first row. Later End/Right → next row on this page.
-                const targetIndex = browsingList
-                    ? Math.min((index < 0 ? 0 : index) + 1, list.length - 1)
-                    : 0;
+                // From sidebar → the open email's row (or the first row).
+                // Later End/Right in the list → next row on this page.
+                const targetIndex = fromSidebar
+                    ? (index < 0 ? 0 : index)
+                    : Math.min((index < 0 ? 0 : index) + 1, list.length - 1);
                 const nextId = emailRowId(list[targetIndex]);
                 if (!nextId) return;
 
@@ -771,11 +793,17 @@ const LeftPanel = () => {
             }
 
             if (isGoToSidebar) {
+                // MailBoxPage may have already handled this keypress (both listen on window).
+                // React flushes between listeners, so handling it again would jump
+                // actions → list → sidebar in one press.
+                if (event.defaultPrevented) return;
                 if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
                 // Keep this path very permissive — Home must work even if focus is in search.
                 if (isEmailDetailActionKeyboardActive()) {
                     event.preventDefault();
                     event.stopPropagation();
+                    // Step back through the buttons first; only the first button leaves to the list.
+                    if (focusPrevEmailDetailAction()) return;
                     clearEmailDetailActionKeyboardFocus();
                     const restoreId = activeEmailMessageIdRef.current;
                     if (restoreId) {

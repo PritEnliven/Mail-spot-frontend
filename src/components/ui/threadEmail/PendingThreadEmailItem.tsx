@@ -69,7 +69,7 @@ const PendingThreadEmailItem = ({ reply, index }: PendingThreadEmailItemProps) =
                                         <span className={`pending-status-badge${isFailed ? ' pending-status-badge--failed' : ''}`}>
                                             {isFailed
                                                 ? (reply.errorMessage || 'Send failed')
-                                                : 'Trying…'}
+                                                : 'Pending…'}
                                         </span>
                                     )}
                                 </div>
@@ -89,12 +89,12 @@ const PendingThreadEmailItem = ({ reply, index }: PendingThreadEmailItemProps) =
                                         ? formatDate(reply.sentAt, TimeFormat.CALENDAR_SEARCH)
                                         : formatDate(reply.sentAt, TimeFormat.EMAIL_DETAIL_DATE)
                                     }
-                                </span>
+                                </span>                           
                                 {(isPending || isFailed) && (
                                     <span className={`pending-status-badge${isFailed ? ' pending-status-badge--failed' : ''}`}>
                                         {isFailed
                                             ? (reply.errorMessage || 'Send failed')
-                                            : 'Trying…'}
+                                            : 'Pending…'}
                                     </span>
                                 )}
                             </div>

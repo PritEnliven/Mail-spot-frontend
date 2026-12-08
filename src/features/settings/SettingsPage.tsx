@@ -13,7 +13,7 @@ import { pageStyles, usePageStylesheet } from '@hooks/usePageStyleSheet';
 import plusIconHover from "@images/plus-icon-hover.svg";
 import plusIcon from "@images/plus-icon.svg";
 import { deleteRule, deleteSignature, getAllRules, getSettings, saveSettings } from '@services/settings/settingsService';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { SettingsSchema, type SettingPageFormValues, type Signature } from './settings.schema';
 
@@ -32,7 +32,7 @@ declare global {
 function SettingsPage() {
     usePageStylesheet([pageStyles.settingsCss]);
     const { setBoxName, setActiveEmailMessageId, setEmailDetailSelected } = useMailData();
-    const { openModal, setIsMailListOpen } = useMailUI();
+    const { openModal, setIsMailListOpen, activeModals, setSidebarKeyboardFocusId, returnKeyboardFocusToSidebar } = useMailUI();
     const { updateSettings } = useSettings();
     const { activeAccountId } = useAccount();
     const [signatures, setSignatures] = useState<Signature[]>([]);
@@ -138,6 +138,113 @@ function SettingsPage() {
         // Only refetch when the active mailbox changes — not when loader identities change.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeAccountId]);
+
+    // ─── Keyboard: Right / Left travel across the General Settings fields ───
+    // Order: Undo Send Period → Maximum page size → Recovery mail → Mark as read delay.
+    const generalFieldsRef = useRef<HTMLDivElement>(null);
+    const activeModalsRef = useRef(activeModals);
+    const returnToSidebarRef = useRef(returnKeyboardFocusToSidebar);
+    const setSidebarFocusRef = useRef(setSidebarKeyboardFocusId);
+    activeModalsRef.current = activeModals;
+    returnToSidebarRef.current = returnKeyboardFocusToSidebar;
+    setSidebarFocusRef.current = setSidebarKeyboardFocusId;
+
+    useEffect(() => {
+        const getFieldInputs = (): HTMLInputElement[] => {
+            const root = generalFieldsRef.current;
+            if (!root) return [];
+            return Array.from(root.querySelectorAll<HTMLElement>('[data-settings-nav-field]'))
+                .map((wrapper) => wrapper.querySelector<HTMLInputElement>('input'))
+                .filter((input): input is HTMLInputElement => Boolean(input));
+        };
+
+        const isTextInput = (el: HTMLInputElement) =>
+            el.id === 'recoveryEmail';
+
+        const isTypingOutsideFields = (el: Element | null) => {
+            if (!(el instanceof HTMLElement)) return false;
+            if (el.isContentEditable) return true;
+            return Boolean(el.closest('input, textarea, select, [contenteditable="true"], .ck-editor, .ck-content'));
+        };
+
+        const focusField = (input: HTMLInputElement) => {
+            input.focus();
+            if (isTextInput(input)) {
+                const end = input.value.length;
+                input.setSelectionRange(end, end);
+            }
+            input.closest('[data-settings-nav-field]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        };
+
+        const onKeyDown = (event: KeyboardEvent) => {
+            const isRight = event.key === 'ArrowRight' || event.key === 'Right';
+            const isLeft = event.key === 'ArrowLeft' || event.key === 'Left';
+            const isEnter = event.key === 'Enter';
+            if (!isRight && !isLeft && !isEnter) return;
+            if (event.defaultPrevented) return;
+            if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+            if (activeModalsRef.current.length > 0) return;
+            // An open dropdown menu keeps its own keys (Enter picks the option).
+            if (document.querySelector('.react-select__menu')) return;
+
+            const inputs = getFieldInputs();
+            if (inputs.length === 0) return;
+
+            const active = document.activeElement;
+            const index = inputs.findIndex((input) => input === active);
+
+            // Enter on a field (dropdown closed) → Save, same as clicking the button.
+            if (isEnter) {
+                if (index < 0 || event.repeat) return;
+                event.preventDefault(); // also stops the Recovery mail <form> from submitting/reloading
+                event.stopPropagation();
+                document
+                    .querySelector<HTMLButtonElement>('.setting-footer-btn button')
+                    ?.click();
+                return;
+            }
+
+            // Text field: arrows move the caret; only leave the field at its edges.
+            if (index >= 0 && isTextInput(inputs[index])) {
+                const input = inputs[index];
+                const { selectionStart, selectionEnd, value } = input;
+                if (selectionStart !== selectionEnd) return;
+                if (isRight && selectionEnd !== value.length) return;
+                if (isLeft && selectionStart !== 0) return;
+            }
+
+            if (isRight) {
+                if (index < 0) {
+                    // Enter the fields from the sidebar / page — not from another input or editor.
+                    if (isTypingOutsideFields(active)) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setSidebarFocusRef.current(null);
+                    focusField(inputs[0]);
+                    return;
+                }
+                event.preventDefault();
+                event.stopPropagation();
+                if (index < inputs.length - 1) focusField(inputs[index + 1]);
+                return;
+            }
+
+            // Left
+            if (index < 0) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (index > 0) {
+                focusField(inputs[index - 1]);
+            } else {
+                // First field → back to the sidebar browse highlight.
+                inputs[index].blur();
+                returnToSidebarRef.current();
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown, true);
+        return () => window.removeEventListener('keydown', onKeyDown, true);
+    }, []);
 
     async function resetSignatureSettings() {
         const response = await getSettings();
@@ -317,11 +424,11 @@ function SettingsPage() {
                     <h2 className="box-title">General Settings</h2>
                 </div>
                 <div className="setting-features setting-features-select-2">
-                    <div className="row m-0">
+                    <div className="row m-0" ref={generalFieldsRef}>
                         <div className="col-lg-3 col-md-4">
                             <div className="form-group form-row ">
                                 <label className="control-label">Undo Send Period</label>
-                                <div className="input-control">
+                                <div className="input-control" data-settings-nav-field>
                                     <Controller
                                         name="undoSendPeriod"
                                         control={control}
@@ -348,7 +455,7 @@ function SettingsPage() {
                         <div className="col-lg-3 col-md-4">
                             <div className="form-group form-row ">
                                 <label className="control-label">Maximum page size</label>
-                                <div className="input-control">
+                                <div className="input-control" data-settings-nav-field>
                                     <Controller
                                         name="maximumPageSize"
                                         control={control}
@@ -377,7 +484,7 @@ function SettingsPage() {
                             <form id="generalSettingsForm">
                                 <div className="form-group form-row ">
                                     <label className="control-label">Recovery mail</label>
-                                    <div className="input-control">
+                                    <div className="input-control" data-settings-nav-field>
                                         <Controller
                                             name="recoveryEmail" control={control}
                                             render={({ field }) => (
@@ -418,7 +525,7 @@ function SettingsPage() {
                         <div className="col-lg-3 col-md-4">
                             <div className="form-group form-row ">
                                 <label className="control-label">Mark as read delay</label>
-                                <div className="input-control">
+                                <div className="input-control" data-settings-nav-field>
                                     <Controller
                                         name="markAsReadDelay"
                                         control={control}

@@ -2,7 +2,7 @@ import type { Email } from '@models/Email';
 import type { ModalClosePayload } from '@models/ModalClosePayload';
 import type { ModalType } from '@models/ModalType';
 import { useScreen } from '@context/ScreenContext';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 interface ToolbarState {
     showBack: boolean;
@@ -68,8 +68,10 @@ interface MailUIType {
     /** Browse highlight in the left sidebar (Home returns here from the mail list). */
     sidebarKeyboardFocusId: string | null;
     setSidebarKeyboardFocusId: (boxId: string | null) => void;
-    /** Leave mail-list keyboard mode and hover the active sidebar mailbox. */
+    /** Leave mail-list keyboard mode and hover Inbox in the sidebar. */
     returnKeyboardFocusToSidebar: () => void;
+    /** LeftPanel registers the Inbox item id so Left always lands on Inbox. */
+    setSidebarHomeBoxId: (boxId: string | null) => void;
     activeBoxId: string;
     setActiveBoxId: (boxId: string) => void;
     collapsedGroups: Set<string>;
@@ -115,8 +117,14 @@ export const MailUIProvider = ({ children, emails, selectedEmails, activeEmailMe
     const [activeBoxId, setActiveBoxId] = useState<string>('box-li-0');
     const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => new Set());
 
+    // Inbox item id from LeftPanel — Left from the mail list always returns here.
+    const sidebarHomeBoxIdRef = useRef<string | null>(null);
+    const setSidebarHomeBoxId = useCallback((boxId: string | null) => {
+        sidebarHomeBoxIdRef.current = boxId;
+    }, []);
+
     const returnKeyboardFocusToSidebar = useCallback(() => {
-        const boxId = activeBoxId || null;
+        const boxId = sidebarHomeBoxIdRef.current || activeBoxId || null;
         setEmailListKeyboardFocusId(null);
         setIsEmailListKeyboardActive(false);
         // Clear first so React always commits a visible hover when re-applying the same id.
@@ -328,6 +336,7 @@ export const MailUIProvider = ({ children, emails, selectedEmails, activeEmailMe
         sidebarKeyboardFocusId,
         setSidebarKeyboardFocusId,
         returnKeyboardFocusToSidebar,
+        setSidebarHomeBoxId,
         activeBoxId,
         setActiveBoxId,
         collapsedGroups,

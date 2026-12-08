@@ -593,7 +593,7 @@ const AdminSettings = () => {
                                 </div>
                             </div>
                             <div className={`d-flex align-items-center justify-content-between mb-3 ${settingPayLoad?.isAdmin ? 'd-none' : ''}`}>
-                                <span className="fs-12-commom">Status (Active/InActive)</span>
+                                <span className="fs-12-commom">Status (Active/Inactive)</span>
                                 <div className="switch-toggale d-flex align-items-center justify-content-center">
                                     <Controller
                                         name="status"
