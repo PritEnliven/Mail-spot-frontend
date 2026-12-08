@@ -665,6 +665,16 @@ const MailBoxPage = () => {
         };
 
         const onKeyDown = (event: KeyboardEvent) => {
+            if (verifyBoxName(currentBoxRef.current, 'calendar')) return;
+            if (
+                event.target instanceof Element &&
+                event.target.closest(
+                    '.Calendar-main, #calendar, .fc, .calendar-mobile-header, #calendarViewDropdownSection, #calendarViewDropdownSectionMobile, .flatpickr-calendar'
+                )
+            ) {
+                return;
+            }
+
             const key = event.key;
             const code = event.code;
             const keyCode = (event as KeyboardEvent & { keyCode?: number }).keyCode;

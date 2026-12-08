@@ -30,7 +30,9 @@ function CalendarPage() {
         sidebarCalendarRef,
         setCalendarTitle,
         calendarTitle,
+        calendarView,
         setCalendarView,
+        viewAnchorDateRef,
         getAllEventList,
         calendars,
         fetchCalendars,
@@ -256,14 +258,17 @@ function CalendarPage() {
             titleRef.current.textContent = title
         }
         setCalendarTitle(title)
-        setCalendarView(info.view.type as CalendarView)
+        viewAnchorDateRef.current = info.view.calendar.getDate()
+
+        const reported = info.view.type as CalendarView
+        setCalendarView(reported)
 
         const start = info.view.activeStart?.toISOString() || ''
         const end = info.view.activeEnd?.toISOString() || ''
         setCurrentDateRange({ start, end })
         getAllEventList(info.view.calendar)
         setIsCalendarReady(true)
-    }, [getAllEventList, setCalendarTitle, setCalendarView])
+    }, [getAllEventList, setCalendarTitle, setCalendarView, viewAnchorDateRef])
 
     const handleSidebarDatesSet = useCallback((info: DatesSetArg) => {
         if (titleRef.current) {
@@ -331,12 +336,24 @@ function CalendarPage() {
         openModal('calendarEvent', info)
     }, [calendars, openModal, sidebarCalendarRef])
 
+    // Keep handlers in refs so FullCalendar options stay stable. A new options
+    // object on every render was resetting Week/Month/Day and the left month grid.
+    const handleDatesSetRef = useRef(handleDatesSet)
+    const handleSelectRef = useRef(handleSelect)
+    const handleEventClickRef = useRef(handleEventClick)
+    const handleDateClickRef = useRef(handleDateClick)
+    handleDatesSetRef.current = handleDatesSet
+    handleSelectRef.current = handleSelect
+    handleEventClickRef.current = handleEventClick
+    handleDateClickRef.current = handleDateClick
+
     const mainCalendarConfig = useMemo(() => createMainCalendarConfig({
-        onDatesSet: handleDatesSet,
-        onSelect: handleSelect,
-        onEventClick: handleEventClick,
-        onDateClick: handleDateClick,
-    }), [handleDatesSet, handleSelect, handleEventClick, handleDateClick])
+        onDatesSet: (arg) => handleDatesSetRef.current(arg),
+        onSelect: (arg) => handleSelectRef.current(arg),
+        onEventClick: (arg) => handleEventClickRef.current(arg),
+        onDateClick: (info) => handleDateClickRef.current?.(info),
+        initialView: calendarView,
+    }), [calendarView])
 
     const sidebarCalendarConfig = useMemo(
         () => createSidebarCalendarConfig(handleSidebarDatesSet),
@@ -449,8 +466,11 @@ function CalendarPage() {
                             }}
                         >
                             <FullCalendar
+                                key={calendarView}
                                 ref={mainCalendarRef}
                                 {...mainCalendarConfig}
+                                initialView={calendarView}
+                                initialDate={viewAnchorDateRef.current}
                             />
                         </div>
                         {isCalendarAllSearchActive && (

@@ -152,22 +152,58 @@ function buildRecurrencePayload(
     return JSON.stringify(standardRecurrence);
 }
 
+function resolveEventColor(ev: any): string {
+    return (
+        ev.backgroundColor ||
+        ev.eventColor ||
+        ev.extendedProps?.eventColor ||
+        ev.extendedProps?.calendarColor ||
+        ev.calendarColor ||
+        '#0097ef'
+    );
+}
+
+function isAllDayEvent(ev: any): boolean {
+    // Tenant APIs often send `fullDay`; personal may send `allDay`.
+    return !!(
+        ev.allDay ??
+        ev.fullDay ??
+        ev.extendedProps?.allDay ??
+        ev.extendedProps?.fullDay
+    );
+}
+
 function formatCalendarEvents(events: any[] = []) {
     if (!Array.isArray(events)) return [];
 
     return events.map(ev => {
-
+        const color = resolveEventColor(ev);
+        const allDay = isAllDayEvent(ev);
         const isRecurring = !!ev.rrule || !!ev.extendedProps?.recurrence;
 
-        // DO NOT TOUCH RECURRING EVENTS except date formatting
+        // DO NOT TOUCH RECURRING EVENTS except date formatting + color/allDay
         if (isRecurring) {
-            const startISO = formatDate(ev.start, TimeFormat.YYYYMMDD) || formatDate(ev.extendedProps?.startDate, TimeFormat.YYYYMMDD);
-            const endISO = formatDate(ev.end, TimeFormat.YYYYMMDD) || formatDate(ev.extendedProps?.endDate, TimeFormat.YYYYMMDD) || startISO;
-            if (!startISO) return ev;
+            const startISO =
+                formatDate(ev.start, TimeFormat.YYYYMMDD) ||
+                formatDate(ev.extendedProps?.startDate, TimeFormat.YYYYMMDD) ||
+                formatDate(ev.startDate, TimeFormat.YYYYMMDD);
+            const endISO =
+                formatDate(ev.end, TimeFormat.YYYYMMDD) ||
+                formatDate(ev.extendedProps?.endDate, TimeFormat.YYYYMMDD) ||
+                formatDate(ev.endDate, TimeFormat.YYYYMMDD) ||
+                startISO;
+            if (!startISO) {
+                return {
+                    ...ev,
+                    allDay,
+                    backgroundColor: color,
+                    borderColor: color,
+                };
+            }
 
             // For all-day recurring events, ensure end is next day (exclusive)
             let finalEnd = endISO;
-            if (ev.allDay) {
+            if (allDay) {
                 const normalized = normalizeAllDayEvent(String(startISO), String(endISO));
                 if (normalized) {
                     finalEnd = normalized.end;
@@ -176,6 +212,9 @@ function formatCalendarEvents(events: any[] = []) {
 
             return {
                 ...ev,
+                allDay,
+                backgroundColor: color,
+                borderColor: color,
                 start: startISO,
                 end: finalEnd
             };
@@ -187,46 +226,82 @@ function formatCalendarEvents(events: any[] = []) {
 
         const startISO =
             formatDate(ev.start, TimeFormat.YYYYMMDD) ||
-            formatDate(ev.extendedProps?.startDate, TimeFormat.YYYYMMDD);
+            formatDate(ev.extendedProps?.startDate, TimeFormat.YYYYMMDD) ||
+            formatDate(ev.startDate, TimeFormat.YYYYMMDD);
 
         const endISO =
             formatDate(ev.extendedProps?.endDate, TimeFormat.YYYYMMDD) ||
+            formatDate(ev.endDate, TimeFormat.YYYYMMDD) ||
             formatDate(ev.end, TimeFormat.YYYYMMDD) ||
             startISO;
 
-        if (!startISO) return ev;
+        if (!startISO) {
+            return {
+                ...ev,
+                allDay,
+                backgroundColor: color,
+                borderColor: color,
+            };
+        }
 
-        if (ev.allDay) {
-            const normalized = normalizeAllDayEvent(
-                ev.extendedProps?.startDate || ev.start,
-                ev.extendedProps?.endDate || ev.end
-            );
+        if (allDay) {
+            // Prefer already-normalized YYYY-MM-DD; fall back to raw API dates.
+            const normalized =
+                normalizeAllDayEvent(String(startISO), String(endISO)) ||
+                normalizeAllDayEvent(
+                    ev.extendedProps?.startDate || ev.start,
+                    ev.extendedProps?.endDate || ev.end
+                );
 
-            if (!normalized) return ev;
+            if (!normalized) {
+                return {
+                    ...ev,
+                    allDay: true,
+                    backgroundColor: color,
+                    borderColor: color,
+                    start: startISO,
+                    end: endISO || startISO,
+                };
+            }
 
             return {
                 ...ev,
+                allDay: true,
+                backgroundColor: color,
+                borderColor: color,
                 start: normalized.start,
                 end: normalized.end
             };
         }
 
-        const startTime = ev.extendedProps?.startTime || "00:00";
-        const endTime = ev.extendedProps?.endTime || "23:59";
+        const rawStartTime = ev.extendedProps?.startTime || ev.startTime || "00:00";
+        const rawEndTime = ev.extendedProps?.endTime || ev.endTime || "23:59";
+        // Accept "HH:mm" or "HH:mm:ss"; strip seconds if present
+        const startTime = String(rawStartTime).slice(0, 5);
+        const endTime = String(rawEndTime).slice(0, 5);
+
+        const startMoment = moment(`${startISO}T${startTime}`, "YYYY-MM-DDTHH:mm", true);
+        const endMoment = moment(`${endISO}T${endTime}`, "YYYY-MM-DDTHH:mm", true);
+
+        // Invalid times → fall back to date-only so month view still paints the event
+        if (!startMoment.isValid() || !endMoment.isValid()) {
+            return {
+                ...ev,
+                allDay: false,
+                backgroundColor: color,
+                borderColor: color,
+                start: `${startISO}T${startTime}:00`,
+                end: `${endISO}T${endTime}:00`,
+            };
+        }
 
         return {
             ...ev,
-            start: moment(
-                `${startISO}T${startTime}`,
-                "YYYY-MM-DDTHH:mm",
-                true
-            ).toISOString(),
-
-            end: moment(
-                `${endISO}T${endTime}`,
-                "YYYY-MM-DDTHH:mm",
-                true
-            ).toISOString()
+            allDay: false,
+            backgroundColor: color,
+            borderColor: color,
+            start: startMoment.toISOString(),
+            end: endMoment.toISOString()
         };
     });
 }
@@ -234,18 +309,27 @@ function formatCalendarEvents(events: any[] = []) {
 function normalizeAllDayEvent(start: string, end?: string) {
     if (!start) return null;
 
-    const startDate = moment(start, "DD-MM-YYYY", true);
+    // Tenant/personal payloads may use DD-MM-YYYY, YYYY-MM-DD, or ISO datetimes
+    const startDate = moment(
+        start,
+        ["DD-MM-YYYY", "YYYY-MM-DD", moment.ISO_8601],
+        true
+    );
     if (!startDate.isValid()) return null;
 
     let endDate = end
-        ? moment(end, "DD-MM-YYYY", true)
+        ? moment(end, ["DD-MM-YYYY", "YYYY-MM-DD", moment.ISO_8601], true)
         : startDate.clone();
 
+    if (!endDate.isValid()) {
+        endDate = startDate.clone();
+    }
+
     if (endDate.isSame(startDate, 'day')) {
-        endDate = endDate.add(1, 'day');
+        endDate = endDate.clone().add(1, 'day');
     } else {
         // FullCalendar allDay end is exclusive
-        endDate = endDate.add(1, 'day');
+        endDate = endDate.clone().add(1, 'day');
     }
 
     return {

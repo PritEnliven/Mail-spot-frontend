@@ -43,6 +43,10 @@ interface CalendarContextType {
     setCalendarTitle: (title: string) => void
     calendarView: CalendarView
     setCalendarView: (view: CalendarView) => void
+    /** Latest desired view (survives mount races with FullCalendar initialView). */
+    calendarViewRef: React.RefObject<CalendarView>
+    /** Date to keep when remounting FullCalendar after a Week/Month/Day switch. */
+    viewAnchorDateRef: React.MutableRefObject<Date>
     selectedEvent: EventDetail | null
     setSelectedEvent: (event: EventDetail | null) => void
 
@@ -107,6 +111,22 @@ const sameIdSet = (a: string[], b: string[]): boolean => {
     return a.every((id) => setB.has(id))
 }
 
+// FullCalendar's rrule plugin only understands "mo", "tu"... Full names like "monday" crash it.
+const normalizeWeekdays = (list: CalendarEvent[]): CalendarEvent[] =>
+    list.map((event: any) => {
+        const days = event.rrule?.byweekday
+        if (!Array.isArray(days)) return event
+        return {
+            ...event,
+            rrule: {
+                ...event.rrule,
+                byweekday: days.map((day: any) =>
+                    typeof day === 'string' ? day.replace(/^(mo|tu|we|th|fr|sa|su)[a-z]*day$/i, '$1').toLowerCase() : day
+                ),
+            },
+        }
+    })
+
 export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     const { activeAccountId } = useAccount()
     const mainCalendarRef = useRef<FullCalendar | null>(null)
@@ -118,7 +138,13 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     const [calendarTitle, setCalendarTitle] = useState(() =>
         new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
     );
-    const [calendarView, setCalendarView] = useState<CalendarView>('dayGridMonth');
+    const [calendarView, setCalendarViewState] = useState<CalendarView>('dayGridMonth');
+    const calendarViewRef = useRef<CalendarView>('dayGridMonth')
+    const viewAnchorDateRef = useRef<Date>(new Date())
+    const setCalendarView = useCallback((view: CalendarView) => {
+        calendarViewRef.current = view
+        setCalendarViewState(view)
+    }, [])
     const [events, setEvents] = useState<CalendarEvent[]>([]);
     const [selectedEvent, setSelectedEvent] = useState<EventDetail | null>(null)
     const [calendarAllSearchedEvents, setCalendarAllSearchedEvents] = useState<CalendarEvent[] | Record<string, any[]>>([]);
@@ -197,13 +223,30 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
             if (accountIdAtStart !== getActiveAccountId()) return
 
             if (response.statusCode === 200) {
-                const formattedEvents = formatCalendarEvents(response.data)
+                // Tenant/personal payloads may be a bare array or nested under data.events / allEvents
+                const raw = response.data as any
+                const list: CalendarEvent[] = Array.isArray(raw)
+                    ? raw
+                    : Array.isArray(raw?.events)
+                        ? raw.events
+                        : Array.isArray(raw?.allEvents)
+                            ? raw.allEvents
+                            : []
+
+                const formattedEvents = normalizeWeekdays(formatCalendarEvents(list))
                 setEvents(formattedEvents)
 
                 const existingSources = api.getEventSources()
                 existingSources.forEach(source => source.remove())
 
-                api.addEventSource(formattedEvents)
+                if (formattedEvents.length > 0) {
+                    api.addEventSource(formattedEvents)
+                }
+
+                // Month dayGrid sometimes needs a size pass after sources change
+                requestAnimationFrame(() => {
+                    api.updateSize()
+                })
             } else {
                 setEvents([])
                 api.getEventSources().forEach((source) => source.remove())
@@ -284,7 +327,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         if (!api) return
         api.getEventSources().forEach((source) => source.remove())
         if (nextEvents.length > 0) {
-            api.addEventSource(nextEvents)
+            api.addEventSource(normalizeWeekdays(nextEvents))
         }
     }, [])
 
@@ -394,6 +437,18 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         }
     }, [])
 
+    const applyMainView = useCallback((view: CalendarView) => {
+        const api = mainCalendarRef.current?.getApi()
+        if (!api) return false
+        if (api.view.type !== view) {
+            api.changeView(view)
+        }
+        requestAnimationFrame(() => {
+            mainCalendarRef.current?.getApi()?.updateSize()
+        })
+        return true
+    }, [])
+
     const goPrev = useCallback(() => {
         if (isCalendarAllSearchActive) {
             exitCalendarAllSearch()
@@ -405,8 +460,10 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
 
         clearFocusDate()
 
+        const activeView = (mainApi.view.type as CalendarView) || calendarViewRef.current
+
         // Day view title shows month only, so navigate by month (same day-of-month)
-        if (calendarView === 'timeGridDay') {
+        if (activeView === 'timeGridDay') {
             const current = mainApi.getDate()
             const year = current.getFullYear()
             const month = current.getMonth() - 1
@@ -419,9 +476,8 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         }
 
         mainApi.prev()
-        // Sync sidebar to main's date instead of independent prev() (day vs month mismatch)
         sidebarApi?.gotoDate(mainApi.getDate())
-    }, [calendarView, isCalendarAllSearchActive, exitCalendarAllSearch])
+    }, [isCalendarAllSearchActive, exitCalendarAllSearch])
 
     const goNext = useCallback(() => {
         if (isCalendarAllSearchActive) {
@@ -434,7 +490,9 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
 
         clearFocusDate()
 
-        if (calendarView === 'timeGridDay') {
+        const activeView = (mainApi.view.type as CalendarView) || calendarViewRef.current
+
+        if (activeView === 'timeGridDay') {
             const current = mainApi.getDate()
             const year = current.getFullYear()
             const month = current.getMonth() + 1
@@ -448,38 +506,43 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
 
         mainApi.next()
         sidebarApi?.gotoDate(mainApi.getDate())
-    }, [calendarView, isCalendarAllSearchActive, exitCalendarAllSearch])
+    }, [isCalendarAllSearchActive, exitCalendarAllSearch])
 
     const goToday = useCallback(() => {
         if (isCalendarAllSearchActive) {
             exitCalendarAllSearch()
         }
 
-        mainCalendarRef.current?.getApi().today()
-        sidebarCalendarRef.current?.getApi().today()
-        mainCalendarRef.current?.getApi().changeView('dayGridMonth')
+        viewAnchorDateRef.current = new Date()
         setCalendarView('dayGridMonth')
+        mainCalendarRef.current?.getApi()?.today()
+        sidebarCalendarRef.current?.getApi()?.today()
+        applyMainView('dayGridMonth')
         document.querySelector('.Calendar-main #sidebar-calendar .subcalendar-day-box')?.classList.remove('subcalendar-day-box');
 
-        // Reset the last clicked date ref to avoid false double-click detection
         resetLastClickedDate()
-    }, [resetLastClickedDate, isCalendarAllSearchActive, exitCalendarAllSearch])
+    }, [resetLastClickedDate, isCalendarAllSearchActive, exitCalendarAllSearch, applyMainView, setCalendarView])
 
     const changeView = useCallback((view: CalendarView) => {
+        if (!view) return
         if (isCalendarAllSearchActive) {
             exitCalendarAllSearch()
         }
 
-        mainCalendarRef.current?.getApi().changeView(view)
-        setCalendarView(view)
+        const api = mainCalendarRef.current?.getApi()
+        if (api) {
+            viewAnchorDateRef.current = api.getDate()
+        }
 
-        // Remove subcalendar-day-box class if view is not day view
+        setCalendarView(view)
+        applyMainView(view)
+
         if (view !== 'timeGridDay') {
             document.querySelectorAll('.subcalendar-day-box').forEach(element => {
                 element.classList.remove('subcalendar-day-box');
             });
         }
-    }, [isCalendarAllSearchActive, exitCalendarAllSearch])
+    }, [isCalendarAllSearchActive, exitCalendarAllSearch, applyMainView, setCalendarView])
 
     const value: CalendarContextType = {
         mainCalendarRef,
@@ -494,6 +557,8 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         setCalendarTitle,
         calendarView,
         setCalendarView,
+        calendarViewRef,
+        viewAnchorDateRef,
         events,
         setEvents,
         getAllEventList,

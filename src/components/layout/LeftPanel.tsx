@@ -693,6 +693,17 @@ const LeftPanel = () => {
         };
 
         const onKeyDown = (event: KeyboardEvent) => {
+            // Calendar owns arrow keys (view dropdown, grid). Mailbox travel must not steal them.
+            if (normalizeTravelBoxName(boxNameRef.current) === 'calendar') return;
+            if (
+                event.target instanceof Element &&
+                event.target.closest(
+                    '.Calendar-main, #calendar, .fc, .calendar-mobile-header, #calendarViewDropdownSection, #calendarViewDropdownSectionMobile, .flatpickr-calendar'
+                )
+            ) {
+                return;
+            }
+
             const isPageKey = event.key === 'PageDown' || event.key === 'PageUp';
             const isArrowKey =
                 event.key === 'ArrowDown' ||

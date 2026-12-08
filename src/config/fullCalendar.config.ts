@@ -44,12 +44,14 @@ export function createMainCalendarConfig(params: {
     onSelect: (arg: DateSelectArg) => void
     onEventClick: (arg: EventClickArg) => void
     onDateClick?: (info: any) => void
+    /** Honors header Week/Month/Day selection if the calendar remounts. */
+    initialView?: 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay'
 }): CalendarOptions {
-    const { onDatesSet, onSelect, onEventClick, onDateClick } = params
+    const { onDatesSet, onSelect, onEventClick, onDateClick, initialView = 'dayGridMonth' } = params
 
     return {
         plugins,
-        initialView: 'dayGridMonth',
+        initialView,
         selectable: true,
         height: '100%',
         

@@ -245,10 +245,11 @@ const Tooltip = ({
     const triggerRef = useRef<HTMLElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
     const closeTimerRef = useRef<number | null>(null);
-    const [isOpen, setOpen] = useState(false);
-    // Design karte waqt true rakho (tooltip hamesha khula rahega). Kaam khatam hone par false kar do.
-    const KEEP_OPEN = true;
-    const open = KEEP_OPEN || isOpen;
+    const [open, setOpen] = useState(false);
+    // const [isOpen, setOpen] = useState(false);
+   
+    // const KEEP_OPEN = true;
+    // const open = KEEP_OPEN || isOpen;
     const [pos, setPos] = useState<Position | null>(null);
 
     const cancelClose = () => {

@@ -19,8 +19,25 @@
 .Calendar-main .fc-direction-ltr .fc-daygrid-event .fc-event-time { font-size: 12px; font-weight: 400; color: #717D84; line-height: normal; font-family: 'DM Sans'; margin: 0 6px 0 0; }
 .Calendar-main .fc-direction-ltr .fc-daygrid-event .fc-event-title { font-size: 12px; font-weight: 500; color: #212121; line-height: normal; font-family: 'DM Sans'; }
 .Calendar-main .fc-today-button { background-color: #fff; color: #212121; font-size: 13px; font-weight: 500; line-height: 9px; padding: 0; opacity: 1; cursor: pointer; box-shadow: none !important; height: 32px; min-width: 57px; display: flex; align-items: center; justify-content: center; }
-.Calendar-main .fc-event-main .fc-event-main-frame .fc-event-title { color: #ffffff !important; }
-.Calendar-main .fc-event-main .fc-event-main-frame .fc-event-time { color: #ffffff !important; }
+/* White text only on solid block/timegrid events — not month list-item/dot events */
+.Calendar-main .fc-h-event .fc-event-main .fc-event-main-frame .fc-event-title,
+.Calendar-main .fc-timegrid-event .fc-event-main .fc-event-main-frame .fc-event-title { color: #ffffff !important; }
+.Calendar-main .fc-h-event .fc-event-main .fc-event-main-frame .fc-event-time,
+.Calendar-main .fc-timegrid-event .fc-event-main .fc-event-main-frame .fc-event-time { color: #ffffff !important; }
+/* Month view: keep event chips visible even when FC omits end-segment classes */
+.Calendar-main .fc-dayGridMonth-view .fc-daygrid-event {
+  background-color: var(--fc-event-bg-color, #0097ef);
+  border-color: var(--fc-event-border-color, #0097ef);
+  color: #fff;
+}
+.Calendar-main .fc-dayGridMonth-view .fc-daygrid-dot-event {
+  background-color: transparent;
+  border-color: transparent;
+  color: #212121;
+}
+.Calendar-main .fc-dayGridMonth-view .fc-daygrid-dot-event .fc-event-title { color: #212121; }
+.Calendar-main .fc-dayGridMonth-view .fc-daygrid-block-event .fc-event-title,
+.Calendar-main .fc-dayGridMonth-view .fc-daygrid-block-event .fc-event-time { color: #fff !important; }
 .Calendar-main button.fc-prev-button.fc-button.fc-button-primary { padding: 0; background-color: #fff; border: 0; }
 .Calendar-main button.fc-next-button.fc-button.fc-button-primary { padding: 0; background-color: #fff; border: 0; }
 .Calendar-main .fc-icon-chevron-left, .Calendar-main .fc-icon-chevron-right { min-width: unset; display: flex; align-items: center; border: 0 !important; box-shadow: none !important; }
@@ -55,7 +72,19 @@
     .Calendar-main .mail-profile-dropdown .mail-profile-label, .mail-details-header.is-calendar-header .mail-profile-dropdown .mail-profile-label { margin-right: 0; }
 }
 .Calendar-main #calendar-main .btn-new.dropdown-toggle { padding: 5px 6px; }
-.Calendar-main #calendar .fc-daygrid-body { z-index: 0; display: flex; justify-content: end; }
+/* Month must stay `display: block` — `flex` breaks event harness layout so chips
+   never paint (week/day already override this to block). */
+.Calendar-main #calendar .fc-daygrid-body { z-index: 0; display: block; }
+.Calendar-main #calendar .fc-dayGridMonth-view .fc-daygrid-body { display: block; }
+.Calendar-main #calendar .fc-dayGridMonth-view .fc-daygrid-day-events {
+  min-height: 1.2em;
+  position: relative;
+  z-index: 2;
+}
+.Calendar-main #calendar .fc-dayGridMonth-view .fc-daygrid-event-harness {
+  position: relative;
+  z-index: 2;
+}
 .Calendar-main #calendar .fc-scrollgrid-sync-table { border-left: none !important; width: calc(100% - 24px) !important; }
 .Calendar-main #calendar .fc-daygrid-week-number:after { content: ""; width: calc(100% - -2px); background: #D0D9DE; height:1px; display: block; position: absolute; top:100%; }
 .Calendar-main #calendar .fc-daygrid-week-number { font-size: 13px; font-weight: 400; color: #717D84; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 0; min-width: 24px; position: absolute; left: -24px; z-index: 57; padding: 0 2px !important; }
@@ -204,7 +233,7 @@
 .Calendar-main .fc-theme-standard .fc-popover-header { border: 0; background-color: transparent; border-radius: 5px 5px 0 0; padding: 40px 16px 0 17px; margin-left: -1px; }
 .Calendar-main .fc-popover-title:before { content: ""; width: 4px; height: calc(100% - 9px); display: block; position: absolute; background-color: #0073B6; top: 50%; border-radius: 0 3px 3px 0; left: -17px; transform: translate(0, -50%); border-left: 1px solid #007FC8; }
 .Calendar-main .fc .fc-more-popover .fc-popover-body { width: 100%; padding: 0 16px 16px 16px; max-height: 200px; overflow: auto; margin-top: 8px; }
-.Calendar-main .fc-direction-ltr .fc-daygrid-block-event:not(.fc-event-end), .Calendar-main .fc-direction-rtl .fc-daygrid-block-event:not(.fc-event-start) { margin: 2px 0; background-color: transparent; color: #ffff; cursor: pointer; border-radius: 4px; padding: 3px !important; height: 20px; display: flex; align-items: center; }
+.Calendar-main .fc-direction-ltr .fc-daygrid-block-event:not(.fc-event-end), .Calendar-main .fc-direction-rtl .fc-daygrid-block-event:not(.fc-event-start) { margin: 2px 0; cursor: pointer; border-radius: 4px; padding: 3px !important; height: 20px; display: flex; align-items: center; }
 .Calendar-main .fc-more-popover .fc-direction-ltr .fc-daygrid-block-event:not(.fc-event-end), .Calendar-main .fc-more-popover .fc-direction-rtl .fc-daygrid-block-event:not(.fc-event-start) { height: 24px; }
 .Calendar-main .fc .fc-more-popover.fc-event { height: 24px !important; }
 .Calendar-main .fc-popover-body .fc-daygrid-event.fc-event-end, .Calendar-main .fc-popover-body .fc-direction-rtl .fc-daygrid-event.fc-event-start { padding: 4px !important; margin: 2px 0 !important; background-color: transparent; color: #ffff; cursor: pointer; border-radius: 4px; }

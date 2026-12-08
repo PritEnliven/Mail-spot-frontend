@@ -233,25 +233,25 @@ p {
   box-shadow: 0px 1px 3px 0px #0000001f;
 }
 
+.m-link.active:hover {
+  background-color: #ffffff;
+  border: 1px solid #bbc0c4;
+}
+
 .m-link:hover,
 .m-link.is-keyboard-focus {
   background-color: #e5e8ea;
   border: 1px solid #bbc0c4;
 }
 
-/* Keyboard (arrow-key) highlight looks exactly like mouse hover.
-   Selected tab also shows the hover background so the user can tell
-   the highlight is on the already-open mailbox. */
-.m-link.active:hover,
-.m-link.active.is-keyboard-focus {
-  background-color: #e5e8ea;
-  border: 1px solid #bbc0c4;
-  box-shadow: 0px 1px 3px 0px #0000001f;
+.m-link.is-keyboard-focus {
+  box-shadow: inset 3px 0 0 #0097ef;
 }
 
-.m-link:focus,
-.m-link:focus-visible {
-  outline: none;
+.m-link.active.is-keyboard-focus {
+  background-color: #e8f6fe;
+  border: 1px solid #0097ef;
+  box-shadow: inset 3px 0 0 #0097ef;
 }
 
 .m-link.active svg {

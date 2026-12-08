@@ -1421,6 +1421,7 @@ const Header = () => {
                         <Select2Wrapper
                             value={calendarView}
                             onChange={(value) => {
+                                if (!value) return;
                                 const view = value as CalendarView;
                                 setCalendarView(view);
                                 changeView(view);

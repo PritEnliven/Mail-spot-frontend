@@ -5136,11 +5136,12 @@ height: 30px;
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  border: 1px solid #d0d9de;
+  height: 30px;
+  border: 1px solid #BBC0C4;
   border-radius: 5px;
   background: #fff;
   overflow: hidden;
+  box-shadow: 0px 1px 3px 0px #0000001F inset;
 }
 
 .admin-outside-pagination__goto:focus-within {
@@ -5148,9 +5149,9 @@ height: 30px;
 }
 
 .admin-outside-pagination__goto-input {
-  width: 40px;
+  width: 32px;
   height: 100%;
-  padding: 0 4px 0 10px;
+  padding: 0 0px 0 10px;
   border: 0;
   outline: none;
   background: transparent;
@@ -5180,8 +5181,10 @@ height: 30px;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #717d84;
+  color: #212121;
   cursor: pointer;
+  
+
 }
 
 .admin-outside-pagination__goto-btn:not(:disabled):hover {
@@ -6069,17 +6072,16 @@ height: 30px;
   margin: 0;
   color: #717d84;
 }
-
 .admin-outside-expand__attachments {
-  margin: 0;
-  border-bottom: 0;
+  margin: 0 0 16px 0;
+  border-bottom: 1px solid #d0d9de;
 }
 
 .admin-outside-expand__attachments-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
+  margin: 0 0 10px 0;
   font-size: 13px;
   color: #212121;
 }
@@ -6095,7 +6097,8 @@ height: 30px;
 
 .admin-outside-expand .attachments-pdf-box.admin-outside-attachment-card {
   width: 180px;
-  margin: 0 16px 16px 0;
+  height: auto;
+  margin: 0 8px 16px 8px;
   border: 0;
   background: transparent;
   padding: 0;
@@ -6103,64 +6106,51 @@ height: 30px;
   cursor: default;
 }
 
+/* Preview box: image top se crop, halka outline */
 .admin-outside-expand .attachments-img-box {
   position: relative;
   width: 180px;
   height: 120px;
-  margin: 0;
+  margin: 0 0 10px 0;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #f5f5f5;
-  border-radius: 4px;
-  outline: 1px solid rgba(0, 0, 0, 0.08);
+  outline: 1px solid rgb(0 0 0 / 20%);
   outline-offset: -1px;
 }
 
 .admin-outside-expand .attachments-img-box-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center;
-  padding: 20px;
-  image-rendering: auto;
+  object-fit: cover;
+  object-position: top;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
 }
 
-/* Mockup: small download chip at bottom-left of the preview box (not full overlay). */
+/* Hover par poore preview par dark overlay, beech me download icon */
 .admin-outside-expand .attachments-pdf-download {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  width: auto;
-  height: auto;
+  width: 180px;
+  height: 120px;
+  background-color: #00000080;
+  display: none;
   position: absolute;
-  top: auto;
-  right: auto;
-  bottom: 8px;
-  left: 8px;
-  background: transparent;
-  z-index: 1;
+  top: 0;
+  left: 0;
+  align-items: center;
+  justify-content: center;
 }
 
 .admin-outside-expand .attachments-pdf-box:hover .attachments-pdf-download {
   display: flex;
 }
 
-.admin-outside-expand .attachments-pdf-download .single-icon {
-  width: 28px;
-  height: 28px;
-  padding: 5px;
-  border: 1px solid #bbc0c4;
-  border-radius: 5px;
-  background: #fff;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.12);
-}
-
+/* Naam aur size (neeche caption) */
 .admin-outside-attachment-card__caption {
   width: 180px;
   min-width: 0;
-  margin-top: 10px;
+  margin-top: 0;
   padding: 0 2px;
 }
 
@@ -6185,7 +6175,6 @@ height: 30px;
   line-height: 14px;
   color: #717d84;
 }
-
 /* Match mailbox ≤992 master/detail: users list OR emails, not cramped side-by-side */
 @media screen and (max-width: 992px) {
   .admin-outside-mail:not(.admin-outside-mail--external) .admin-outside-mail__users {
@@ -6940,94 +6929,43 @@ h6.admin-setting-section-title {
 
 
 
-/* "+N" trigger */
-:where(.detail-tip-recipients-trigger) {
-  border: 0;
-  padding: 0 4px;
-  background: transparent;
-  color: #0074bd;
-  text-decoration: underline;
-  cursor: pointer;
-}
+/* START:: External emails tooltip ui */
+.detail-tip-admin-outside-list {margin: 0;padding: 0;list-style: none;}
+.detail-tip-admin-outside-item {padding: 4px 0;overflow-wrap: anywhere;}
+.detail-tip-admin-outside-name {font-size:13px;font-weight:500;color:#212121;outline: 1px solid rgb(0 0 0 / 20%);outline-offset: -1px;background: #d4ebf9;border-radius: 5px;line-height: 14px;padding: 1px 5px;display: inline-block;}
+.detail-tip-admin-outside-email{font-size:12px;font-weight:500;color:#fff;display: block;}
+/* END:: External emails tooltip ui */
 
-/* Tooltip box */
-.detail-tip-recipients {
-  position: fixed;
-  z-index: 2000;
-  min-width: 220px;
-  max-width: 320px;
-  padding: 12px 0;
-  border-radius: 4px;
-  background: #212121;
-  color: #fff;
-  font-size: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
-}
-
-/* Arrow pointing at the trigger */
-.detail-tip-recipients::before {
-  content: "";
-  position: absolute;
-  left: var(--caret-left);
-  width: 13px;
-  height: 13px;
-  border-radius: 2px;
-  background: #212121;
-  transform: translateX(-50%) rotate(45deg);
-  z-index: -1;
-}
-
+/* START:: Details Tooltip */
+:where(.detail-tip-recipients-trigger) {border: 0;padding: 0 4px;background: transparent;color: #0074bd;text-decoration: underline;cursor: pointer;}
+.detail-tip-recipients {position: fixed;z-index: 2000;min-width: 220px;max-width: 400px;padding: 12px 0;border-radius: 4px;background: #212121;color: #fff;font-size: 12px;box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);}
+.detail-tip-recipients::before {content: "";position: absolute;left: var(--caret-left);width: 13px;height: 13px;border-radius: 2px;background: #212121;transform: translateX(-50%) rotate(45deg);z-index: -1;}
 .detail-tip-recipients-bottom::before { top: -3px; }
 .detail-tip-recipients-top::before { bottom: -3px; }
+.detail-tip-recipients-gradient {background:linear-gradient(180deg, #212121 60%, rgba(33, 33, 33, 0) 100%),linear-gradient(270deg, #212121 0%, #0073b6 100%);}
+.detail-tip-recipients-gradient.detail-tip-recipients-top::before {background: color-mix(in srgb, #212121 var(--caret-mix), #0073b6);}
+.detail-tip-recipients-label {background: #FFFFFF29;border-radius: 5px;font-size: 12px;line-height: 14px;font-weight: 500;padding: 1px 5px;margin-bottom: 8px;display: inline-block;}
+.detail-tip-scroll {max-height: 200px;padding: 0 12px;}
+.detail-tip-recipients .simplebar-scrollbar:before {background-color: #717D84 !important;opacity: 1 !important;}
+/* END:: Details Tooltip */
 
-/* Gradient variant: blue glow always at the bottom left */
-.detail-tip-recipients-gradient {
-  background:
-    linear-gradient(180deg, #212121 60%, rgba(33, 33, 33, 0) 100%),
-    linear-gradient(270deg, #212121 0%, #0073b6 100%);
+
+.admin-outside-table td.subject {
+  position: relative;
+  background: inherit; /* row ka jo bhi color ho, wahi cell ka */
 }
 
-/* Opens upwards: arrow takes the gradient color at its position */
-.detail-tip-recipients-gradient.detail-tip-recipients-top::before {
-  background: color-mix(in srgb, #212121 var(--caret-mix), #0073b6);
+.admin-outside-table td.subject::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100px;
+  height: 100%;
+  background: inherit; /* cell ka color (yaani row ka color) */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
+  pointer-events: none;
 }
 
-.detail-tip-recipients-label {
-  background: #FFFFFF29;
-  border-radius: 5px;
-  font-size: 12px;
-  line-height: 14px;
-  font-weight: 500;
-  padding: 1px 5px;
-}
 
-/* Scroll (SimpleBar): height yahan se, list par nahi */
-.detail-tip-scroll {
-  max-height: 200px;
-}
-
-.detail-tip-recipients-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.detail-tip-recipients-item {
-  padding: 4px 0;
-  overflow-wrap: anywhere;
-}
-
-.detail-tip-recipients-name,
-.detail-tip-recipients-email {
-  display: block;
-}
-
-.detail-tip-recipients-name {
-  font-weight: 600;
-}
-
-/* Scrollbar color */
-.detail-tip-recipients .simplebar-scrollbar:before {
-  background-color: #F5F5F5 !important;
-  opacity: 1 !important;
-}

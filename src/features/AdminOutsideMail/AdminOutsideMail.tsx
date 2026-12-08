@@ -1629,15 +1629,15 @@ const PartyCell = ({
                         >
                             {/* Yahan apna HTML rakho */}
                             <span className="detail-tip-recipients-label">Other recipients ({extraRecipients.length})</span>
-                            <ul className="detail-tip-recipients-list">
+                            <ul className="detail-tip-admin-outside-list">
                                 {extraRecipients.map((recipient, index) => {
                                     const recipientName = partyDisplayName(recipient);
                                     return (
-                                        <li key={`${recipient.email}-${index}`} className="detail-tip-recipients-item">
+                                        <li key={`${recipient.email}-${index}`} className="detail-tip-admin-outside-item">
                                             {recipientName && recipientName !== recipient.email && (
-                                                <span className="detail-tip-recipients-name">{recipientName}</span>
+                                                <span className="detail-tip-admin-outside-name">{recipientName}</span>
                                             )}
-                                            <span className="detail-tip-recipients-email">{recipient.email || recipientName}</span>
+                                            <span className="detail-tip-admin-outside-email">{recipient.email || recipientName}</span>
                                         </li>
                                     );
                                 })}
@@ -2702,11 +2702,12 @@ const AdminOutsideMail = ({ variant = 'outside' }: { variant?: MailVariant }) =>
                             onClick={handleGoToPage}
                             disabled={!canGoToPage}
                             aria-label="Go to page"
-                            title="Go to page"
                         >
-                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                                <path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="20" height="20" fill="white"/>
+                            <path d="M6 10H14M11 7L14 10L11 13" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#717D84"/>
                             </svg>
+
                         </button>
                     </div>
                 </div>

@@ -1029,6 +1029,7 @@ function CalendarHeader() {
             <Select2Wrapper
                 value={calendarView}
                 onChange={(value) => {
+                    if (!value) return;
                     changeView(value as CalendarView);
                 }}
                 options={CALENDAR_VIEW_OPTIONS}

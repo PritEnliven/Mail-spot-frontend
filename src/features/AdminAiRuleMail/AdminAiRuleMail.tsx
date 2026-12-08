@@ -917,6 +917,7 @@ const AdminAiRuleMail = () => {
                         </button>
                     </div>
                 )}
+
                 {view === 'groups' && (
                     <div className="admin-group-rule-sidebar-action">
                         <button type="button" className="btn-new admin-rule-create" onClick={() => setGroupModal('create')}>
@@ -924,6 +925,7 @@ const AdminAiRuleMail = () => {
                         </button>
                     </div>
                 )}
+
             </aside>
             <section className="admin-outside-mail__detail">
                 {!isDesktop && (
@@ -956,7 +958,7 @@ const AdminAiRuleMail = () => {
                                             defaultIcon={trashIcon}
                                             hoverIcon={trashIconHover}
                                             activeIcon=""
-                                            isActive={false}
+                                            isActive={false}            
                                             alt=""
                                             className="interactive-icon hover-image"
                                             renderAs="img"
