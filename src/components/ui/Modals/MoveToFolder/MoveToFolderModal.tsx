@@ -22,6 +22,7 @@ import sendIcon from "@images/send-icon.svg";
 import starredIcon from "@images/starred-icon.svg";
 import trashIcon from "@images/trash-icon.svg";
 import { verifyBoxName } from "@utils/emailUtil";
+import { isFlagBoxName } from "@utils/flagUtil";
 import { useState } from "react";
 import SimpleBar from "simplebar-react";
 
@@ -78,6 +79,9 @@ function MoveToFolderModal({ modalId, zIndex, onSelectFolder }: MoveToFolderModa
         .filter(
             (box: any) =>
                 box.value !== boxName &&
+                // Starred / Important are views, not folders you can move into.
+                !box.isVirtual &&
+                !isFlagBoxName(box.value) &&
                 !verifyBoxName(box.value, "draft") &&
                 !verifyBoxName(box.value, "scheduled")
         )

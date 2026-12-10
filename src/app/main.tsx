@@ -1,3 +1,6 @@
+// First: takes over a "Login as user" session handed to this tab before
+// any other module reads the stored session.
+import '@utils/userStorage';
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 

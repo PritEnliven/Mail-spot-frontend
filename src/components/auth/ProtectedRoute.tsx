@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { ApiInterceptor, isJwtExpired } from '@services/apiService';
+import { userStorage } from '@utils/userStorage';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -8,7 +9,7 @@ interface ProtectedRouteProps {
 
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const location = useLocation();
-  const token = localStorage.getItem('token');
+  const token = userStorage.getItem('token');
 
   if (!token || isJwtExpired(token)) {
     if (token) {
@@ -25,7 +26,7 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
 
   // If the user has not completed onboarding (org-invited users),
   // block access to the main app and redirect to the onboarding flow.
-  const onboardingRequired = localStorage.getItem('ms_onboarding_required') === 'true';
+  const onboardingRequired = userStorage.getItem('ms_onboarding_required') === 'true';
   if (onboardingRequired) {
     return <Navigate to="/register" replace state={{ from: location }} />;
   }

@@ -6,7 +6,6 @@ import { ATTACHMENT_SIZE_OPTIONS, attachmentSizeLabelToApiType } from "@constant
 import { useCalendar, type CalendarView } from "@context/CalendarContext";
 import { useScreen } from "@context/ScreenContext";
 import { useProfile } from "@context/userContext";
-import { AUTH_STORAGE_KEYS } from "@features/login/Login";
 import { useDebounce } from "@hooks/useDebounce";
 import { useProfileAccountSwipe } from "@hooks/useProfileAccountSwipe";
 import { useFilterEmailForm } from "@hooks/useFilterEmailForm";
@@ -55,6 +54,7 @@ import { useContacts, useMailData, useMailUI } from '../../../context/index';
 import { clearAccountSession } from "@context/AccountContext";
 import type { CreateRuleFormValues } from "./createRuleForm/CreateRuleForm.schema";
 import type { FilterEmailFormValues } from "./filterEmailForm.schema";
+import { clearUserSession } from '@utils/userStorage';
 const Flatpickr = lazy(() => import('react-flatpickr'));
 const SearchEmailRow = lazy(() => import("./SearchEmailRow"));
 const CalendarHeader = lazy(() => import("@components/ui/calendar/calendarHeader/CalendarHeader"));
@@ -206,14 +206,8 @@ const Header = () => {
             // proceed with logout even if API fails
         } finally {
             disconnectSocket();
-            AUTH_STORAGE_KEYS.forEach((key) => {
-                localStorage.removeItem(key);
-                sessionStorage.removeItem(key);
-            });
-            // Clear org workspace keys
-            localStorage.removeItem('ms_org_slug');
-            localStorage.removeItem('ms_onboarding_required');
-            localStorage.removeItem('ms_org_name');
+            // Token, profile and org workspace keys of this tab's session only
+            clearUserSession();
             clearAccountSession();
             navigate('/login');
         }

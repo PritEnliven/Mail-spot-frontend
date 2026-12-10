@@ -39,6 +39,7 @@ import { useSettings } from "@context/SettingsContext";
 import { useScreen } from '@context/ScreenContext';
 import { useComposeActionsOverflow } from '@hooks/useComposeActionsOverflow';
 import { useShortcutAction } from '@hooks/useShortcutAction';
+import { userStorage } from '@utils/userStorage';
 
 const extractBodyHtml = (html: string): string => {
     try {
@@ -413,7 +414,7 @@ const ReplyForwardComposer = ({ email, type, onClose, onEmailSent, onPendingRepl
                 const response: any = await sendReply(formData);
                 if (response.statusCode === 200) {
                     if (response.data?.status === 'pending') {
-                        const currentUserEmail = localStorage.getItem('email') || '';
+                        const currentUserEmail = userStorage.getItem('email') || '';
                         const bodyPreview = extractBodyHtml(data.body || '');
                         onPendingReply?.({
                             clientMessageId: response.data.clientMessageId ?? clientMessageId,

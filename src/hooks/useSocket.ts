@@ -16,6 +16,7 @@ import { DEFAULT_SORT_ORDER, type ArrangeBy, type SortOrder } from '@constants/a
 import { mergeIntoArrangedList } from '@utils/arrangeEmailUtil';
 import { dispatchOpenAccountReauth } from '@services/accounts/accountService';
 import { resolvePendingOutboundSend } from '@services/socket/pendingOutboundSend';
+import { getFlagBoxRole, isEmailStarred, type FlagBoxCounts, type FlagRole } from '@utils/flagUtil';
 
 export type OutboundSendFailedPayload = {
     clientMessageId?: string;
@@ -37,6 +38,27 @@ export type OutboundSendSentPayload = {
     threadId?: string;
     boxName?: string;
     accountId?: string;
+};
+
+/**
+ * After a star / important toggle: role, value, the emails the server changed and counts.
+ * Important changed in another mail client: role 'important', reason 'server-label-sync',
+ * counts only (no emails / value).
+ */
+export type FlagBoxUpdatedPayload = {
+    accountId?: string;
+    role?: FlagRole;
+    value?: boolean;
+    reason?: string;
+    emails?: Array<{
+        messageId: string;
+        threadId?: string;
+        uid?: number;
+        isStarred?: boolean;
+        isImportant?: boolean;
+        flags?: string[];
+    }>;
+    counts?: FlagBoxCounts;
 };
 
 type EventCallback = (...args: any[]) => void;
@@ -90,7 +112,15 @@ export const useMailSocket = () => {
         activeEmailMessageId,
         arrangeBy,
         sortOrder,
+        applyEmailFlag,
+        applyFlagBoxCounts,
+        deleteEmailState,
+        fetchEmails,
+        mailListPage,
     } = useMailData();
+    // Flag handlers read the latest context functions through one ref.
+    const flagDepsRef = useRef({ applyEmailFlag, applyFlagBoxCounts, deleteEmailState, fetchEmails, updateBoxCount, mailListPage });
+    flagDepsRef.current = { applyEmailFlag, applyFlagBoxCounts, deleteEmailState, fetchEmails, updateBoxCount, mailListPage };
     const emailsRef = useRef(emails);
     const boxNameRef = useRef(boxName);
     const setEmailsRef = useRef(setEmails);
@@ -359,12 +389,74 @@ export const useMailSocket = () => {
             if (data.accountId && data.accountId !== getActiveAccountId()) return;
             if (!data.messageId) return;
 
+            const existing = emailsRef.current.find((e) => e.messageId === data.messageId);
+
             if (typeof data.isSeen === 'boolean') {
                 updateEmailReadStateRef.current([data.messageId], data.isSeen);
+                // Flags arrive with isSeen when changed in another client (e.g. a star):
+                // still apply them, the server's list is authoritative.
+                if (!Array.isArray(data.flags)) return;
+            }
+
+            const { isSeen: _isSeen, ...rest } = data;
+            updateRef.current((typeof data.isSeen === 'boolean' ? rest : data) as Email);
+
+            // Recompute the star from flags.
+            if (!existing || !Array.isArray(data.flags)) return;
+            const wasStarred = isEmailStarred(existing);
+            const nowStarred = isEmailStarred({ flags: data.flags });
+            if (wasStarred === nowStarred) return;
+
+            const { updateBoxCount: bumpCount, deleteEmailState: removeRows } = flagDepsRef.current;
+            const isUnread = typeof data.isSeen === 'boolean' ? !data.isSeen : !existing.isSeen;
+            bumpCount('starred', isUnread ? (nowStarred ? 1 : -1) : 0, nowStarred ? 1 : -1);
+            if (!nowStarred && getFlagBoxRole(boxNameRef.current) === 'starred') {
+                removeRows([data.messageId], true);
+            }
+        };
+
+        const handleFlagBoxUpdated = (payload: FlagBoxUpdatedPayload) => {
+            console.log('handleFlagBoxUpdated', payload);
+            if (!payload) return;
+            if (payload.accountId && payload.accountId !== getActiveAccountId()) return;
+
+            const { applyEmailFlag: applyFlag, applyFlagBoxCounts: applyCounts, deleteEmailState: removeRows, fetchEmails: reload } = flagDepsRef.current;
+            applyCounts(payload.counts);
+
+            const role = payload.role === 'important' ? 'important' : payload.role === 'starred' ? 'starred' : null;
+            if (!role) return;
+            const viewRole = getFlagBoxRole(boxNameRef.current);
+
+            // Important changed in another mail client: no email list, reload the open view.
+            if (!Array.isArray(payload.emails)) {
+                if (payload.reason === 'server-label-sync' && viewRole === role) {
+                    void reload(1, boxNameRef.current);
+                }
                 return;
             }
 
-            updateRef.current(data as Email);
+            const values: Record<string, boolean> = {};
+            payload.emails.forEach((e) => {
+                if (!e?.messageId) return;
+                const value = role === 'starred'
+                    ? (typeof e.isStarred === 'boolean' ? e.isStarred : isEmailStarred(e))
+                    : (typeof e.isImportant === 'boolean' ? e.isImportant : payload.value);
+                if (typeof value === 'boolean') values[e.messageId] = value;
+            });
+            if (Object.keys(values).length === 0) return;
+            applyFlag(role, values);
+
+            // Other flag fields the server sent along (e.g. the full flags list).
+            payload.emails.forEach((e) => {
+                if (e?.messageId && Array.isArray(e.flags)) {
+                    updateRef.current({ messageId: e.messageId, flags: e.flags } as Email);
+                }
+            });
+
+            if (viewRole === role) {
+                const cleared = Object.keys(values).filter((id) => values[id] === false);
+                if (cleared.length) removeRows(cleared, true);
+            }
         };
 
         const handleEmailDeleted = (data: (Email | Email[]) | { accountId?: string; emails?: Email[] }) => {
@@ -418,6 +510,7 @@ export const useMailSocket = () => {
                 socket = s;
                 s.on('newEmail', handleNewEmail);
                 s.on('emailUpdated', handleEmailUpdated);
+                s.on('flagBoxUpdated', handleFlagBoxUpdated);
                 s.on('emailDeleted', handleEmailDeleted);
                 s.on('threadReply', handleThreadReply);
                 s.on('attachment:downloaded', handleAttachmentDownload);
@@ -435,6 +528,7 @@ export const useMailSocket = () => {
                 // Pass exact handler references so only THIS hook's listeners are removed
                 socket.off('newEmail', handleNewEmail);
                 socket.off('emailUpdated', handleEmailUpdated);
+                socket.off('flagBoxUpdated', handleFlagBoxUpdated);
                 socket.off('emailDeleted', handleEmailDeleted);
                 socket.off('threadReply', handleThreadReply);
                 socket.off('attachment:downloaded', handleAttachmentDownload);

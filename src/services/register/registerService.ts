@@ -1,5 +1,6 @@
 import { postData, getData } from '../apiService';
 import { completeOnboarding } from '../org/orgService';
+import { userStorage } from '@utils/userStorage';
 
 export interface BasicInformationPayload {
     name: string;
@@ -57,7 +58,7 @@ async function registerUser(payload: RegisterPayload) {
     try {
         // Org-invited users (onboardingRequired flag) must call complete-onboarding
         // instead of add-user. We detect this from localStorage.
-        const isOrgOnboarding = localStorage.getItem('ms_onboarding_required') === 'true';
+        const isOrgOnboarding = userStorage.getItem('ms_onboarding_required') === 'true';
         if (isOrgOnboarding) {
             return await completeOnboarding(payload);
         }

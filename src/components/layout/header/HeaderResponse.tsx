@@ -12,6 +12,7 @@ import { disconnectSocket } from "@services/socket/socket";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useContacts, useMailData } from '../../../context/index';
+import { userStorage } from '@utils/userStorage';
 
 const Header = () => {
     const navigate = useNavigate();
@@ -27,7 +28,7 @@ const Header = () => {
     }, []);
 
     const handleLogout = async () => {
-        const currentSocketId = localStorage.getItem('socketId') ?? socketId;
+        const currentSocketId = userStorage.getItem('socketId') ?? socketId;
         try {
             await logoutUser(currentSocketId);
         } catch {
@@ -74,8 +75,8 @@ const Header = () => {
         // Load profile data from localStorage on component mount
         // Prefer active mailbox email from session after account switch + reload.
         const storedActiveEmail = sessionStorage.getItem('activeAccountEmail');
-        const storedName = localStorage.getItem('username');
-        const storedEmail = localStorage.getItem('email');
+        const storedName = userStorage.getItem('username');
+        const storedEmail = userStorage.getItem('email');
 
         if (storedActiveEmail) {
             const isPrimaryLogin = storedEmail === storedActiveEmail;

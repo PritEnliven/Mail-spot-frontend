@@ -1,4 +1,5 @@
 import { postData } from '../apiService';
+import type { FlagBoxCounts } from '@utils/flagUtil';
 
 interface ReadUnreadEmailsPayload {
     messageIds: string[];
@@ -84,7 +85,38 @@ async function removeLabel(payload: MarkedAsLabelPayload) {
     }
 }
 
+/**
+ * Response data of /email/star and /email/important. Ids in failedMessageIds were
+ * refused by the server; status is 502 only when every email failed.
+ */
+export interface FlagToggleResult {
+    starred?: boolean;
+    important?: boolean;
+    updatedMessageIds?: string[];
+    failedMessageIds?: string[];
+    serverSynced?: boolean;
+    counts?: FlagBoxCounts;
+}
+
+async function starEmails(payload: { messageIds: string[]; starred: boolean }) {
+    try {
+        return await postData('email/star', payload);
+    } catch (error) {
+        return error;
+    }
+}
+
+async function markEmailsImportant(payload: { messageIds: string[]; important: boolean }) {
+    try {
+        return await postData('email/important', payload);
+    } catch (error) {
+        return error;
+    }
+}
+
 export {
+    starEmails,
+    markEmailsImportant,
     refreshMailBox,
     readUnreadEmails,
     deleteEmails,

@@ -1,0 +1,649 @@
+/* START:: Admin "Rule" tab */
+
+.admin-rules-table {
+  width: 100%;
+  min-width: 1100px; /* below this the table scrolls sideways and the actions stay pinned */
+  border-spacing: 0 4px;
+  table-layout: fixed;
+}
+.admin-rules-col-no { width: 56px; }
+.admin-rules-col-name { width: 18%; }
+.admin-rules-col-rule { width: 28%; }
+.admin-rules-col-members { width: 13%; }
+.admin-rules-col-actor { width: 11%; }
+.admin-rules-col-note { width: 13%; }
+.admin-rules-col-actions { width: 84px; }
+
+.admin-rules-table td { max-width: none; }
+
+.admin-rules-table tbody tr.admin-rule-row.is-inactive td { color: #717d84; }
+
+/* Rule name + Default badge */
+.admin-rule-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-rule-name__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.admin-rule-name__text:hover { color: #0073b6; }
+.admin-rule-badge {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #0073b6;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+/* Rule ⁞ Detected intent */
+.admin-rule-cell-trigger,
+.admin-rule-cell-trigger:hover {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  color: #212121;
+  text-decoration: none;
+  outline: none;
+  cursor: default;
+}
+.admin-rule-cell__rule { color: #212121; }
+.admin-rule-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.admin-rule-cell__rule,
+.admin-rule-cell__intent {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-rule-cell__intent {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #0073b6;
+  font-size: 13px;
+}
+.admin-rule-cell__intent-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-rule-cell__intent--failed { color: #b42318; }
+.admin-rule-sparkle { flex: 0 0 auto; font-size: 11px; }
+.admin-rule-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0073b6;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.admin-rule-link-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* Hover card: Rule pill + full text, then ✦ Detected intent pill + full text. */
+.detail-tip-recipients.admin-rule-tip {
+  width: 320px;
+  max-width: calc(100vw - 16px);
+}
+.admin-rule-tip .detail-tip-scroll { max-height: 280px; }
+.admin-rule-tip .detail-tip-section + .detail-tip-section { margin-top: 12px; }
+.admin-rule-tip .detail-tip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #ffffff29;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.admin-rule-tip,
+.admin-rule-tip .detail-tip-badge,
+.admin-rule-tip .detail-tip-text {
+  color: #fff;
+}
+.admin-rule-tip .detail-tip-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* Members */
+.admin-rule-members {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.admin-rule-members__first {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-rule-members__more {
+  flex: 0 0 auto;
+  color: #0073b6;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.admin-rule-members-pop__status { margin: 0; }
+.admin-rule-members-pop .detail-tip-admin-outside-list + .detail-tip-recipients-label { margin-top: 8px; }
+.admin-rule-members-pop__status { color: #fff; }
+
+/* Created by / Updated by */
+.admin-rule-actor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.admin-rule-actor__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-rule-actor__date,
+.admin-rule-muted {
+  color: #717d84;
+  font-size: 12px;
+}
+
+.admin-rule-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Row actions: always visible, pinned to the right edge of the table. */
+.admin-rules-table th:last-child,
+.admin-rules-table td.admin-rule-actions-cell {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+}
+.admin-rules-table th:last-child { background: #fff; }
+.admin-rules-table td.admin-rule-actions-cell {
+  overflow: visible;
+  text-align: right;
+  /* Soft edge so scrolled content doesn't look cut off under the pinned column. */
+  box-shadow: -8px 0 8px -8px rgba(0, 0, 0, 0.15);
+}
+.admin-rule-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #e5e8ea;
+}
+.admin-rule-actions .btn { padding: 4px; }
+
+/* Loading skeleton */
+.admin-rule-skeleton {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #eceff1 0%, #f7f8f9 50%, #eceff1 100%);
+  background-size: 200% 100%;
+  animation: admin-rule-shimmer 1.2s ease-in-out infinite;
+}
+.admin-rule-skeleton-row td { padding-top: 12px; padding-bottom: 12px; }
+@keyframes admin-rule-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.admin-rule-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 0;
+}
+.admin-rule-empty p { margin: 0; }
+
+/* Toolbar */
+.admin-rule-tab-count {
+  margin-left: 6px;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.admin-rules-sort { position: relative; }
+.admin-rules-sort__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 180px;
+}
+.admin-rules-sort__menu .dropdown-item.active {
+  background: #e5f1f8;
+  color: #0073b6;
+}
+.admin-rules-add { white-space: nowrap; }
+.admin-rules .admin-outside-mail__toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-rules-filter-menu { min-width: 360px; }
+
+/* Add / Edit form (matches the "Add Rule" design) */
+.admin-rule-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 16px 0;
+  /* Fixed to the screen height: the form scrolls inside instead of growing. */
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.admin-rule-form::-webkit-scrollbar { width: 6px; }
+.admin-rule-form::-webkit-scrollbar-thumb { background: #bbc0c4; border-radius: 3px; }
+.admin-rule-form { scrollbar-width: thin; scrollbar-color: #bbc0c4 transparent; }
+.admin-rule-form__status { margin: 0; padding: 16px 0; text-align: center; }
+.admin-rule-form__field {
+  position: relative;
+  margin: 0;
+}
+/* MailSpot .form-control is a 32px single line; let the textareas wrap. */
+.admin-rule-form .form-group textarea.form-control {
+  line-height: 18px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.admin-rule-form .form-group .form-control.admin-rule-form__rule {
+  min-height: 32px;
+  height: 32px;
+  max-height: 200px;
+  resize: none;
+  overflow: hidden;
+}
+.admin-rule-form .form-group .form-control.is-invalid { border-color: #d92d20; }
+.admin-rule-form__count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: #717d84;
+}
+.admin-rule-form__error {
+  margin: 0;
+  color: #d92d20;
+  font-size: 12px;
+}
+
+/* Detected intent: blue-to-cream gradient card, two lines, chevron to expand. */
+.admin-rule-intent-box {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 12px 12px 18px;
+  border: 1px solid #f3e3b5;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e6f3fc 0%, #f7f6f0 55%, #fdf4dc 100%);
+}
+.admin-rule-intent-box.is-error {
+  border-color: #f5c2bd;
+  background: #fdecea;
+}
+.admin-rule-intent-box__icon { flex: 0 0 auto; margin-top: 1px; }
+.admin-rule-intent-box__content { min-width: 0; flex: 1 1 auto; }
+.admin-rule-intent-box__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0073b6;
+}
+.admin-rule-intent-box__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #212121;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, rgba(0, 0, 0, 0.35) 100%);
+  mask-image: linear-gradient(180deg, #000 55%, rgba(0, 0, 0, 0.35) 100%);
+}
+.admin-rule-intent-box.is-expanded .admin-rule-intent-box__text {
+  display: block;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.admin-rule-intent-box.is-error .admin-rule-intent-box__text {
+  color: #b42318;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.admin-rule-intent-box__hint { margin: 4px 0 0; font-size: 12px; color: #717d84; }
+.admin-rule-intent-box__toggle {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #d9dee1;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.admin-rule-intent-box__toggle img { width: 12px; height: 12px; transition: transform 0.15s; }
+.admin-rule-intent-box.is-expanded .admin-rule-intent-box__toggle img { transform: rotate(180deg); }
+
+/* Checkbox (MailSpot .checkbox-custom) and radios (MailSpot .radio-wrapper) */
+.admin-rule-form__options,
+.admin-rule-form__radios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.admin-rule-form__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-rule-form__check-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #212121;
+  cursor: pointer;
+}
+.admin-rule-form__check-hint { font-weight: 400; color: #717d84; }
+.admin-rule-form .radio-wrapper { margin: 0; font-size: 13px; line-height: 20px; }
+
+/* MailSpot blue checkbox, as in the standard-hours dialog. */
+.admin-rule-form .blue.checkbox-custom label:after {
+  background-image: url(../images/checkbox-check-box-blue.svg) !important;
+}
+.admin-rule-form .blue.checkbox-custom input[type="checkbox"]:checked + label:before {
+  background-image: url(../images/chekbox-fram-icon-blue.svg);
+}
+
+/* Members: one MailSpot-style input (32px, inset shadow, blue focus ring) with a person icon. */
+.admin-rule-form .admin-group-rule-picker__box {
+  position: relative;
+  min-height: 32px;
+  padding: 2px 8px;
+  border: 1px solid #bbc0c4;
+  border-radius: 5px;
+  box-shadow: 0px 1px 3px 0px #0000001f inset;
+}
+.admin-rule-form .admin-group-rule-picker.has-leading-icon .admin-group-rule-picker__box {
+  padding-left: 32px;
+}
+.admin-rule-form .admin-group-rule-picker__box:focus-within {
+  border-color: #bbc0c4;
+  box-shadow: 0 0 0 3px #e3f2fb;
+}
+.admin-group-rule-picker__icon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+/* The inner input must not draw its own box or focus ring. */
+.admin-rule-form .form-group .admin-group-rule-picker__input.form-control,
+.admin-rule-form .form-group .admin-group-rule-picker__input.form-control:focus {
+  height: 26px;
+  line-height: 26px;
+  padding: 0;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 400;
+  color: #212121;
+}
+.admin-rule-form .admin-group-rule-picker__input::placeholder { color: #9aa4aa; }
+.admin-rule-form .admin-file-extension-combo__option { font-size: 13px; padding: 6px 12px; }
+.admin-rule-form .admin-group-rule-picker__detail { font-size: 12px; }
+
+.admin-rule-member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 200px;
+  margin: 4px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.admin-rule-member-list__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.admin-rule-member-list__item:nth-child(odd) { background: #f5f5f5; }
+.admin-rule-member-list__item:hover { background: #e5e8ea; }
+.admin-rule-member-list__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: #212121;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-rule-member-list__dot {
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9aa4aa;
+}
+.admin-rule-member-list__detail {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: #717d84;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-rule-member-list__remove {
+  display: flex;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  visibility: hidden;
+  cursor: pointer;
+}
+.admin-rule-member-list__remove img { width: 16px; height: 16px; }
+.admin-rule-member-list__item:hover .admin-rule-member-list__remove,
+.admin-rule-member-list__remove:focus-visible {
+  visibility: visible;
+}
+@media (hover: none) {
+  .admin-rule-member-list__remove { visibility: visible; }
+}
+
+/* Note with a lines icon */
+.admin-rule-form__note { position: relative; }
+.admin-rule-form__note-icon {
+  position: absolute;
+  left: 8px;
+  top: 7px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.admin-rule-form .form-group .form-control.admin-rule-form__note-input {
+  padding-left: 34px;
+  resize: vertical;
+}
+
+.admin-rule-form__footer {
+  /* Buttons stay visible at the bottom while the form scrolls. */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px -16px 0;
+  padding: 12px 16px 16px;
+  border-top: 1px solid #e5e8ea;
+  background: #fff;
+}
+/* The replace-default confirm reuses the footer layout but doesn't scroll. */
+.admin-rule-confirm .admin-rule-form__footer {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+/* Replace-default confirmation */
+.admin-rule-confirm__body { padding: 16px; }
+.admin-rule-confirm__text {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #212121;
+}
+
+.admin-rule-form__footer-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The History timeline styles live in history-timeline.css (shared component). */
+
+.admin-rule-form__applies-all {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #717d84;
+}
+
+.admin-rule-ellipsis {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Rule violations page */
+.admin-rule-violations__count {
+  margin-right: 12px;
+  font-size: 13px;
+  color: #717d84;
+  white-space: nowrap;
+}
+.admin-rule-violation-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.admin-rule-violation-group {
+  border-bottom: 1px solid #e5e8ea;
+}
+.admin-rule-violation-group.is-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 12px;
+}
+.admin-rule-violation-skeleton--head { width: 60%; height: 16px; }
+
+/* Rule header: a one-row table using the External emails header pills. */
+.admin-rule-violation-head {
+  table-layout: fixed;
+  border-bottom: 1px dashed #d3d8db;
+}
+.admin-rule-violation-head__col-name { width: 20%; }
+.admin-rule-violation-head__col-rule { width: 26%; }
+.admin-rule-violation-head__col-intent { width: 26%; }
+.admin-rule-violation-head__col-members { width: 13%; }
+.admin-rule-violation-head__col-note { width: auto; }
+/* Only the email table's header sticks; two sticky headers would stack. */
+.admin-outside-mail--external .admin-rule-violation-head thead th {
+  position: static;
+  padding-bottom: 6px;
+}
+/* The rule row is a plain white header row, not a striped / hoverable email row. */
+.admin-rule-violation-head tbody tr td,
+.admin-rule-violation-head tbody tr:hover td {
+  background: #fff;
+  max-width: none;
+}
+.admin-rule-violation-head td .admin-rule-cell-trigger,
+.admin-rule-violation-head td .admin-rule-cell__intent,
+.admin-rule-violation-head td .admin-rule-name {
+  max-width: 100%;
+  min-width: 0;
+}
+.admin-rule-violation-head__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+.admin-rule-violation-head__toggle:hover { background: #f1f3f4; }
+
+/* Email rows use the External emails table styles (admin-outside-table--external) as they are. */
+.admin-rule-violation-note {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #fff8e6;
+  font-size: 13px;
+  color: #8a5a00;
+}
+.admin-rule-violation-more {
+  padding: 8px 12px 12px;
+  text-align: center;
+}
+.admin-rule-violation-empty {
+  padding: 48px 16px;
+}
+
+/* END:: Admin "Rule" tab */

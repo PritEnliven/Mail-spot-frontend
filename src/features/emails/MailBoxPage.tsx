@@ -5,7 +5,8 @@ import { showError } from '@components/ui/toast/toastNotification';
 import { useScreen } from '@context/ScreenContext';
 import { useEmailAction } from '@hooks/useEmailAction';
 import { useSwipeGesture, type SwipeDirection } from '@hooks/useSwipeGesture';
-import { handleEmailDeletion, verifyBoxName } from '@utils/emailUtil';
+import { handleEmailDeletion, isLocalBoxName, verifyBoxName } from '@utils/emailUtil';
+import { useFlagAction } from '@hooks/useFlagAction';
 import { AI_SOURCES_BOX_TITLE, resolveEmailOpenBoxName } from '@utils/aiChatCitationUtil';
 import {
     activateFocusedEmailDetailAction,
@@ -82,6 +83,7 @@ const MailBoxPage = () => {
     } = useMailUI();
     const { settings } = useSettings();
     const { markAsRead, markAsUnread, deleteEmail } = useEmailAction();
+    const { setStarred } = useFlagAction();
     const { isDesktop } = useScreen();
     const currentActiveBox = boxName || '';
     const isDraftBox = boxName ? verifyBoxName(boxName, 'draft') : false;
@@ -476,6 +478,11 @@ const MailBoxPage = () => {
     });
 
     const isSchedule = boxName?.toLocaleLowerCase().includes('schedule');
+    // Scheduled items and local (DB-only) folders are not IMAP messages — no star there.
+    const canStarRows = !isSchedule && !isLocalBoxName(boxName);
+    const handleToggleStar = useCallback((messageId: string, starred: boolean) => {
+        void setStarred([messageId], starred);
+    }, [setStarred]);
 
     useEffect(() => {
         if (isSchedule && readUnreadFilter !== MAIL_ACTION.ALL) {
@@ -978,6 +985,7 @@ const MailBoxPage = () => {
                                                                     isKeyboardFocus={(email.messageId || email._id) === emailListKeyboardFocusId}
                                                                     boxName={''}
                                                                     onToggleSelection={() => undefined}
+                                                                    onToggleStar={canStarRows && !email.isLocalOnly ? handleToggleStar : undefined}
                                                                 />
                                                             )}
                                                         </Fragment>

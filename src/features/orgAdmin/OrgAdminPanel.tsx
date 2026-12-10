@@ -20,6 +20,7 @@ import {
 } from "@services/org/orgAdminService";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { userStorage } from '@utils/userStorage';
 
 const ModalDragHeader = ({
   title,
@@ -732,7 +733,7 @@ const OrgAdminPanel = () => {
     if (!isOrgAdmin) { navigate("/mail/INBOX", { replace: true }); }
   }, [isOrgAdmin, token, navigate]);
 
-  const currentUserId = localStorage.getItem("id");
+  const currentUserId = userStorage.getItem("id");
 
   const creatorUserId = useMemo(() => {
     const flagged = users.find((user) =>

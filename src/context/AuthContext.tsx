@@ -16,6 +16,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { userStorage } from '@utils/userStorage';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -84,14 +85,14 @@ const DEFAULT_STATE: AuthState = {
 };
 
 function readAuthFromStorage(): AuthState {
-  const token = localStorage.getItem('token');
+  const token = userStorage.getItem('token');
   if (!token) return DEFAULT_STATE;
 
   const payload = decodeJwt(token);
   // Hostname / env fallback wins over a stale localStorage slug
-  const orgSlug = getTenant() || localStorage.getItem('ms_org_slug');
-  const onboardingRequired = localStorage.getItem('ms_onboarding_required') === 'true';
-  const orgName = localStorage.getItem('ms_org_name');
+  const orgSlug = getTenant() || userStorage.getItem('ms_org_slug');
+  const onboardingRequired = userStorage.getItem('ms_onboarding_required') === 'true';
+  const orgName = userStorage.getItem('ms_org_name');
 
   return {
     token,
@@ -113,8 +114,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Personal hosts (enliven / localhost / bare LAN IP) must not keep a stale org slug
   useEffect(() => {
-    if (isPersonalHost() && localStorage.getItem('ms_org_slug')) {
-      localStorage.removeItem('ms_org_slug');
+    if (isPersonalHost() && userStorage.getItem('ms_org_slug')) {
+      userStorage.removeItem('ms_org_slug');
       setState(readAuthFromStorage());
     }
   }, []);
@@ -147,26 +148,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       orgName?: string | null;
     }) => {
       // Persist to localStorage
-      localStorage.setItem('token', token);
+      userStorage.setItem('token', token);
 
       // Persist explicit slug; if omitted, keep whatever getTenant() resolves
       const resolvedSlug = orgSlug || getTenant();
       if (resolvedSlug) {
-        localStorage.setItem('ms_org_slug', resolvedSlug);
+        userStorage.setItem('ms_org_slug', resolvedSlug);
       } else {
-        localStorage.removeItem('ms_org_slug');
+        userStorage.removeItem('ms_org_slug');
       }
 
       if (onboardingRequired) {
-        localStorage.setItem('ms_onboarding_required', 'true');
+        userStorage.setItem('ms_onboarding_required', 'true');
       } else {
-        localStorage.removeItem('ms_onboarding_required');
+        userStorage.removeItem('ms_onboarding_required');
       }
 
       if (orgName) {
-        localStorage.setItem('ms_org_name', orgName);
+        userStorage.setItem('ms_org_name', orgName);
       } else {
-        localStorage.removeItem('ms_org_name');
+        userStorage.removeItem('ms_org_name');
       }
 
       const payload = decodeJwt(token);
@@ -184,10 +185,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 
   const clearAuth = useCallback(() => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('ms_org_slug');
-    localStorage.removeItem('ms_onboarding_required');
-    localStorage.removeItem('ms_org_name');
+    userStorage.removeItem('token');
+    userStorage.removeItem('ms_org_slug');
+    userStorage.removeItem('ms_onboarding_required');
+    userStorage.removeItem('ms_org_name');
     setState(DEFAULT_STATE);
   }, []);
 

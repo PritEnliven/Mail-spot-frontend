@@ -1,4 +1,5 @@
-﻿import downloadIcon from "@images/arrow-down-tray-icon.svg";
+﻿import { userStorage } from '@utils/userStorage';
+import downloadIcon from "@images/arrow-down-tray-icon.svg";
 import { config } from "../../../config/config";
 import { useMemo } from "react";
 import pdfIcon from "@images/pdf-image.png";
@@ -67,7 +68,7 @@ const EmailDetailAttachmentPreview = ({
             .map((attachment) => {
                 const extension = attachment.filename.split('.').pop()?.toLowerCase();
                 const isImage = ["png", "jpg", "jpeg", "svg", "webp", "gif"].includes(extension || "");
-                const TOKEN = localStorage.getItem("token");
+                const TOKEN = userStorage.getItem("token");
                 const reloadStamp = Date.now();
                 const isPreviewReady = isImage && !!attachment.customFileName;
                 return {

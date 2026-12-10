@@ -15,6 +15,7 @@ import passwordShowIcon from "@images/password-show-icon-16.svg";
 import { registerOrg } from "@services/org/orgService";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { userStorage } from '@utils/userStorage';
 
 const RegisterOrgPage = () => {
   const navigate = useNavigate();
@@ -65,10 +66,10 @@ const RegisterOrgPage = () => {
           orgName: data.orgName,
         });
         // Store legacy keys used elsewhere in the app
-        localStorage.setItem("email", data.email);
-        localStorage.setItem("username", data.username);
-        localStorage.setItem("id", data.id);
-        localStorage.setItem("token", data.token);
+        userStorage.setItem("email", data.email);
+        userStorage.setItem("username", data.username);
+        userStorage.setItem("id", data.id);
+        userStorage.setItem("token", data.token);
 
         // A new admin still needs IMAP/SMTP. An existing individual account
         // already has those credentials and the password from this form, so

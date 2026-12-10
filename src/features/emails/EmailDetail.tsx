@@ -4,6 +4,7 @@ import CopyEmail from "@components/ui/email/CopyEmail";
 import EmailBody from "@components/ui/email/EmailBody";
 import EmailDetailAttachmentPreview from "@components/ui/email/EmailDetailAttachmentPreview";
 import EmailRecipientList from "@components/ui/email/EmailRecipientList";
+import { getDisplayReplyTo } from "@utils/replyToUtil";
 import EmailSendInformation from "@components/ui/email/EmailSendInformationRespon";
 import { showError, showOutboundSendFailedToast, showSuccess } from "@components/ui/toast/toastNotification";
 import { unlabelEmail } from "@services/aiService/aiLabelService";
@@ -583,6 +584,8 @@ const EmailDetail = ({ email }: Props) => {
         }
     }
 
+    const displayReplyTo = getDisplayReplyTo(email);
+
     return (
         <div className="email-detail-section">
             {/* Header */}
@@ -673,6 +676,21 @@ const EmailDetail = ({ email }: Props) => {
                                                 onVisibleCountChange={(visible, total) => setToVisibleInfo({ visible, total })}
                                                 trailingElement={showToToggle ? <ToggleChevronButton /> : null}
                                                 expanded={isCcBccExpanded}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Reply-To — whenever the email has one */}
+                                {isRootExpanded && displayReplyTo.length > 0 && (
+                                    <div className="mail-details-information-details-box d-flex align-items-start m-0" onClick={(e) => e.stopPropagation()}>
+                                        <span className="label-sm flex-shrink-0">Reply-To</span>
+                                        <div className="d-flex align-items-center flex-grow-1 tomail-list" style={{ minWidth: 0 }}>
+                                            <EmailRecipientList
+                                                emails={displayReplyTo}
+                                                searchTerm={highlightTerm}
+                                                showName
+                                                expanded
                                             />
                                         </div>
                                     </div>

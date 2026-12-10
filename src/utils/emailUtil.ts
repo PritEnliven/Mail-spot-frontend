@@ -9,6 +9,7 @@ import {
 } from "../constants/customFolder";
 import sidebarConfig from "../config/sidebar.config";
 import type { BoxCount } from "../context/MailDataContext";
+import { getFlagBoxRole } from "./flagUtil";
 
 interface ParsedEmailAddress {
     name: string;
@@ -438,7 +439,8 @@ function resolveSidebarItem(box: any, category: 'boxes' | 'customBoxes' | 'other
     let finalBoxObject: any = {
         id: matched?.id ?? key,
         boxName: box.value,
-        label: matched?.label ?? box.key,
+        // Virtual Starred / Important boxes carry their own display name.
+        label: (box.isVirtual && box.displayName) || (matched?.label ?? box.key),
         icon: matched?.originalIcon ?? inboxIcon,
         activeIcon: matched?.activeIcon ?? inboxIconActive,
         boxKey: box.key,
@@ -508,6 +510,22 @@ function ensureContactInOtherMenu(otherMenu: any[]): any[] {
     return ordered;
 }
 
+/**
+ * get-boxes lists Starred and Important right after Inbox; the sidebar shows
+ * Important just below Drafts instead. Left as-is when there is no Drafts box.
+ */
+const placeImportantAfterDrafts = (items: any[]): any[] => {
+    const importantIndex = items.findIndex((item) => getFlagBoxRole(item.boxName) === 'important');
+    if (importantIndex === -1) return items;
+
+    const rest = items.filter((_, index) => index !== importantIndex);
+    const draftsIndex = rest.findIndex((item) => verifyBoxName(item.boxName, 'draft'));
+    if (draftsIndex === -1) return items;
+
+    rest.splice(draftsIndex + 1, 0, items[importantIndex]);
+    return rest;
+};
+
 // Add this function in emailUtil.ts, after the existing resolveSidebarItem function
 const resolveAllSidebarItems = (
     boxes: any[],
@@ -517,7 +535,7 @@ const resolveAllSidebarItems = (
     localFolders: any[] = []
 ) => {
     return [
-        ...boxes.map((box) => resolveSidebarItem(box, 'boxes', boxCounts)),
+        ...placeImportantAfterDrafts(boxes.map((box) => resolveSidebarItem(box, 'boxes', boxCounts))),
         ...customBoxes.map((box) => resolveSidebarItem(box, 'customBoxes', boxCounts)),
         ...localFolders.map((box) => resolveSidebarItem(box, 'localFolders', boxCounts)),
         ...otherMenu.map((box) => resolveSidebarItem(box, 'otherMenu', boxCounts)),

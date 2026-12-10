@@ -2,6 +2,7 @@ import { clearAllToasts, showError, suppressAllToasts } from '@components/ui/toa
 import { toOrgAdminApiUrl } from '@utils/adminScope';
 import { getTenant, isPersonalHost } from '@utils/tenantUtil';
 import axios from 'axios';
+import { clearUserSession, userStorage } from '@utils/userStorage';
 
 // Network error notification throttling
 let lastNetworkErrorTime = 0;
@@ -89,6 +90,8 @@ const isMailboxScopedRequest = (url = '') => {
   return MAILBOX_SCOPED_PREFIXES.some((prefix) => normalized.startsWith(prefix));
 };
 
+console.log('91-------', import.meta.env.VITE_API_URL);
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   timeout: 120000, // Increased to 2 minutes for long-running operations
@@ -100,18 +103,18 @@ const api = axios.create({
 // API Interceptor Class
 const ApiInterceptor = {
   token: null as string | null,
-  socketId: localStorage.getItem('socketId'),
+  socketId: userStorage.getItem('socketId'),
 
   init() {
-    this.token = localStorage.getItem('token');
+    this.token = userStorage.getItem('token');
   },
 
   setToken(token: string | null) {
     this.token = token;
     if (token) {
-      localStorage.setItem('token', token);
+      userStorage.setItem('token', token);
     } else {
-      localStorage.removeItem('token');
+      userStorage.removeItem('token');
     }
   },
 
@@ -121,21 +124,13 @@ const ApiInterceptor = {
 
   clearToken() {
     this.token = null;
-    localStorage.removeItem('token');
+    userStorage.removeItem('token');
   },
 
   clearUserData() {
     this.token = null;
-    localStorage.removeItem('token');
-    localStorage.removeItem('socketId');
-    localStorage.removeItem('email');
-    localStorage.removeItem('username');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('id');
-    // Org workspace keys
-    localStorage.removeItem('ms_org_slug');
-    localStorage.removeItem('ms_onboarding_required');
-    localStorage.removeItem('ms_org_name');
+    // Token, profile and org workspace keys of this tab's session only
+    clearUserSession();
     sessionStorage.removeItem('activeAccountId');
     sessionStorage.removeItem('activeAccountEmail');
   },
@@ -211,7 +206,7 @@ ApiInterceptor.init();
 const attachOrgSlugHeader = (config: any) => {
   if (isPersonalHost()) return;
 
-  const orgSlug = getTenant() || localStorage.getItem('ms_org_slug');
+  const orgSlug = getTenant() || userStorage.getItem('ms_org_slug');
   if (!orgSlug) return;
   if (typeof config.headers?.set === 'function') {
     config.headers.set('X-Org-Slug', orgSlug);
@@ -232,7 +227,7 @@ api.interceptors.request.use(
     // Admin APIs (including loginAdminAsUser) must use adminToken, not user token
     const token = isAdminApiRequest(url)
       ? localStorage.getItem('adminToken')                    
-      : localStorage.getItem('token');
+      : userStorage.getItem('token');
 
     if (isFormData && config.headers) {          
       if (typeof config.headers.delete === 'function') {    
@@ -340,7 +335,7 @@ api.interceptors.response.use(
     if (error.response.status === 403 && !isAuthFormRequest) {
       const token = isAdminApiRequest(url)
         ? localStorage.getItem('adminToken')
-        : localStorage.getItem('token');
+        : userStorage.getItem('token');
       const authMessage = getErrorMessage(error.response.data, '');
       const data = error.response.data;
       // Permission denials (calendar sharing etc.) are real 403s with a valid

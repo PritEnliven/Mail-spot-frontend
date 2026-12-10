@@ -20,6 +20,10 @@ interface RuleSearchSelectProps {
     onQueryChange: (value: string) => void;
     onSelect: (option: RuleSearchOption) => void;
     onRemove: (id: string) => void;
+    /** Don't draw the selected chips inside the box (the caller lists them). */
+    hideSelected?: boolean;
+    /** Icon shown at the start of the input. */
+    leadingIcon?: string;
 }
 
 const RuleSearchSelect = ({
@@ -33,6 +37,8 @@ const RuleSearchSelect = ({
     onQueryChange,
     onSelect,
     onRemove,
+    hideSelected = false,
+    leadingIcon,
 }: RuleSearchSelectProps) => {
     const rootRef = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
@@ -50,9 +56,10 @@ const RuleSearchSelect = ({
     const available = options.filter((option) => !selected.some((item) => item.id === option.id));
 
     return (
-        <div className="admin-group-rule-picker" ref={rootRef}>
+        <div className={`admin-group-rule-picker${leadingIcon ? ' has-leading-icon' : ''}`} ref={rootRef}>
             <div className="admin-group-rule-picker__box admin-file-extension-combo">
-                {selected.map((option) => (
+                {leadingIcon && <img src={leadingIcon} alt="" className="admin-group-rule-picker__icon" />}
+                {!hideSelected && selected.map((option) => (
                     <span key={option.id} className="input-tag admin-group-rule-chip">
                         {option.label}
                         <button

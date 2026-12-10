@@ -613,6 +613,44 @@ tr:has(+ tr .mail-message-list.mail-message-active) .mail-message-list {
   pointer-events: auto;
 }
 
+/* --- Row star (bottom-right). Sits above the hover overlay so it stays clickable. --- */
+.mail-row-star-btn {
+  position: absolute;
+  right: 9px;
+  bottom: 4px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.mail-row-star-btn:focus-visible {
+  outline: 2px solid #0097ef;
+  outline-offset: 1px;
+}
+.mail-row-star-btn__icon--hover {
+  display: none;
+}
+.mail-row-star-btn:hover .mail-row-star-btn__icon:not(.mail-row-star-btn__icon--hover) {
+  display: none;
+}
+.mail-row-star-btn:not(.is-starred):hover .mail-row-star-btn__icon--hover {
+  display: block;
+}
+.mail-row-star-btn.is-starred:hover .mail-row-star-btn__icon {
+  display: block;
+  opacity: 0.8;
+}
+.mail-message-list--summary-preparing .mail-row-star-btn {
+  visibility: hidden;
+}
+
 /* ============================================================
    4. APPLICATION FORM / MAIL DETAILS PANEL (right side, open mail view)
    ============================================================ */

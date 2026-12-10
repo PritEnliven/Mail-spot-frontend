@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { loginSchema, type LoginFormValues } from "./login.schema";
+import { userStorage } from '@utils/userStorage';
 
 export const AUTH_STORAGE_KEYS = ["email", "token", "username", "id"] as const;
 
@@ -117,9 +118,9 @@ const LoginPage = () => {
     try {
       // Org host → persist slug for X-Org-Slug; personal host → clear it
       if (isOrgLogin && effectiveSlug) {
-        localStorage.setItem("ms_org_slug", effectiveSlug);
+        userStorage.setItem("ms_org_slug", effectiveSlug);
       } else {
-        localStorage.removeItem("ms_org_slug");
+        userStorage.removeItem("ms_org_slug");
       }
 
       const response = await loginUser(data);
@@ -139,17 +140,14 @@ const LoginPage = () => {
           initialEmailSync,
         } = response.data;
 
-        // Clear both storages first
-        AUTH_STORAGE_KEYS.forEach((key) => {
-          localStorage.removeItem(key);
-          sessionStorage.removeItem(key);
-        });
+        // Clear this tab's previous session first
+        AUTH_STORAGE_KEYS.forEach((key) => userStorage.removeItem(key));
 
         // Store legacy keys
-        localStorage.setItem("email", email);
-        localStorage.setItem("token", token);
-        localStorage.setItem("username", username);
-        localStorage.setItem("id", id);
+        userStorage.setItem("email", email);
+        userStorage.setItem("token", token);
+        userStorage.setItem("username", username);
+        userStorage.setItem("id", id);
 
         const resolvedSlug =
           slug || (workspaceType === "org" ? effectiveSlug || null : null);
@@ -176,7 +174,7 @@ const LoginPage = () => {
           window.location.href = "/mail/INBOX";
         }
       } else {
-        if (!isOrgLogin) localStorage.removeItem("ms_org_slug");
+        if (!isOrgLogin) userStorage.removeItem("ms_org_slug");
         showError(
           sanitizeLoginError(
             response.data?.data?.error ||
@@ -186,7 +184,7 @@ const LoginPage = () => {
         );
       }
     } catch (error: any) {
-      if (!isOrgLogin) localStorage.removeItem("ms_org_slug");
+      if (!isOrgLogin) userStorage.removeItem("ms_org_slug");
       if (error?.isRateLimit) {
         showError(error.message || "Too many requests. Please try again later.");
       } else {

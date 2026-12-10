@@ -38,9 +38,16 @@ export interface Email {
     to: EmailAddress[];
     cc: EmailAddress[];
     bcc: EmailAddress[];
+    /** Reply-To header addresses. Empty or missing (older synced mail) when the header is absent. */
+    replyTo?: EmailAddress[];
     subject: string;
+    /** IMAP flags. Starred = includes '\\Flagged' (list rows carry no isStarred). */
     flags: string[];
     isSeen: boolean;
+    /** Always present on list rows (default false). */
+    isImportant?: boolean;
+    /** Only returned by get-single-email and flagBoxUpdated; list rows use flags. */
+    isStarred?: boolean;
     body: string;
     bodyText: string;
     threadCount: number;

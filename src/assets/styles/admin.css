@@ -1,7 +1,39 @@
-
 /* ================================================================
    FILE:: ADMIN PANEL STYLES
    ================================================================ */
+
+/* ==========================================================================
+   TABLE OF CONTENTS
+   01. FONTS AND BASE ELEMENTS
+   02. SIDEBAR, HEADER AND PROFILE MENU
+   03. FORM CONTROLS AND SELECT2
+   04. COLLAPSED SIDEBAR
+   05. SETTINGS PAGE AND OLD TOOLBAR
+   06. OLD SEARCH BAR, DATA TABLE AND AG GRID
+   07. GLOBAL SCROLLBAR, STATUS LABELS AND OLD PAGINATION
+   08. TOP SEARCH AND FILTERS
+   09. SEARCH FILTER FORM CONTROLS
+   10. MODAL, FILE UPLOAD, CHECKBOX AND RADIO
+   11. ADMIN LOGIN AND REGISTER PAGES
+   12. BOOTSTRAP TOOLTIP AND MOBILE MENU BUTTON
+   13. ADMIN MOBILE LAYOUT
+   14. ADMIN PAGES: COMMON LAYOUT
+   15. ADMIN TABLE (shared by all admin pages)
+   16. EXPANDED EMAIL PANEL, ATTACHMENTS AND EMAIL DIALOG
+   17. EXTERNAL EMAILS AND OUT-OF-HOURS EMAILS PAGES
+   18. USER MANAGEMENT PAGE
+   19. RULES PAGE
+   20. PINNED ACTIONS COLUMN (Rules and User Management)
+   21. RULE CELLS (Rules page and Rule violations headers)
+   22. RULE ADD / EDIT MODAL
+   23. RULE VIOLATIONS PAGE
+   24. STANDARD HOURS (Settings page and Out-of-hours)
+   25. DETAILS TOOLTIP
+   ========================================================================== */
+
+/* ==========================================================================
+   01. FONTS AND BASE ELEMENTS
+   ========================================================================== */
 
 /* latin-ext */
 @font-face {
@@ -65,6 +97,10 @@ p {
   line-height: 100%;
   margin: 0 0 15px 0;
 }
+
+/* ==========================================================================
+   02. SIDEBAR, HEADER AND PROFILE MENU
+   ========================================================================== */
 
 .left-side-bar-main {
   width: 200px;
@@ -551,6 +587,10 @@ span.mailspot-version-number {
 .dropdown-item:hover {
   background-color: #f0f7fb;
 }
+
+/* ==========================================================================
+   03. FORM CONTROLS AND SELECT2
+   ========================================================================== */
 
 /* --------- Form Start --------- */
 .form-group {
@@ -1309,6 +1349,10 @@ body
   width: 30px;
 }
 
+/* ==========================================================================
+   04. COLLAPSED SIDEBAR
+   ========================================================================== */
+
 /* START:: Collapsed Sidebar */
 
 .single-navbar-collapse-sec {
@@ -1535,6 +1579,10 @@ body
 }
 
 /* END:: Collapsed Sidebar */
+/* ==========================================================================
+   05. SETTINGS PAGE AND OLD TOOLBAR
+   ========================================================================== */
+
 .row-p {
   width: calc(100% - -16px);
   margin-left: -8px !important;
@@ -1757,6 +1805,10 @@ span.input-tag {
 .Tool-bar-box .btn-new {
   line-height: 16px;
 }
+
+/* ==========================================================================
+   06. OLD SEARCH BAR, DATA TABLE AND AG GRID
+   ========================================================================== */
 
 /* START:: new search bar */
 .new-search-bar .form-control {
@@ -2210,6 +2262,10 @@ ttable.dataTable.display tbody tr:hover > .sorting_1, table.dataTable.order-colu
 
 /* ========================================================= */
 
+/* ==========================================================================
+   07. GLOBAL SCROLLBAR, STATUS LABELS AND OLD PAGINATION
+   ========================================================================== */
+
 /* -------------- START:: Scrollbar ---------------- */
 
 ::-webkit-scrollbar {
@@ -2334,6 +2390,10 @@ ttable.dataTable.display tbody tr:hover > .sorting_1, table.dataTable.order-colu
   color: #fff;
   border-color: #0097ef;
 }
+
+/* ==========================================================================
+   08. TOP SEARCH AND FILTERS
+   ========================================================================== */
 
 /*START:: search */
 
@@ -2520,6 +2580,10 @@ input::-webkit-search-cancel-button {
 
 /* Scoped to the admin shell. A global .search-icon rule stays in the page
    after leaving admin and shifts the mailbox header search icon. */
+
+.admin-layout .mail-details-header{
+  height: 52px;
+}
 .admin-layout .search-icon {
   position: absolute;
   top: 50%;
@@ -2650,6 +2714,10 @@ input::-webkit-search-cancel-button {
 .create-filter-check .label-d {
   width: 50%;
 }
+
+/* ==========================================================================
+   09. SEARCH FILTER FORM CONTROLS
+   ========================================================================== */
 
 /* --------- Form Start --------- */
 .form-group {
@@ -3411,6 +3479,10 @@ body
 }
 
 /*--------------END:: Top Search ------------- */
+/* ==========================================================================
+   10. MODAL, FILE UPLOAD, CHECKBOX AND RADIO
+   ========================================================================== */
+
 /*--------------START:: Modal ------------- */
 .modal-content {
   border: 1px solid #bbc0c4;
@@ -3763,6 +3835,10 @@ a.hover-link.d-flex.align-items-center.me-2 img {
 }
 
 /* --------- Checkbox Custom End --------- */
+
+/* ==========================================================================
+   11. ADMIN LOGIN AND REGISTER PAGES
+   ========================================================================== */
 
 /* START:: admin login */
 .admin-login {
@@ -4144,6 +4220,10 @@ hr {
 
 /* END:: admin login */
 
+/* ==========================================================================
+   12. BOOTSTRAP TOOLTIP AND MOBILE MENU BUTTON
+   ========================================================================== */
+
 /* --------- START:: Tooltip --------- */
 .tooltip-inner {
   opacity: 1;
@@ -4192,6 +4272,10 @@ hr {
   width: 24px;
   height: 24px;
 }
+
+/* ==========================================================================
+   13. ADMIN MOBILE LAYOUT
+   ========================================================================== */
 
 /* ================= ADMIN MOBILE (≤575px) ================= */
 
@@ -4418,13 +4502,6 @@ hr {
     gap: 2px;
   }
 
-  .admin-pagination-row {
-    padding-top: 12px !important;
-    padding-bottom: 8px;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
   .admin-bottom-nav {
     display: flex;
     justify-content: space-around;
@@ -4530,405 +4607,112 @@ hr {
 
 /* ================= OUTSIDE MAIL ================= */
 
-.admin-outside-mail {
-  display: flex;
+.flatpickr-calendar.open {
+  z-index: 40;
+}
+
+.table-th-text-separation-cross{
+  color: #B0BCC3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin:0 3px;
+}
+
+
+/* ==========================================================================
+   14. ADMIN PAGES: COMMON LAYOUT
+   ========================================================================== */
+
+/* ##########################################################################
+   START:: Admin pages (User Management, External emails, Out-of-hours emails,
+   Rule violations, Rules) - shared classes + page sections
+   ########################################################################## */
+
+/* ==========================================================================
+   Admin common styles: page shell, toolbar, tabs, search bar, filter menu, page-size dropdown,
+   chips, go to page, page count, pagination. Class names use single hyphens only.
+   ========================================================================== */
+
+/* ==========================================================================
+   SCROLLBAR (simple thin scrollbar everywhere inside the admin pages)
+   ========================================================================== */
+
+
+.admin-page ::-webkit-scrollbar,
+.detail-tip-recipients ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  background: transparent;
+}
+
+.admin-page ::-webkit-scrollbar-thumb,
+.detail-tip-recipients ::-webkit-scrollbar-thumb {
+  background: #bbc0c4;
+  border: 0;
+  border-radius: 999px;
+}
+
+.admin-page ::-webkit-scrollbar-thumb:hover,
+.detail-tip-recipients ::-webkit-scrollbar-thumb:hover {
+  background: #9aa3a8;
+}
+
+.admin-page ::-webkit-scrollbar-corner,
+.detail-tip-recipients ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* PAGE SHELL */
+.admin-page {
+  display: block;
   height: calc(100dvh - 53px);
   min-height: 0;
   overflow: hidden;
 }
 
-.admin-outside-mail__users {
-  width: 340px;
-  flex: 0 0 340px;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  border-right: 1px solid #d0d9de;
-  background-color: #fff;
-}
-
-.admin-outside-mail__user-search,
-.admin-outside-mail__email-search {
-  position: relative;
-}
-
-.admin-outside-mail__user-search {
-  position: relative;
-  padding: 12px;
-  border-bottom: 1px solid #d0d9de;
-}
-
-.admin-outside-mail__user-search > img {
-  position: absolute;
-  left: 22px;
-  top: 28px;
-  transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.admin-outside-mail__email-search > img {
-  position: absolute;
-  left: 5px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.admin-outside-mail__email-search .admin-rule-user-filter-btn img,
-.admin-outside-mail__email-search .admin-rule-user-filter-btn .interactive-icon {
-  position: static;
-  left: auto;
-  top: auto;
-  transform: none;
-  width: 20px;
-  height: 20px;
-  pointer-events: auto;
-  z-index: auto;
-}
-
-.admin-outside-mail__user-search .form-control,
-.admin-outside-mail__email-search .form-control {
-  width: 100%;
-  height: 30px;
-  padding: 6px 10px 6px 34px;
-  border: 1px solid #bbc0c4;
-  border-radius: 5px;
-  background-color: #fff;
-  font-size: 13px;
-  color: #212121;
-  box-shadow: 0px 1px 3px 0px #0000001f inset;
-}
-
-.admin-outside-mail__user-search--filter > .form-control {
-  padding-right: 36px;
-}
-
-.admin-outside-mail__user-search--filter:has(.admin-rule-user-filter-menu.show) > .form-control {
-  border-radius: 6px 6px 0 0;
-  border-bottom-color: #d0d9de;
-}
-
-.admin-outside-mail__user-search .form-control:focus,
-.admin-outside-mail__email-search .form-control:focus {
-  border-color: #0097ef;
-  box-shadow: 0 0 0 3px #e3f2fb;
-}
-
-.admin-rule-user-filter-btn {
-  position: absolute;
-  right: 16px;
-  top: 28px;
-  transform: translateY(-50%);
-  border-radius: 50% !important;
-  padding: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-}
-
-.admin-rule-user-filter-btn.dropdown-toggle::after {
-  content: none;
-}
-
-.admin-rule-user-filter-btn.active,
-.admin-rule-user-filter-btn[aria-expanded="true"] {
-  background-color: #e3f2fb;
-}
-
-.admin-rule-user-filter-menu.dropdown-menu {
-  display: none;
-  position: absolute;
-  top: calc(12px + 32px);
-  left: 12px;
-  right: 12px;
-  width: auto;
-  margin: 0;
-  padding: 0;
-  border: 1px solid #bbc0c4;
-  border-radius:5px;
-  background: #fff;
-  box-shadow: 0px 1px 3px 0px #00000029;
-  z-index: 20;
-}
-
-.admin-rule-user-filter-menu.dropdown-menu.show {
-  display: block;
-}
-
-.admin-rule-user-filter-menu .filter-body {
-  padding: 15px 15px 0 15px;
-  overflow: auto;
-  max-height: 320px;
-}
-
-.admin-rule-user-filter-menu .form-group.form-row {
-  display: flex;
-  flex-direction: column;
-  margin: 0 0 12px;
-}
-
-.admin-rule-user-filter-menu .control-label {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  color: #212121;
-}
-
-.admin-rule-user-filter-menu .input-control .form-control,
-.admin-rule-user-filter-menu .input-icon-add .form-control {
-  height: 32px;
-  padding: 6px 10px;
-  border: 1px solid #bbc0c4;
-  border-radius: 5px;
-  font-size: 13px;
-  color: #212121;
-  box-shadow: 0px 1px 3px 0px #0000001f inset;
-}
-
-.admin-rule-user-filter-menu .form-group:has(.input-icon-add) .form-control {
-  padding-left: 32px;
-}
-
-.admin-rule-user-filter-menu .input-control .form-control:focus,
-.admin-rule-user-filter-menu .input-icon-add .form-control:focus {
-  border-color: #0097ef;
-  box-shadow: 0 0 0 3px #e3f2fb;
-}
-
-.admin-rule-user-filter-menu .input-icon-add {
-  position: relative;
-  min-height: 32px;
-}
-
-.admin-rule-user-filter-menu .input-icon-add .input-icon-1 {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translate(7px, -50%);
-  width: 16px;
-  height: 16px;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.admin-rule-mail-filter-menu + .flatpickr-calendar,
-.flatpickr-calendar.open {
-  z-index: 40;
-}
-
-.admin-rule-user-filter-error {
-  margin: 0 0 12px;
-  font-size: 12px;
-  line-height: 16px;
-  color: #c62828;
-}
-
-.admin-rule-user-filter-menu .filter-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 16px 16px 16px;
-}
-
-.admin-rule-user-filter-menu .filter-footer .btn-new-bg {
-  min-width: 72px;
-}
-
-.admin-outside-mail__user-list {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 0;
-}
-
-/* Match inbox email-row hover / active treatment (no summary UI) */
-.admin-outside-user {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  border-bottom: 1px solid #d0d9de;
-  border-radius: 0;
-  background-color: #f5f5f5;
-  padding: 10px 12px 10px 14px;
-  position: relative;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.admin-outside-user::before {
-  content: "";
-  box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  height: 2px;
-  display: none;
-  position: absolute;
-  bottom: 1px;
-  z-index: 1;
-  left: 0;
-}
-
-.admin-outside-user::after {
-  content: "";
-  width: 4px;
-  height: calc(100% - 16px);
-  display: none;
-  position: absolute;
-  background-color: rgba(0, 151, 239, 1);
-  top: 50%;
-  border-radius: 0 3px 3px 0;
-  left: 0;
-  transform: translate(0, -50%);
-  border-left: 1px solid #007fc8;
-}
-
-.admin-outside-user:hover::before,
-.admin-outside-user.active::before {
-  display: block;
-  box-shadow: 0px 5px 8px 0px rgba(0, 0, 0, 0.1);
-}
-
-.admin-outside-user:hover::after,
-.admin-outside-user.active::after {
-  display: block;
-}
-
-/* Inbox-style half fade on hover (not a full solid fill) */
-.admin-outside-user:hover {
-  background-color: #f5f5f5 !important;
-  background-image: linear-gradient(
-    90deg,
-    rgba(227, 242, 251, 0) 0%,
-    #e3f2fb 100%
-  ) !important;
-  border-bottom-color: rgba(187, 192, 196, 1);
-}
-
-.admin-outside-user.active {
-  background: rgba(227, 242, 251, 1) !important;
-  background-image: none !important;
-  border-bottom-color: rgba(187, 192, 196, 1);
-}
-
-.admin-outside-user:last-child {
-  border-bottom-color: transparent;
-}
-
-.admin-outside-user:last-child:hover,
-.admin-outside-user:last-child.active {
-  border-bottom-color: rgba(187, 192, 196, 1);
-}
-
-.admin-outside-user .mail-profile-label {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  margin: 0;
-  font-size: 14px;
-}
-
-.admin-outside-user__text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.admin-outside-user .mail-received-name {
-  margin: 0;
-  font-family: "DM Sans", sans-serif;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
-  color: #212121;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: block;
-  -webkit-line-clamp: unset;
-}
-
-.admin-outside-user .mail-received-subject {
-  margin: 0;
-  font-family: "DM Sans", sans-serif;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 15px;
-  color: #717d84;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: block;
-  -webkit-line-clamp: unset;
-  word-break: break-all;
-}
-
-.admin-outside-mail__detail {
+.admin-page-panel {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  padding: 2px 12px 12px 12px;
+  padding: 7px 16px;
+  height: 100%;
 }
-
-.admin-outside-mail__identity {
+/* TOOLBAR */
+.admin-toolbar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 12px;
+  padding: 0 0 7px 0;
+  border-bottom: 1px dashed #D0D9DE;
+  overflow: visible;
 }
 
-.admin-outside-mail__identity .mail-profile-label {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  margin: 0;
-  font-size: 16px;
+.admin-toolbar-start {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
-.admin-outside-mail__name {
-  margin: 0 0 2px;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 22px;
-  color: #212121;
+.admin-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  min-width: 0;
+  overflow: visible;
+  flex-shrink: 0;
 }
 
-.admin-outside-mail__meta,
-.admin-outside-mail__hint,
-.admin-outside-mail__empty {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  color: #717d84;
+.admin-page .admin-toolbar-start .admin-tabs {
+  flex-shrink: 0;
 }
-
-.admin-outside-mail__empty {
-  padding: 16px 8px;
-  text-align: center;
-}
-
-.admin-outside-mail__empty--panel {
-  margin: auto;
-  max-width: 360px;
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.admin-outside-mail__tabs {
+/* TABS */
+.admin-tabs {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
@@ -4940,13 +4724,13 @@ hr {
   border-radius: 5px;
 }
 
-.admin-outside-mail__tab {
+.admin-tab {
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 26px;
-  padding:4px 7px;
+  padding: 4px 7px;
   border: 1px solid transparent;
   border-radius: 3px;
   background: transparent;
@@ -4959,11 +4743,11 @@ hr {
   cursor: pointer;
 }
 
-.admin-outside-mail__tab:hover:not(.active) {
+.admin-tab:hover:not(.active) {
   color: #212121;
 }
 
-.admin-outside-mail__tab.active {
+.admin-tab.active {
   color: #212121;
   background-color: #fff;
   border-color: #bbc0c4;
@@ -4971,116 +4755,77 @@ hr {
   font-weight: 500;
 }
 
-.admin-outside-mail__tab:focus,
-.admin-outside-mail__tab:focus-visible {
+.admin-tab:focus,
+.admin-tab:focus-visible {
   outline: none;
   box-shadow: none;
 }
 
-.admin-outside-mail__tab.active:focus,
-.admin-outside-mail__tab.active:focus-visible {
+.admin-tab.active:focus,
+.admin-tab.active:focus-visible {
   box-shadow: 0 1px 3px 0 #0000001f;
 }
-
-.admin-outside-mail__tab-match {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.admin-outside-mail__tab-match::before {
-  content: attr(data-match);
-  height: 0;
-  line-height: 0;
-  visibility: hidden;
-  white-space: nowrap;
-}
-
-.admin-outside-mail__hint {
-  padding: 10px 0 0;
-}
-
-.admin-outside-mail__rule {
-  margin: 0;
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  color: #212121;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.admin-outside-mail__toolbar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 0 7px 0;
-  border-bottom:1px dashed #D0D9DE;
-  overflow: visible;
-}
-
-.admin-outside-mail__toolbar-start {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.admin-outside-mail__toolbar-end {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-left: auto;
-  min-width: 0;
-  overflow: visible;
-  flex-shrink: 0;
-}
-
-.admin-outside-mail__toolbar .admin-page-size {
-  flex-shrink: 0;
-}
-.admin-outside-mail__toolbar .admin-page-size .react-select__value-container{
-  padding: 2px 0 2px 8px;
-}
-.admin-outside-mail__toolbar .admin-page-size .react-select__control{
-  min-height: 30px;
-}
-.admin-outside-mail__email-search {
+/* SEARCH BAR */
+.admin-search {
+  position: relative;
   width: 280px;
   max-width: 280px;
   min-width: 0;
   z-index: 5;
 }
 
-.admin-outside-mail__email-search--filter {
+.admin-search > img {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.admin-search .form-control {
+  width: 100%;
+  height: 30px;
+  padding: 6px 10px 6px 34px;
+  border: 1px solid #bbc0c4;
+  border-radius: 5px;
+  background-color: #fff;
+  font-size: 13px;
+  color: #212121;
+  box-shadow: 0px 1px 3px 0px #0000001f inset;
+}
+
+.admin-search .form-control:focus {
+  border-color: #0097ef;
+  box-shadow: 0 0 0 3px #e3f2fb;
+}
+
+.admin-search-filter {
   width: 320px;
   max-width: 320px;
 }
 
-.admin-outside-mail--external .admin-outside-mail__toolbar-start .admin-outside-mail__tabs {
-  flex-shrink: 0;
-}
-
-.admin-outside-mail--external .admin-outside-mail__email-search--filter {
+.admin-page .admin-search-filter {
   width: min(380px, 100%);
   max-width: 420px;
   flex: 0 1 380px;
 }
 
-.admin-outside-mail__email-search .admin-rule-mail-filter-menu.dropdown-menu
-.admin-outside-mail__email-search--filter > .form-control {
-  padding-right: 36px;
+.admin-search .admin-filter-btn img,
+.admin-search .admin-filter-btn .interactive-icon {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: 20px;
+  height: 20px;
+  pointer-events: auto;
+  z-index: auto;
 }
 
-.admin-outside-mail__email-search .admin-rule-user-filter-menu .input-control .form-control, .admin-outside-mail__email-search .admin-rule-user-filter-menu .input-icon-add .form-control{
-height: 30px;
-}
-
-
-.admin-outside-mail__email-search .admin-rule-user-filter-btn {
+.admin-search .admin-filter-btn {
   right: 1px;
   top: 50%;
   width: 28px;
@@ -5091,18 +4836,250 @@ height: 30px;
   opacity: 1;
 }
 
-.admin-outside-mail__email-search .admin-rule-mail-filter-menu.dropdown-menu {
+.admin-search .admin-filter-menu .input-control .form-control,
+.admin-search .admin-filter-menu .input-icon-add .form-control {
+  height: 30px;
+}
+
+.admin-search .admin-filter-menu.dropdown-menu {
   top: calc(12px + 22px);
   left: 0;
   right: 0;
 }
+/* FILTER BUTTON + FILTER MENU */
+.admin-filter-btn {
+  position: absolute;
+  right: 16px;
+  top: 28px;
+  transform: translateY(-50%);
+  border-radius: 50% !important;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
 
-.admin-pagination-row {
-  border-top: 1px solid #d0d9de;
+.admin-filter-btn.dropdown-toggle::after {
+  content: none;
+}
+
+.admin-filter-btn.active,
+.admin-filter-btn[aria-expanded="true"] {
+  background-color: #e3f2fb;
+}
+
+.admin-filter-menu.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(12px + 32px);
+  left: 12px;
+  right: 12px;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #bbc0c4;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0px 1px 3px 0px #00000029;
+  z-index: 20;
+}
+
+.admin-filter-menu.dropdown-menu.show {
+  display: block;
+}
+
+.admin-filter-menu .filter-body {
+  padding: 15px 15px 0 15px;
+  overflow: auto;
+  max-height: 320px;
+}
+
+.admin-filter-menu .form-group.form-row {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 12px;
+}
+
+.admin-filter-menu .control-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #212121;
+}
+
+.admin-filter-menu .input-control .form-control,
+.admin-filter-menu .input-icon-add .form-control {
+  height: 32px;
+  padding: 6px 10px;
+  border: 1px solid #bbc0c4;
+  border-radius: 5px;
+  font-size: 13px;
+  color: #212121;
+  box-shadow: 0px 1px 3px 0px #0000001f inset;
+}
+
+.admin-filter-menu .form-group:has(.input-icon-add) .form-control {
+  padding-left: 32px;
+}
+
+.admin-filter-menu .input-control .form-control:focus,
+.admin-filter-menu .input-icon-add .form-control:focus {
+  border-color: #0097ef;
+  box-shadow: 0 0 0 3px #e3f2fb;
+}
+
+.admin-filter-menu .input-icon-add {
+  position: relative;
+  min-height: 32px;
+}
+
+.admin-filter-menu .input-icon-add .input-icon-1 {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translate(7px, -50%);
+  width: 16px;
+  height: 16px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.admin-filter-menu + .flatpickr-calendar {
+  z-index: 40;
+}
+
+.admin-filter-error {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 16px;
+  color: #c62828;
+}
+
+.admin-filter-menu .filter-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 16px 16px 16px;
+}
+
+.admin-filter-menu .filter-footer .btn-new-bg {
+  min-width: 72px;
+}
+
+
+/* SHOW DATA (PAGE SIZE) DROPDOWN */
+.admin-toolbar .admin-page-size {
+  flex-shrink: 0;
+}
+
+.admin-toolbar .admin-page-size .react-select__value-container {
+  padding: 2px 0 2px 8px;
+}
+
+.admin-toolbar .admin-page-size .react-select__control {
+  min-height: 30px;
+}
+/* FILTER CHIPS */
+.admin-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #D0D9DE;
+}
+
+.admin-chip-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.admin-chip-group-label {
+  color: #212121;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 20px;
+  padding: 4px 2px 4px 6px;
+  border: 1px solid #B0BCC3;
+  border-radius: 5px;
+  background: #fff;
+  color: #212121;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.admin-chip span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-chip-close {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+}
+
+.admin-chip-clear {
+  height: auto;
+  border-color: transparent;
+  background: transparent;
+  color: #0097ef;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 4px;
+}
+/* TABLE SCROLL AREA */
+.admin-table-scroll {
+  flex: 1;
+  min-height: 0;
   margin-top: 8px;
 }
 
-.admin-outside-pagination {
+/* The scrollbar sits on the right edge of the panel. */
+.admin-page .admin-table-scroll,
+.admin-page .admin-expand {
+  margin-right: -16px;
+  padding: 0;
+}
+
+/* Keeps a 16px gap between the content and the right edge while scrolling. */
+.admin-page .admin-table-scroll > .simplebar-wrapper > .simplebar-mask,
+.admin-page .admin-expand > .simplebar-wrapper > .simplebar-mask {
+  right: 16px !important;
+}
+
+.admin-page .admin-table-scroll .simplebar-content,
+.admin-page .admin-expand .simplebar-content {
+  padding: 0 !important;
+}
+
+.admin-page .admin-table-scroll .simplebar-track.simplebar-vertical,
+.admin-page .admin-expand .simplebar-track.simplebar-vertical {
+  right: 0;
+}
+/* PAGINATION: row, page count, arrows, page numbers, go to page */
+.admin-pagination {
+  border-top: 1px solid #d0d9de;
+  margin-top: 8px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -5111,7 +5088,7 @@ height: 30px;
   background: #fff;
 }
 
-.admin-outside-pagination__summary {
+.admin-pagination-summary {
   justify-self: start;
   font-size: 13px;
   font-weight: 400;
@@ -5120,19 +5097,18 @@ height: 30px;
   white-space: nowrap;
 }
 
-.admin-outside-pagination__controls {
+.admin-pagination-controls {
   display: inline-flex;
   align-items: center;
   justify-self: center;
   gap: 4px;
 }
 
-.admin-outside-pagination__spacer {
+.admin-pagination-spacer {
   justify-self: end;
 }
 
-/* Go-to-page box: page number input + arrow button, right side of the footer. */
-.admin-outside-pagination__goto {
+.admin-pagination-goto {
   justify-self: end;
   display: inline-flex;
   align-items: center;
@@ -5142,16 +5118,18 @@ height: 30px;
   background: #fff;
   overflow: hidden;
   box-shadow: 0px 1px 3px 0px #0000001F inset;
+  padding: 4px 3px 4px 11px;
 }
 
-.admin-outside-pagination__goto:focus-within {
+.admin-pagination-goto:focus-within {
   border-color: #0097ef;
+  box-shadow: 0 0 0 3px #e3f2fb;
 }
 
-.admin-outside-pagination__goto-input {
-  width: 32px;
+.admin-pagination-goto-input {
+  width: 25px;
   height: 100%;
-  padding: 0 0px 0 10px;
+  padding: 0;
   border: 0;
   outline: none;
   background: transparent;
@@ -5162,42 +5140,40 @@ height: 30px;
   appearance: textfield;
 }
 
-.admin-outside-pagination__goto-input::placeholder {
+.admin-pagination-goto-input::placeholder {
   color: #212121;
 }
 
-.admin-outside-pagination__goto-input::-webkit-outer-spin-button,
-.admin-outside-pagination__goto-input::-webkit-inner-spin-button {
+.admin-pagination-goto-input::-webkit-outer-spin-button,
+.admin-pagination-goto-input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-.admin-outside-pagination__goto-btn {
+.admin-pagination-goto-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 100%;
+  width: 20px;
+  max-width: 20px;
+  height: 20px;
   padding: 0;
   border: 0;
   background: transparent;
   color: #212121;
   cursor: pointer;
-  
-
 }
 
-.admin-outside-pagination__goto-btn:not(:disabled):hover {
-  color: #fff;
-  background: #0097ef;
+.admin-pagination-goto-btn:not(:disabled):hover {
+  background: transparent;
 }
 
-.admin-outside-pagination__goto-btn:disabled {
+.admin-pagination-goto-btn:disabled {
   cursor: default;
   opacity: 0.6;
 }
 
-.admin-outside-pagination__arrow {
+.admin-pagination-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5209,16 +5185,16 @@ height: 30px;
   border-radius: 6px;
 }
 
-.admin-outside-pagination__arrow:disabled {
+.admin-pagination-arrow:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.admin-outside-pagination__arrow:not(:disabled):hover {
+.admin-pagination-arrow:not(:disabled):hover {
   background: #f5f5f5;
 }
 
-.admin-outside-pagination__page {
+.admin-pagination-page {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5234,17 +5210,17 @@ height: 30px;
   border-radius: 6px;
 }
 
-.admin-outside-pagination__page:hover:not(.is-active):not(:disabled) {
+.admin-pagination-page:hover:not(.is-active):not(:disabled) {
   color: #212121;
   background: #f5f5f5;
 }
 
-.admin-outside-pagination__page.is-active {
+.admin-pagination-page.is-active {
   color: #fff;
   background: #212121;
 }
 
-.admin-outside-pagination__ellipsis {
+.admin-pagination-ellipsis {
   min-width: 20px;
   font-size: 13px;
   line-height: 28px;
@@ -5252,23 +5228,159 @@ height: 30px;
   color: #717d84;
 }
 
-.admin-outside-mail__table-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  margin-top: 5px;
+/* ==========================================================================
+   BUTTON / INPUT FIELD / IMAGE ICON (shared hooks for every admin page)
+   ========================================================================== */
+
+/* Button: toolbar + pagination buttons share one height with the search bar and tabs. */
+.admin-toolbar .admin-btn {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
-.admin-outside-table {
+/* Input field: default look of a plain admin input. */
+.admin-input {
+  height: 30px;
+  padding: 6px 10px;
+  border: 1px solid #bbc0c4;
+  border-radius: 5px;
+  background-color: #fff;
+  font-size: 13px;
+  color: #212121;
+  box-shadow: 0px 1px 3px 0px #0000001f inset;
+}
+
+.admin-input:focus {
+  border-color: #0097ef;
+  box-shadow: 0 0 0 3px #e3f2fb;
+  outline: none;
+}
+
+/* Image icon: icons never shrink inside flex rows. */
+.admin-icon {
+  flex-shrink: 0;
+}
+
+/* Content of the dark "+N" recipients tooltip (tooltip is rendered in document.body). */
+.detail-tip-admin-outside-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-tip-admin-outside-item {
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-tip-admin-outside-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #212121;
+  outline: 1px solid rgb(0 0 0 / 20%);
+  outline-offset: -1px;
+  background: #d4ebf9;
+  border-radius: 5px;
+  line-height: 14px;
+  padding: 1px 5px;
+  display: inline-block;
+}
+
+.detail-tip-admin-outside-email {
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  display: block;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+
+@media screen and (max-width: 992px) {
+  .admin-page .admin-page-panel {
+    display: flex;
+  }
+
+  .admin-toolbar {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .admin-toolbar-start {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .admin-toolbar-end {
+    width: auto;
+    margin-left: auto;
+  }
+
+  .admin-search,
+  .admin-search-filter,
+  .admin-page .admin-search-filter {
+    flex: 1 1 220px;
+    width: auto;
+    max-width: none;
+  }
+
+}
+
+@media screen and (max-width: 575px) {
+  .admin-layout--mobile .admin-page {
+    height: calc(100dvh - 56px - 64px);
+  }
+
+  .admin-toolbar-end {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* Pagination: summary + go to page on one row, arrows and page numbers below. */
+  .admin-pagination {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "summary goto"
+      "controls controls";
+    gap: 8px;
+    padding: 12px 0 4px;
+  }
+
+  .admin-pagination-summary {
+    grid-area: summary;
+  }
+
+  .admin-pagination-goto {
+    grid-area: goto;
+  }
+
+  .admin-pagination-controls {
+    grid-area: controls;
+    justify-self: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+
+/* ==========================================================================
+   15. ADMIN TABLE (shared by all admin pages)
+   ========================================================================== */
+
+.admin-table {
   width: 100%;
-  border-spacing: 0 6px;
+  border-spacing: 0 4px;
 }
 
-.admin-outside-table thead th {
+.admin-table thead th {
   position: sticky;
-  top: 0;
-  z-index: 2;
-  padding: 4px 8px 17px;
+  top: -1px;
+  z-index: 2 !important;
+  padding: 4px 8px 16px;
   background-color: #fff;
   font-size: 12px;
   font-weight: 500;
@@ -5280,25 +5392,31 @@ height: 30px;
   box-shadow: inset 0 -6px 0 #fff;
 }
 
-.admin-outside-table thead th:first-child{padding-left: 0;}
-.admin-outside-table thead th:last-child{padding-right: 0;}
-.admin-outside-table th .admin-outside-table__head-label {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;   
-    min-width: 30px;     
-    padding: 0 5px;            
-    box-sizing: border-box;
-    border-radius: 5px;
-    background-color: #F5F5F5;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 18px;
-    color: #212121;
-    white-space: nowrap;       
+.admin-table thead th:first-child {
+  padding-left: 0;
 }
 
-.admin-outside-table td {
+.admin-table thead th:last-child {
+  padding-right: 0;
+}
+
+.admin-table th .admin-table-head-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  background-color: #F5F5F5;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #212121;
+  white-space: nowrap;
+}
+
+.admin-table td {
   max-width: 220px;
   padding: 4px 8px;
   font-size: 14px;
@@ -5311,41 +5429,41 @@ height: 30px;
   vertical-align: middle;
 }
 
-.admin-outside-table tbody tr td:first-child {
+.admin-table tbody tr td:first-child {
   border-top-left-radius: 8px;
   border-bottom-left-radius: 8px;
   padding-left: 16px;
 }
 
-.admin-outside-table tbody tr td:last-child {
+.admin-table tbody tr td:last-child {
   border-top-right-radius: 8px;
   border-bottom-right-radius: 8px;
   padding-right: 16px;
 }
 
-.admin-outside-table tbody tr:nth-child(odd) td {
+.admin-table tbody tr:nth-child(odd) td {
   background-color: #f5f5f5;
 }
 
-.admin-outside-table tbody tr:nth-child(even) td {
+.admin-table tbody tr:nth-child(even) td {
   background-color: #fff;
 }
 
-.admin-outside-table tbody tr:hover td {
+.admin-table tbody tr:hover td {
   background-color: #e5e8ea;
 }
 
-.admin-outside-table td.subject,
-.admin-outside-table td.domain {
+.admin-table td.subject,
+.admin-table td.domain {
   max-width: 280px;
 }
 
-.admin-outside-table td.date {
+.admin-table td.date {
   white-space: nowrap;
 }
 
-.admin-outside-table th.view,
-.admin-outside-table td.view {
+.admin-table th.view,
+.admin-table td.view {
   width: 50px;
   min-width: 50px;
   max-width: 50px;
@@ -5357,87 +5475,31 @@ height: 30px;
   box-shadow: none;
 }
 
-.admin-outside-view-btn {
+.admin-view-btn {
   padding: 0 !important;
   position: relative;
 }
-.admin-outside-view-btn:hover{
-  background: unset  !important;
+.admin-view-btn img {
+  transition: transform 0.2s ease;
 }
-.admin-outside-view-btn::before{
+.admin-table tbody tr.admin-table-open-summary .admin-view-btn img {
+  transform: rotate(180deg);
+}
+
+.admin-view-btn:hover {
+  background: unset !important;
+}
+
+.admin-view-btn::before {
   content: "";
-  width:1px;
+  width: 1px;
   height: 16px;
-  background:#D0D9DE;
+  background: #D0D9DE;
   display: inline-block;
   margin-right: 5px;
 }
 
-.admin-outside-mail-dialog .modal-dialog {
-  width: min(92vw, 1100px);
-  max-width: 1100px;
-  margin: 0;
-}
-
-.admin-outside-mail-dialog .modal-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: center;
-}
-
-.admin-outside-mail-dialog__body-wrap {
-  max-height: min(70vh, 640px);
-  overflow: auto;
-  padding: 16px;
-}
-
-.admin-outside-mail-dialog__row {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 13px;
-  line-height: 18px;                           
-}                                             
-                                                
-.admin-outside-mail-dialog__label {
-  color: #717d84;
-  font-weight: 500;
-}
-
-.admin-outside-mail-dialog__value {
-  color: #212121;
-  word-break: break-word;
-}
-
-.admin-outside-mail-dialog__message {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #d0d9de;
-  color: #212121;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.admin-outside-mail-dialog__plain {
-  margin: 0;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.admin-outside-mail-dialog__status {
-  margin: 0;
-  color: #717d84;
-}
-
-.admin-outside-table td.is-external {
-  font-weight: 500;
-}
-
-.admin-outside-table__status {
+.admin-table-status {
   max-width: none !important;
   padding: 28px 8px !important;
   text-align: center;
@@ -5446,7 +5508,7 @@ height: 30px;
   background: transparent !important;
 }
 
-.admin-outside-domain {
+.admin-domain {
   display: inline-flex;
   align-items: center;
   max-width: 260px;
@@ -5464,183 +5526,51 @@ height: 30px;
   white-space: nowrap;
 }
 
-.admin-outside-mail__user-pager {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 8px 10px;
-  border-top: 1px solid #d0d9de;
-}
-
-.admin-outside-mail__user-pager span {
-  font-size: 12px;
-  font-weight: 500;
-  color: #717d84;
-}
-
-.admin-outside-mail__user-pager .btn {
-  padding: 2px;
-}
-
-.admin-outside-mail__user-pager img {
-  width: 16px;
-  height: 16px;
-}
-
-.admin-outside-mail__back {
-  display: none;
-}
-
-.admin-outside-mail--external {
-  display: block;
-  height: calc(100dvh - 53px);
-  min-height: 0;
-  overflow: hidden;
-}
-
-.admin-outside-mail__detail--full {
-  height: 100%;
-  padding:7px 8px;
-}
-.table-th-text-separation-cross{
-  color: #B0BCC3;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin:0 3px;
-}
-.admin-outside-mail__chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding:8px 0;
-  border-bottom:1px solid #D0D9DE;
-}
-
-.admin-outside-filter-group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  margin-right: 6px;
-}
-
-.admin-outside-filter-group__label {
-  color: #212121;
-  font-family: "DM Sans", sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
-  white-space: nowrap;
-}
-
-.admin-outside-filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 100%;
-  height: 24px;
-  padding: 2px 8px;
-  border: 1px solid #d0d9de;
-  border-radius: 4px;
-  background: #fff;
-  color: #212121;
-  font-family: "DM Sans", sans-serif;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
-  cursor: pointer;
-  box-shadow: none;
-}
-
-.admin-outside-filter-chip span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-outside-filter-chip__close {
-  flex-shrink: 0;
-  color: #717d84;
-  font-size: 14px;
-  line-height: 1;
-}
-
-.admin-outside-filter-chip:hover {
-  border-color: #bbc0c4;
-  background: #fff;
-}
-
-.admin-outside-filter-chip--clear {
-  height: auto;
-  border-color: transparent;
-  background: transparent;
-  color: #0097ef;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 4px;
-}
-
-.admin-outside-party {
+.admin-party {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
 }
 
-.admin-outside-party .mail-profile-label.admin-outside-party__avatar {
-  margin:0;
+.admin-party .mail-profile-label.admin-party-avatar {
+  margin: 0;
   min-width: 40px;
   min-height: 40px;
 }
 
-.admin-outside-party__text {
+.admin-party-text {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
 
-.admin-outside-party__name-row {
+.admin-party-name-row {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 
-.admin-outside-party__name,
-.admin-outside-party__email {
+.admin-party-email {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.admin-outside-party__name {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 16px;
-  color: #212121;
-  margin-bottom: 4px;
-}
-
-.admin-outside-party__email {
   font-size: 13px;
   font-weight: 500;
   line-height: 16px;
   color: #717D84;
 }
 
-.admin-outside-party__email-row {
+.admin-party-email-row {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
 
-.admin-outside-party__extra {
+.admin-party-extra {
   cursor: pointer;
   outline: none;
   flex-shrink: 0;
@@ -5649,7 +5579,7 @@ height: 30px;
   justify-content: center;
   min-width: 18px;
   height: 16px;
-  padding:0;
+  padding: 0;
   border-radius: 3px;
   background: transparent;
   color: #0073B6;
@@ -5658,214 +5588,115 @@ height: 30px;
   text-decoration: underline;
 }
 
-.admin-outside-badge {
+.admin-badge {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   height: 16px;
   padding: 0 4px;
   border-radius: 4px;
-  font-size: 12px;                                                   
-  font-weight: 500;                      
+  font-size: 12px;
+  font-weight: 500;
 }
 
-.admin-outside-badge--sent {
-  background:#0073B6;
-  color:#fff;
+.admin-badge-sent {
+  background: #0073B6;
+  color: #fff;
 }
 
-.admin-outside-badge--received {
+.admin-badge-received {
   background: #398415;
   color: #fff;
 }
 
-.admin-outside-table--external {
-  /* table-layout: fixed; */
-  width: 100%;
-  border-spacing: 0 4px;
-}
-
-.admin-outside-table--external td.admin-outside-table__party,
-.admin-outside-table--external td.admin-outside-table__no {
+.admin-table td.admin-table-party,
+.admin-table td.admin-table-no {
   overflow: visible;
   white-space: normal;
   max-width: none;
 }
 
-.admin-outside-table--external td.admin-outside-table__no {
+.admin-table td.admin-table-no {
   width: 48px;
 }
 
-.admin-outside-col-no {
+.admin-col-no {
   width: 48px;
 }
 
-.admin-outside-col-from,
-.admin-outside-col-to {
+.admin-col-from,
+.admin-col-to {
   width: 18%;
 }
 
-/* "+N" recipients tooltip (portal, fixed). Dark card with a blue glow at the bottom. */
-.admin-outside-recipients-tip {
-  position: fixed;
-  z-index: 2000;
-  width: max-content;
-  min-width: 220px;
-  max-width: 340px;
-  padding: 14px 16px 16px;
-  border-radius: 8px;
-  background:
-    radial-gradient(120% 70% at 0% 100%, rgba(0, 151, 239, 0.75) 0%, rgba(0, 151, 239, 0) 70%),
-    #212121;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-  color: #fff;
-  pointer-events: none;
-}
-
-.admin-outside-recipients-tip::before {
-  content: "";
-  position: absolute;
-  left: var(--caret-left, 50%);
-  width: 12px;
-  height: 12px;
-  background: #212121;
-  transform: translateX(-50%) rotate(45deg);
-  border-radius: 2px;
-}
-
-.admin-outside-recipients-tip--bottom::before {
-  top: -5px;
-}
-
-.admin-outside-recipients-tip--top::before {
-  bottom: -5px;
-  background: #0d5f90;
-}
-
-.admin-outside-recipients-tip__label {
-  display: inline-block;
-  margin-bottom: 10px;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  color: #e5e8ea;
-}
-
-.admin-outside-recipients-tip__list {
-  position: relative;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-height: 260px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.admin-outside-recipients-tip__item {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.admin-outside-recipients-tip__name {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 18px;
-  color: #fff;
-}
-
-.admin-outside-recipients-tip__email {
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-  color: #d0d9de;
-  word-break: break-all;
-}
-
-.admin-outside-col-subject {
+.admin-col-subject {
   width: auto;
 }
 
-.admin-outside-col-date {
+.admin-col-date {
   width: 150px;
 }
 
-.admin-outside-col-activity {
+.admin-col-activity {
   width: 140px;
 }
 
-.admin-outside-col-domain {
+.admin-col-domain {
   width: 120px;
 }
 
-.admin-outside-col-view {
+.admin-col-view {
   width: 56px;
 }
 
-/* Room for the open card's border + shadow inside the overflow:auto scroller. */
-.admin-outside-mail--external .admin-outside-mail__table-scroll {
-  padding: 0 8px;
-}
-
-/* Sticky header: sit above the open card and widen it over the scroller's 8px side padding,
-   so scrolled rows don't peek out beside or through the header. */
-.admin-outside-mail--external .admin-outside-table thead th {
+.admin-page .admin-table thead th {
   z-index: 10;
 }
 
-/* Trap every positioned/z-indexed element of the rows and the open preview (incl. email HTML)
-   in one layer under the sticky header, so nothing scrolls through it. */
-.admin-outside-mail--external .admin-outside-table tbody {
+.admin-page .admin-table tbody {
   position: relative;
   z-index: 0;
   isolation: isolate;
 }
 
-.admin-outside-mail--external .admin-outside-table thead th:first-child {
+.admin-page .admin-table thead th:first-child {
   box-shadow: inset 0 -6px 0 #fff, -8px 0 0 #fff;
 }
 
-.admin-outside-mail--external .admin-outside-table thead th:last-child {
+.admin-page .admin-table thead th:last-child {
   box-shadow: inset 0 -6px 0 #fff, 8px 0 0 #fff;
 }
 
-/* Expanded summary uses the same <td> columns as collapsed rows — keep padding/widths identical. */
-.admin-outside-table--external tbody tr.admin-outside-table__open-summary td,
-.admin-outside-table--external tbody tr.admin-outside-table__open-summary:hover td {
+.admin-table tbody tr.admin-table-open-summary td,
+.admin-table tbody tr.admin-table-open-summary:hover td {
   background: #fff !important;
   border: 0;
   border-radius: 0 !important;
   box-sizing: border-box;
 }
 
-/* Blue marker on the open row. */
-.admin-outside-table--external tbody tr.admin-outside-table__open-summary td:first-child {
+.admin-table tbody tr.admin-table-open-summary td:first-child {
   position: relative;
 }
 
-.admin-outside-table--external tbody tr.admin-outside-table__open-summary td:first-child::before {
-  content: "";             
+.admin-table tbody tr.admin-table-open-summary td:first-child::before {
+  content: "";
   position: absolute;
   left: 3px;
   top: 50%;
-  transform: translateY(-50%); 
+  transform: translateY(-50%);
   width: 2px;
   height: 32px;
   background: #0097EF;
   border-radius: 2px;
 }
 
-.admin-outside-table--external tbody tr.admin-outside-table__open-summary td:last-child {
+.admin-table tbody tr.admin-table-open-summary td:last-child {
   border-top-right-radius: 5px !important;
 }
 
-.admin-outside-table--external tbody tr.admin-outside-table__open-detail td,
-.admin-outside-table--external tbody tr.admin-outside-table__open-detail:hover td {
+.admin-table tbody tr.admin-table-open-detail td,
+.admin-table tbody tr.admin-table-open-detail:hover td {
   background: #fff !important;
   padding: 0 !important;
   max-width: none !important;
@@ -5875,22 +5706,17 @@ height: 30px;
   border-radius: 0 0 5px 5px !important;
 }
 
-.admin-outside-table--external tbody tr.admin-outside-table__open-summary {
+.admin-table tbody tr.admin-table-open-summary {
   position: relative;
 }
 
-/* Collapse the row gap so summary + preview read as one bordered card. */
-.admin-outside-table--external tbody tr.admin-outside-table__open-detail {
+.admin-table tbody tr.admin-table-open-detail {
   position: relative;
   top: 0;
 }
 
-/*
- * One outline + shadow per row half instead of per-cell borders, so corners stay round.
- * Each half overshoots the seam by 24px and clips it back, so the side shadows join seamlessly.
- */
-.admin-outside-table--external tbody tr.admin-outside-table__open-summary::after,
-.admin-outside-table--external tbody tr.admin-outside-table__open-detail::after {
+.admin-table tbody tr.admin-table-open-summary::after,
+.admin-table tbody tr.admin-table-open-detail::after {
   content: '';
   position: absolute;
   left: 0;
@@ -5899,7 +5725,7 @@ height: 30px;
   pointer-events: none;
 }
 
-.admin-outside-table--external tbody tr.admin-outside-table__open-summary::after {
+.admin-table tbody tr.admin-table-open-summary::after {
   top: 0;
   bottom: -24px;
   border-bottom: 0;
@@ -5908,7 +5734,7 @@ height: 30px;
   box-shadow: 0px 1px 3px 0px #0000001F;
 }
 
-.admin-outside-table--external tbody tr.admin-outside-table__open-detail::after {
+.admin-table tbody tr.admin-table-open-detail::after {
   top: -24px;
   bottom: 0;
   border-top: 0;
@@ -5917,21 +5743,102 @@ height: 30px;
   box-shadow: 0px 1px 3px 0px #0000001F;
 }
 
-.admin-outside-open {
+.admin-table td.subject {
+  position: relative;
+  background: inherit;
+}
+
+.admin-table td.subject::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100px;
+  height: 100%;
+  background: inherit;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
+  pointer-events: none;
+}
+
+
+
+/* ==========================================================================
+   16. EXPANDED EMAIL PANEL, ATTACHMENTS AND EMAIL DIALOG
+   ========================================================================== */
+
+.admin-mail-dialog .modal-dialog {
+  width: min(92vw, 1100px);
+  max-width: 1100px;
+  margin: 0;
+}
+
+.admin-mail-dialog .modal-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.admin-mail-dialog-body-wrap {
+  max-height: min(70vh, 640px);
+  overflow: auto;
+  padding: 16px;
+}
+
+.admin-mail-dialog-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.admin-mail-dialog-label {
+  color: #717d84;
+  font-weight: 500;
+}
+
+.admin-mail-dialog-value {
+  color: #212121;
+  word-break: break-word;
+}
+
+.admin-mail-dialog-message {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #d0d9de;
+  color: #212121;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-mail-dialog-plain {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.admin-mail-dialog-status {
+  margin: 0;
+  color: #717d84;
+}
+
+.admin-open {
   background: #fff;
   overflow: hidden;
   border-radius: 0 0 5px 5px;
   width: 100%;
-  padding:0 16px 16px 16px;
+  padding: 0 16px 16px 16px;
   box-sizing: border-box;
 }
 
-/* Dashed top edge separates the summary row from the preview. */
-.admin-outside-expand {
+.admin-expand {
   max-height: 524px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding:14px 0 0 0;
+  padding: 14px 0 0 0;
   border-top: 1px dashed #d0d9de;
   background: #fff;
   margin: 0;
@@ -5939,9 +5846,9 @@ height: 30px;
   scrollbar-gutter: stable;
 }
 
-.admin-outside-expand__subject {
+.admin-expand-subject {
   margin: 0 0 16px;
-  padding: 0 0 14px;
+  padding: 14px 0 14px;
   border-bottom: 1px solid #d0d9de;
   font-family: "DM Sans", sans-serif;
   font-size: 21px;
@@ -5950,41 +5857,40 @@ height: 30px;
   color: #212121;
 }
 
-/* Mirror inbox EmailDetail From/To header (inbox-style.css not loaded on admin). */
-.admin-outside-expand .mail-message-send--information-details-box {
+.admin-expand .mail-message-send--information-details-box {
   padding: 0 0 16px;
   margin: 0 0 16px;
   border-bottom: 1px solid #d0d9de;
   position: relative;
 }
 
-.admin-outside-expand .mail-details-information-details-box {
+.admin-expand .mail-details-information-details-box {
   margin: 0 0 10px;
 }
 
-.admin-outside-expand .mail-details-information-details-box .mail-profile-name {
+.admin-expand .mail-details-information-details-box .mail-profile-name {
   margin: 0 0 4px;
   max-width: 230px;
   color: #212121;
 }
 
-.admin-outside-expand .mail-details-information-details-box .mail-profile-id {
+.admin-expand .mail-details-information-details-box .mail-profile-id {
   max-width: 230px;
   color: #717d84;
 }
 
-.admin-outside-expand .from-cc-details {
+.admin-expand .from-cc-details {
   color: #212121;
   border-color: #b0bcc3;
   background: #fff;
 }
 
-.admin-outside-expand .mail-details-information-details-box .label-sm {
+.admin-expand .mail-details-information-details-box .label-sm {
   min-width: 39px;
   display: block;
 }
 
-.admin-outside-expand .info-received-details {
+.admin-expand .info-received-details {
   flex-shrink: 0;
   font-size: 12px;
   color: #717d84;
@@ -5992,18 +5898,18 @@ height: 30px;
   line-height: 100%;
 }
 
-.admin-outside-expand .cc-bcc-to-info .label-sm {
+.admin-expand .cc-bcc-to-info .label-sm {
   margin-top: 10px;
 }
 
-.admin-outside-expand .tomail-list {
+.admin-expand .tomail-list {
   flex-wrap: wrap;
   align-items: center;
   gap: 0;
   min-width: 0;
 }
 
-.admin-outside-expand__drop-btn {
+.admin-expand-drop-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6020,64 +5926,40 @@ height: 30px;
   flex-shrink: 0;
 }
 
-.admin-outside-expand__drop-btn:hover {
+.admin-expand-drop-btn:hover {
   background: #f5f5f5;
 }
 
-.admin-outside-expand__drop-btn img {
+.admin-expand-drop-btn img {
   width: 20px;
   min-width: 20px;
   height: 20px;
 }
 
-.admin-outside-chip {
-  display: inline-flex;
-  align-items: center;
-  max-width: 280px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #f0f3f5;
-  color: #212121;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-outside-chip--email {
-  border: 1px solid #d0d9de;
-  border-radius: 999px;
-  background: #fff;
-  color: #212121;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.admin-outside-expand__body {
+.admin-expand-body {
   color: #212121;
   font-size: 13px;
   line-height: 1.55;
 }
 
-.admin-outside-expand__plain {
+.admin-expand-plain {
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-.admin-outside-expand__status,
-.admin-outside-expand__empty {
+.admin-expand-status,
+.admin-expand-empty {
   margin: 0;
   color: #717d84;
 }
-.admin-outside-expand__attachments {
+
+.admin-expand-attachments {
   margin: 0 0 16px 0;
   border-bottom: 1px solid #d0d9de;
 }
 
-.admin-outside-expand__attachments-head {
+.admin-expand-attachments-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -6086,16 +5968,16 @@ height: 30px;
   color: #212121;
 }
 
-.admin-outside-expand__attachments-head .space-size {
+.admin-expand-attachments-head .space-size {
   color: #717d84;
   font-weight: 500;
 }
 
-.admin-outside-expand .attachments-pdf-box-main {
+.admin-expand .attachments-pdf-box-main {
   gap: 0;
 }
 
-.admin-outside-expand .attachments-pdf-box.admin-outside-attachment-card {
+.admin-expand .attachments-pdf-box.admin-attachment-card {
   width: 180px;
   height: auto;
   margin: 0 8px 16px 8px;
@@ -6106,8 +5988,7 @@ height: 30px;
   cursor: default;
 }
 
-/* Preview box: image top se crop, halka outline */
-.admin-outside-expand .attachments-img-box {
+.admin-expand .attachments-img-box {
   position: relative;
   width: 180px;
   height: 120px;
@@ -6120,7 +6001,7 @@ height: 30px;
   outline-offset: -1px;
 }
 
-.admin-outside-expand .attachments-img-box-img {
+.admin-expand .attachments-img-box-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -6129,8 +6010,7 @@ height: 30px;
   image-rendering: crisp-edges;
 }
 
-/* Hover par poore preview par dark overlay, beech me download icon */
-.admin-outside-expand .attachments-pdf-download {
+.admin-expand .attachments-pdf-download {
   width: 180px;
   height: 120px;
   background-color: #00000080;
@@ -6142,152 +6022,1023 @@ height: 30px;
   justify-content: center;
 }
 
-.admin-outside-expand .attachments-pdf-box:hover .attachments-pdf-download {
+.admin-expand .attachments-pdf-box:hover .attachments-pdf-download {
   display: flex;
 }
 
-/* Naam aur size (neeche caption) */
-.admin-outside-attachment-card__caption {
+.admin-attachment-card-caption {
   width: 180px;
   min-width: 0;
   margin-top: 0;
   padding: 0 2px;
 }
 
-.admin-outside-attachment-card__name {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  word-break: break-word;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 16px;
-  color: #212121;
-  margin: 0 0 4px;
-  min-height: 16px;
-}
-
-.admin-outside-attachment-card__caption .space-size {
+.admin-attachment-card-caption .space-size {
   display: block;
   font-size: 11px;
   font-weight: 500;
   line-height: 14px;
   color: #717d84;
 }
-/* Match mailbox ≤992 master/detail: users list OR emails, not cramped side-by-side */
+
 @media screen and (max-width: 992px) {
-  .admin-outside-mail:not(.admin-outside-mail--external) .admin-outside-mail__users {
-    width: 100%;
-    flex: 1 1 auto;
-    border-right: 0;
-  }
-
-  .admin-outside-mail:not(.admin-outside-mail--external) .admin-outside-mail__detail {
-    display: none;
-    padding: 12px 16px 8px;
-  }
-
-  .admin-outside-mail--detail:not(.admin-outside-mail--external) .admin-outside-mail__users {
-    display: none;
-  }
-
-  .admin-outside-mail--detail:not(.admin-outside-mail--external) .admin-outside-mail__detail {
-    display: flex;
-  }
-
-  .admin-outside-mail--external .admin-outside-mail__detail {
-    display: flex;
-  }
-
-
-
-  .admin-outside-expand .mail-details-information-details-box {
+  .admin-expand .mail-details-information-details-box {
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  .admin-outside-expand .info-received-details {
+  .admin-expand .info-received-details {
     width: 100%;
     text-align: left;
   }
 
-  .admin-outside-mail__back {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    width: fit-content;
-    margin-bottom: 8px;
-    padding: 4px 8px 4px 0;
-    border: 0;
-    background: transparent;
-    color: #0097ef;
-    font-family: "DM Sans", sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .admin-outside-mail__back img {
-    width: 16px;
-    height: 16px;
-  }
-
-  .admin-outside-mail__toolbar {
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  .admin-outside-mail__toolbar-start {
-    width: 100%;
-    flex-wrap: wrap;
-  }
-
-  .admin-outside-mail__toolbar-end {
-    width: auto;
-    margin-left: auto;
-  }
-
-  .admin-outside-mail__email-search,
-  .admin-outside-mail__email-search--filter,
-  .admin-outside-mail--external .admin-outside-mail__email-search--filter {
-    flex: 1 1 220px;
-    width: auto;
-    max-width: none;
-  }
-
-  .admin-outside-mail-dialog .modal-dialog {
+  .admin-mail-dialog .modal-dialog {
     width: min(96vw, 1100px);
     max-width: 96vw;
   }
 
-  .admin-outside-mail-dialog__body-wrap {
+  .admin-mail-dialog-body-wrap {
     max-height: min(78vh, 720px);
   }
+
 }
 
 @media screen and (max-width: 575px) {
-  .admin-layout--mobile .admin-outside-mail {
-    height: calc(100dvh - 56px - 64px);
-  }
-
-  .admin-outside-mail-dialog .modal-dialog {
+  .admin-mail-dialog .modal-dialog {
     width: 100vw;
     max-width: 100vw;
     margin: 0;
     border-radius: 0;
   }
 
-  .admin-outside-mail-dialog .modal-content {
+  .admin-mail-dialog .modal-content {
     border-radius: 0;
     min-height: 100dvh;
   }
 
-  .admin-outside-mail-dialog__body-wrap {
+  .admin-mail-dialog-body-wrap {
     max-height: none;
     flex: 1 1 auto;
   }
+
 }
+
+
+/* ==========================================================================
+   17. EXTERNAL EMAILS AND OUT-OF-HOURS EMAILS PAGES
+   ========================================================================== */
+
+/* Both pages share the same component; the page main classes are
+   .external-emails-page and .out-of-hours-emails-page (next to .admin-page). */
+.external-emails-page,
+.out-of-hours-emails-page {
+  min-width: 0;
+}
+
+
+/* ==========================================================================
+   18. USER MANAGEMENT PAGE
+   ========================================================================== */
+
+/* Below this width the table scrolls sideways and the actions stay pinned. */
+.admin-users-table {
+  width: 100%;
+  min-width: 1813px;
+  table-layout: fixed;
+}
+
+.admin-users-col-no { width: 67px; }
+.admin-users-col-user { width: 340px; }
+.admin-users-col-domain { width: 150px; }
+.admin-users-col-size { width: 100px; }
+.admin-users-col-file-size { width: 160px; }
+.admin-users-col-sent { width: 180px; }
+.admin-users-col-receive { width: 200px; }
+.admin-users-col-ai { width: 220px; }
+.admin-users-col-hours { width: 140px; }
+.admin-users-col-status { width: 120px; }
+.admin-users-col-actions { width: 136px; }
+
+.admin-users-table td { max-width: none; height: 48px; }
+
+/* Sortable column header */
+.admin-table th button.admin-users-sort {
+  gap: 4px;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.admin-users-sort.is-asc::after,
+.admin-users-sort.is-desc::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: url("../images/list-up-icon.svg") center / contain no-repeat;
+}
+
+.admin-users-sort.is-desc::after {
+  transform: rotate(180deg);
+}
+
+
+/* ==========================================================================
+   19. RULES PAGE
+   ========================================================================== */
+
+/* START:: Admin "Rule" tab */
+
+.admin-rules-table {
+  width: 100%;
+  min-width: 1100px; /* below this the table scrolls sideways and the actions stay pinned */
+  border-spacing: 0 4px;
+  table-layout: fixed;
+}
+
+.admin-rules-table .admin-rule-name .admin-rule-badge{
+  margin-top: 16px;
+}
+.admin-rules-col-no { width: 56px; }
+.admin-rules-col-name { width: 18%; }
+.admin-rules-col-rule { width: 28%; }
+.admin-rules-col-members { width: 13%; }
+.admin-rules-col-actor { width: 11%; }
+.admin-rules-col-note { width: 13%; }
+.admin-rules-col-actions { width: 84px; }
+
+.admin-rules-table td { max-width: none;height: 48px; }
+
+.admin-rules-table tbody tr.admin-rule-row.is-inactive td { color: #717d84; }
+
+
+/* Toolbar */
+.admin-rule-tab-count {
+  margin-left: 6px;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.admin-rules-sort { position: relative; }
+.admin-rules-sort-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 180px;
+}
+.admin-rules-sort-menu .dropdown-item.active {
+  background: #e5f1f8;
+  color: #0073b6;
+}
+.admin-rules-add { white-space: nowrap; }
+.rules-page .admin-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-rules-filter-menu { min-width: 360px; }
+
+
+
+/* ==========================================================================
+   20. PINNED ACTIONS COLUMN (Rules and User Management)
+   ========================================================================== */
+
+/* Row actions: always visible, pinned to the right edge of the table. */
+.admin-rules-table th:last-child,
+.admin-users-table th:last-child,
+.admin-rules-table td.admin-rule-actions-cell,
+.admin-users-table td.admin-rule-actions-cell {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+}
+.admin-rules-table th:last-child,
+.admin-users-table th:last-child { background: #fff; }
+.admin-rules-table td.admin-rule-actions-cell,
+.admin-users-table td.admin-rule-actions-cell {
+  overflow: visible;
+  text-align: right;
+  /* Soft edge so scrolled content doesn't look cut off under the pinned column. */
+  box-shadow: -8px 0 8px -8px rgba(0, 0, 0, 0.15);
+}
+.admin-rule-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #e5e8ea;
+}
+.admin-rule-actions .btn { padding: 4px; }
+
+.rules-page .admin-rules-col-actions {
+  width: 88px;
+}
+
+/* The cell stays white; the grey box is drawn by ::before. */
+:is(.rules-page .admin-rules-table, .user-management-page .admin-users-table) tbody tr td.admin-rule-actions-cell {
+  --action-bg: #fff;
+  background: #fff;
+  padding: 4px 0 4px 8px;
+  text-align: center;
+  box-shadow: none;
+}
+
+:is(.rules-page .admin-rules-table, .user-management-page .admin-users-table) tbody tr:nth-child(odd) td.admin-rule-actions-cell {
+  --action-bg: #f5f5f5;
+}
+
+:is(.rules-page .admin-rules-table, .user-management-page .admin-users-table) tbody tr:hover td.admin-rule-actions-cell {
+  --action-bg: #e5e8ea;
+}
+
+:is(.rules-page .admin-rules-table, .user-management-page .admin-users-table) td.admin-rule-actions-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 8px; /* 8px gap on the left */
+  border-radius: 8px;
+  background: var(--action-bg);
+  z-index: -1;
+}
+
+/* No separate white box around the icons. */
+:is(.rules-page, .user-management-page) .admin-rule-actions {
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Round the right corners of the cell before the actions. */
+:is(.rules-page .admin-rules-table, .user-management-page .admin-users-table) tbody tr td:nth-last-child(2) {
+  border-radius: 0 8px 8px 0;
+}
+
+/* The white fade of the note would hide the corner on grey rows. */
+.rules-page .admin-table .admin-rule-note-td::after {
+  content: none;
+}
+
+/* Hide scrolled content behind the actions column. */
+:is(.rules-page .admin-rules-table, .user-management-page .admin-users-table) tbody tr td.admin-rule-actions-cell {
+  border-radius: 0; /* square corners so content does not show through */
+  z-index: 3;
+}
+
+:is(.rules-page .admin-rules-table, .user-management-page .admin-users-table) td.admin-rule-actions-cell::after {
+  content: "";
+  position: absolute;
+  top: 0;    /* cover the top edge */
+  bottom: 0; /* cover the bottom edge */
+  left: 0;
+  right: 0;
+  background: #fff;
+  z-index: -2;  /* behind the grey box (::before) */
+}
+
+
+/* ==========================================================================
+   21. RULE CELLS (Rules page and Rule violations headers)
+   ========================================================================== */
+
+/* Rule name + Default badge */
+.admin-rule-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.admin-rule-name-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.admin-rule-name-text:hover { color: #0073b6; }
+.admin-rule-badge {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #0097EF;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+/* Rule ⁞ Detected intent */
+.admin-rule-cell-trigger,
+.admin-rule-cell-trigger:hover {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  color: #212121;
+  text-decoration: none;
+  outline: none;
+  cursor: default;
+}
+.admin-rule-cell-rule { color: #212121; }
+.admin-rule-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.admin-rule-cell-rule,
+.admin-rule-cell-intent {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-rule-cell-intent {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #0073b6;
+  font-size: 14px;
+  font-weight: 500;
+}
+.admin-rule-cell-intent:not(.admin-rule-cell-intent-failed) {
+  background: linear-gradient(90.94deg, #0073b6 32.46%, #212121 98.38%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.admin-rule-cell-intent-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-rule-cell-intent-failed { color: #b42318; }
+.admin-rule-sparkle { flex: 0 0 auto; font-size: 11px; }
+.admin-rule-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0073b6;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.admin-rule-link-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* Hover card: Rule pill + full text, then ✦ Detected intent pill + full text. */
+.detail-tip-recipients.admin-rule-tip {
+  width: 320px;
+  max-width: calc(100vw - 16px);
+}
+.admin-rule-tip .detail-tip-scroll { max-height: 280px; }
+.admin-rule-tip .detail-tip-section + .detail-tip-section { margin-top: 12px; }
+.admin-rule-tip .detail-tip-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background:#FFFFFF29;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  position: relative;
+}
+.admin-rule-tip,
+.admin-rule-tip .detail-tip-badge,
+.admin-rule-tip .detail-tip-text {
+  color: #fff;
+}
+.admin-rule-tip .detail-tip-section {
+  margin-left: 24px;
+}
+.detail-tip-badge-icon span {
+    position: absolute;
+    left: -24px;
+    top: 0;
+    filter: brightness(0) invert(1);
+}
+.admin-rule-tip .detail-tip-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* Members */
+.admin-rule-members {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.admin-rule-members-first {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.admin-rule-members-more {
+  flex: 0 0 auto;
+  color: #0073b6;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+}
+.admin-rule-members-pop-status { margin: 0; }
+.admin-rule-members-pop .detail-tip-admin-outside-list + .detail-tip-recipients-label { margin-top: 8px; }
+.admin-rule-members-pop-status { color: #fff; }
+
+/* Created by / Updated by */
+.admin-rule-actor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.admin-rule-actor-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-rule-actor-date,
+.admin-rule-muted {
+  color: #717d84;
+  font-size: 12px;
+}
+
+.admin-rule-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 400;
+}
+.admin-table .admin-rule-note-td {
+  position: relative !important;
+  background: #fff;
+}
+
+.admin-table .admin-rule-note-td::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100px;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.7) 50%,
+    #fff 100%
+  );
+}
+
+/* Loading skeleton */
+.admin-rule-skeleton {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #eceff1 0%, #f7f8f9 50%, #eceff1 100%);
+  background-size: 200% 100%;
+  animation: admin-rule-shimmer 1.2s ease-in-out infinite;
+}
+.admin-rule-skeleton-row td { padding-top: 12px; padding-bottom: 12px; }
+@keyframes admin-rule-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.admin-rule-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 24px 0;
+}
+.admin-rule-empty p { margin: 0; }
+
+
+.admin-rule-ellipsis {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+
+
+/* ==========================================================================
+   22. RULE ADD / EDIT MODAL
+   ========================================================================== */
+
+/* Add / Edit form (matches the "Add Rule" design) */
+.admin-rule-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 16px 0;
+  /* Fixed to the screen height: the form scrolls inside instead of growing. */
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.admin-rule-form::-webkit-scrollbar { width: 6px; }
+.admin-rule-form::-webkit-scrollbar-thumb { background: #bbc0c4; border-radius: 3px; }
+.admin-rule-form { scrollbar-width: thin; scrollbar-color: #bbc0c4 transparent; }
+.admin-rule-form-status { margin: 0; padding: 16px 0; text-align: center; }
+.admin-rule-form-field {
+  position: relative;
+  margin: 0;
+}
+/* MailSpot .form-control is a 32px single line; let the textareas wrap. */
+.admin-rule-form .form-group textarea.form-control {
+  line-height: 18px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.admin-rule-form .form-group .form-control.admin-rule-form-rule {
+  min-height: 32px;
+  height: 32px;
+  max-height: 200px;
+  resize: none;
+  overflow: hidden;
+}
+.admin-rule-form .form-group .form-control.is-invalid { border-color: #d92d20; }
+.admin-rule-form-count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: #717d84;
+}
+.admin-rule-form-error {
+  margin: 0;
+  color: #d92d20;
+  font-size: 12px;
+}
+
+/* Detected intent: blue-to-cream gradient card, two lines, chevron to expand. */
+.admin-rule-intent-box {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 12px 12px 18px;
+  border: 1px solid #f3e3b5;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e6f3fc 0%, #f7f6f0 55%, #fdf4dc 100%);
+}
+.admin-rule-intent-box.is-error {
+  border-color: #f5c2bd;
+  background: #fdecea;
+}
+.admin-rule-intent-box-icon { flex: 0 0 auto; margin-top: 1px; }
+.admin-rule-intent-box-content { min-width: 0; flex: 1 1 auto; }
+.admin-rule-intent-box-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0073b6;
+}
+.admin-rule-intent-box-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #212121;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, rgba(0, 0, 0, 0.35) 100%);
+  mask-image: linear-gradient(180deg, #000 55%, rgba(0, 0, 0, 0.35) 100%);
+}
+.admin-rule-intent-box.is-expanded .admin-rule-intent-box-text {
+  display: block;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.admin-rule-intent-box.is-error .admin-rule-intent-box-text {
+  color: #b42318;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.admin-rule-intent-box-hint { margin: 4px 0 0; font-size: 12px; color: #717d84; }
+.admin-rule-intent-box-toggle {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #d9dee1;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.admin-rule-intent-box-toggle img { width: 12px; height: 12px; transition: transform 0.15s; }
+.admin-rule-intent-box.is-expanded .admin-rule-intent-box-toggle img { transform: rotate(180deg); }
+
+/* Checkbox (MailSpot .checkbox-custom) and radios (MailSpot .radio-wrapper) */
+.admin-rule-form-options,
+.admin-rule-form-radios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.admin-rule-form-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-rule-form-check-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #212121;
+  cursor: pointer;
+}
+.admin-rule-form-check-hint { font-weight: 400; color: #717d84; }
+.admin-rule-form .radio-wrapper { margin: 0; font-size: 13px; line-height: 20px; }
+
+/* MailSpot blue checkbox, as in the standard-hours dialog. */
+.admin-rule-form .blue.checkbox-custom label:after {
+  background-image: url(../images/checkbox-check-box-blue.svg) !important;
+}
+.admin-rule-form .blue.checkbox-custom input[type="checkbox"]:checked + label:before {
+  background-image: url(../images/chekbox-fram-icon-blue.svg);
+}
+
+/* Members: one MailSpot-style input (32px, inset shadow, blue focus ring) with a person icon. */
+.admin-rule-form .admin-group-rule-picker__box {
+  position: relative;
+  min-height: 32px;
+  padding: 2px 8px;
+  border: 1px solid #bbc0c4;
+  border-radius: 5px;
+  box-shadow: 0px 1px 3px 0px #0000001f inset;
+}
+.admin-rule-form .admin-group-rule-picker.has-leading-icon .admin-group-rule-picker__box {
+  padding-left: 32px;
+}
+.admin-rule-form .admin-group-rule-picker__box:focus-within {
+  border-color: #bbc0c4;
+  box-shadow: 0 0 0 3px #e3f2fb;
+}
+.admin-group-rule-picker__icon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+/* The inner input must not draw its own box or focus ring. */
+.admin-rule-form .form-group .admin-group-rule-picker__input.form-control,
+.admin-rule-form .form-group .admin-group-rule-picker__input.form-control:focus {
+  height: 26px;
+  line-height: 26px;
+  padding: 0;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 400;
+  color: #212121;
+}
+.admin-rule-form .admin-group-rule-picker__input::placeholder { color: #9aa4aa; }
+.admin-rule-form .admin-file-extension-combo__option { font-size: 13px; padding: 6px 12px; }
+.admin-rule-form .admin-group-rule-picker__detail { font-size: 12px; }
+
+.admin-rule-member-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 200px;
+  margin: 4px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.admin-rule-member-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.admin-rule-member-list-item:nth-child(odd) { background: #f5f5f5; }
+.admin-rule-member-list-item:hover { background: #e5e8ea; }
+.admin-rule-member-list-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: #212121;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-rule-member-list-dot {
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9aa4aa;
+}
+.admin-rule-member-list-detail {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: #717d84;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-rule-member-list-remove {
+  display: flex;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  visibility: hidden;
+  cursor: pointer;
+}
+.admin-rule-member-list-remove img { width: 16px; height: 16px; }
+.admin-rule-member-list-item:hover .admin-rule-member-list-remove,
+.admin-rule-member-list-remove:focus-visible {
+  visibility: visible;
+}
+@media (hover: none) {
+  .admin-rule-member-list-remove { visibility: visible; }
+}
+
+/* Note with a lines icon */
+.admin-rule-form-note { position: relative; }
+.admin-rule-form-note-icon {
+  position: absolute;
+  left: 8px;
+  top: 7px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.admin-rule-form .form-group .form-control.admin-rule-form-note-input {
+  padding-left: 34px;
+  resize: vertical;
+}
+
+.admin-rule-form-footer {
+  /* Buttons stay visible at the bottom while the form scrolls. */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px -16px 0;
+  padding: 12px 16px 16px;
+  border-top: 1px solid #e5e8ea;
+  background: #fff;
+}
+/* The replace-default confirm reuses the footer layout but doesn't scroll. */
+.admin-rule-confirm .admin-rule-form-footer {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+}
+
+/* Replace-default confirmation */
+.admin-rule-confirm-body { padding: 16px; }
+.admin-rule-confirm-text {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #212121;
+}
+
+.admin-rule-form-footer-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The History timeline styles live in history-timeline.css (shared component). */
+
+.admin-rule-form-applies-all {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #717d84;
+}
+
+
+
+/* ==========================================================================
+   23. RULE VIOLATIONS PAGE
+   ========================================================================== */
+
+.rule-violations-page .admin-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-rule-violations-count {
+  margin-right: 12px;
+  font-size: 13px;
+  color: #717d84;
+  white-space: nowrap;
+}
+
+.admin-rule-violation-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 0;
+}
+.admin-rule-violation-scroll .simplebar-content-wrapper .simplebar-content{
+  padding: 0 !important;
+}
+.admin-page .admin-rule-violation-group {
+  min-width: min-content;
+}
+
+.admin-rule-violation-group {
+  border-bottom: 1px solid #D0D9DE;
+  margin:8px 0;
+  /* Grow to the widest table (the rule header). The email table and the borders then stretch to the same width when scrolled right. */
+  min-width: min-content;
+}
+.admin-rule-violation-group:last-child{
+  border: 0;
+}
+
+.admin-rule-violation-group.is-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 12px;
+}
+
+.admin-rule-violation-skeleton-head {
+  width: 60%;
+  height: 16px;
+}
+
+/* Tables inside a rule group (rule header table + email table) */
+.admin-rule-violation-group .admin-table {
+  border-top: 1px dashed #d0d9de;
+}
+
+.admin-rule-violation-group .admin-table thead th {
+  padding: 12px 8px 16px 8px !important;
+}
+.admin-rule-violation-group .admin-table thead th:first-child{
+  padding-left: 0 !important;
+}
+/* --------------------------------------------------------------------------
+   Rule header table (one row: rule name, rule, detected intent, members, note)
+   Column sizes come from the th min-widths below. The colgroup widths are ignored.
+   -------------------------------------------------------------------------- */
+.admin-page .admin-rule-violation-head {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box; /* the table has padding, so 100% must include it */
+}
+
+.admin-rule-violation-group .admin-table.admin-rule-violation-head {
+  border: 0;
+  padding: 4px 8px 16px 8px !important;
+}
+
+.admin-page .admin-rule-violation-head col {
+  width: auto !important;
+}
+
+/* Only the email table's header sticks; two sticky headers would stack. */
+.admin-page .admin-rule-violation-head thead th {
+  position: static;
+  box-sizing: border-box !important;
+}
+
+.admin-rule-violation-group .admin-table.admin-rule-violation-head thead th {
+  padding: 2px 8px 2px 8px !important;
+}
+
+.admin-page .admin-rule-violation-head thead th:nth-child(1) { min-width: 30px !important; }
+.admin-page .admin-rule-violation-head thead th:nth-child(2) { min-width: 270px !important; }
+.admin-page .admin-rule-violation-head thead th:nth-child(3) { min-width: 400px !important; }
+.admin-page .admin-rule-violation-head thead th:nth-child(4) { min-width: 400px !important; }
+.admin-page .admin-rule-violation-head thead th:nth-child(5) { min-width: 200px !important; }
+.admin-page .admin-rule-violation-head thead th:nth-child(6) { min-width: 200px !important; }
+
+/* The rule row is a plain header row (no stripes / hover); long text is cut with an ellipsis. */
+.admin-page .admin-rule-violation-head tbody tr td,
+.admin-page .admin-rule-violation-head tbody tr:hover td {
+  max-width: 0 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+}
+
+.admin-page .admin-table.admin-rule-violation-head tbody tr td {
+  padding: 2px 8px 8px 8px;
+}
+
+.admin-page .admin-table.admin-rule-violation-head tbody tr td:first-child{
+  padding-left: 0;
+}
+
+
+.admin-rule-violation-head td .admin-rule-cell-trigger,
+.admin-rule-violation-head td .admin-rule-cell-intent,
+.admin-rule-violation-head td .admin-rule-name {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Expand / collapse button of the rule row */
+.admin-rule-violation-head-toggle-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+.admin-rule-violation-head-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+}
+
+.admin-rule-violation-head-toggle::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  display: inline-block;
+  min-width: 1px;
+  height: 16px;
+  margin-left: 5px;
+  background: #d0d9de;
+  pointer-events: none;
+}
+.admin-rule-violation-head-toggle img {
+  transition: transform 0.2s ease;
+}
+
+.admin-rule-violation-head-toggle.is-open img {
+  transform: rotate(180deg);
+}
+/* Email rows use the External emails table styles (admin-table) as they are. */
+.admin-rule-violation-note {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #fff8e6;
+  font-size: 13px;
+  color: #8a5a00;
+}
+
+.admin-rule-violation-more {
+  padding: 8px 12px 12px;
+  text-align: center;
+}
+
+.admin-rule-violation-empty {
+  padding: 48px 16px;
+}
+
+/* END:: Admin pages */
+
+/* ==========================================================================
+   24. STANDARD HOURS (Settings page and Out-of-hours)
+   ========================================================================== */
 
 /* ================= OUT OF HOURS / STANDARD HOURS ================= */
 
@@ -6926,14 +7677,11 @@ h6.admin-setting-section-title {
   }
 }
 
-
-
+/* ==========================================================================
+   25. DETAILS TOOLTIP
+   ========================================================================== */
 
 /* START:: External emails tooltip ui */
-.detail-tip-admin-outside-list {margin: 0;padding: 0;list-style: none;}
-.detail-tip-admin-outside-item {padding: 4px 0;overflow-wrap: anywhere;}
-.detail-tip-admin-outside-name {font-size:13px;font-weight:500;color:#212121;outline: 1px solid rgb(0 0 0 / 20%);outline-offset: -1px;background: #d4ebf9;border-radius: 5px;line-height: 14px;padding: 1px 5px;display: inline-block;}
-.detail-tip-admin-outside-email{font-size:12px;font-weight:500;color:#fff;display: block;}
 /* END:: External emails tooltip ui */
 
 /* START:: Details Tooltip */
@@ -6948,24 +7696,3 @@ h6.admin-setting-section-title {
 .detail-tip-scroll {max-height: 200px;padding: 0 12px;}
 .detail-tip-recipients .simplebar-scrollbar:before {background-color: #717D84 !important;opacity: 1 !important;}
 /* END:: Details Tooltip */
-
-
-.admin-outside-table td.subject {
-  position: relative;
-  background: inherit; /* row ka jo bhi color ho, wahi cell ka */
-}
-
-.admin-outside-table td.subject::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 100px;
-  height: 100%;
-  background: inherit; /* cell ka color (yaani row ka color) */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 100%);
-  pointer-events: none;
-}
-
-

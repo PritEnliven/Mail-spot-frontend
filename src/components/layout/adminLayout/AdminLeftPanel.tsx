@@ -39,6 +39,9 @@ const AdminLeftPanel = () => {
         if (location.pathname.includes('/ai-rule-mail')) {
             return 'aiRuleMail';
         }
+        if (location.pathname.endsWith('/rules')) {
+            return 'rules';
+        }
         // Editing a user opens settings, but keep User Management selected
         if (location.pathname.includes('/settings') && !isEditingUser) {
             return 'settings';
@@ -55,6 +58,8 @@ const AdminLeftPanel = () => {
             setAdminBoxTitle('Out of Hours Emails');
         } else if (nextId === 'aiRuleMail') {
             setAdminBoxTitle('Rule Violations');
+        } else if (nextId === 'rules') {
+            setAdminBoxTitle('Rule');
         } else if (nextId === 'settings') {
             setAdminBoxTitle('Settings (Default)');
         } else if (!isEditingUser) {
@@ -94,6 +99,14 @@ const AdminLeftPanel = () => {
                 isAdmin: true,
             });
             navigate(`${adminBasePath}/ai-rule-mail`);
+        }
+        else if (boxId === 'rules') {
+            setSettingPayLoad({
+                userId: null,
+                role: 'admin',
+                isAdmin: true,
+            });
+            navigate(`${adminBasePath}/rules`);
         }
         else {
             navigate(`${adminBasePath}/dashboard`);

@@ -79,7 +79,7 @@ export const isPersonalHost = (): boolean => {
   // Reserved subdomain on the tenant root → personal
   if (rootDomain && host.endsWith(`.${rootDomain}`)) {
     const slug = host.slice(0, host.length - rootDomain.length - 1);
-    if (slug && !slug.includes('.') && isReservedTenantSlug(slug)) return true;
+    if (slug && !slug.includes('.') && isReservedTenantSlug(slug)) return true;   
   }
 
   return false;

@@ -14,6 +14,7 @@ import { getBoxes, refreshFolders } from '@services/mailbox/mailboxService';
 import { getUserPermissions } from '@services/settings/settingsService';
 import { appendArrangedPage, mergeIntoArrangedList } from '@utils/arrangeEmailUtil';
 import { buildParentFolderOptions, ensureContactInOtherMenu, resolveAllSidebarItems, verifyBoxName } from '@utils/emailUtil';
+import { withEmailFlag, type FlagBoxCounts, type FlagRole } from '@utils/flagUtil';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 export interface BoxCount {
@@ -123,6 +124,10 @@ interface MailDataType {
     /* Mail mutations */
     updateEmailReadState: (messageIds: string[], isRead: boolean) => void;
     deleteEmailState: (messageIds: string[], skipSidebarUpdate?: boolean) => void;
+    /** Set star / important on rows (and the open email). Per-id values allow reverting a mixed selection. */
+    applyEmailFlag: (role: FlagRole, values: Record<string, boolean>) => void;
+    /** Server-authoritative Starred / Important sidebar counts. */
+    applyFlagBoxCounts: (counts: FlagBoxCounts | null | undefined) => void;
 
     /* Events */
     updateBoxCount: (boxName: string, unreadDecrement: number, totalDecrement: number) => void;
@@ -770,6 +775,35 @@ export const MailDataProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
+    const applyEmailFlag = useCallback((role: FlagRole, values: Record<string, boolean>) => {
+        const patch = <T extends Email>(email: T): T =>
+            email && Object.prototype.hasOwnProperty.call(values, email.messageId)
+                ? withEmailFlag(email, role, values[email.messageId])
+                : email;
+
+        setEmails(prev => prev.map(patch));
+        setHeaderSearchResults(prev => prev.map(patch));
+        setEmailDetailSelected(prev => (prev ? patch(prev) : prev));
+    }, []);
+
+    const applyFlagBoxCounts = useCallback((counts: FlagBoxCounts | null | undefined) => {
+        if (!counts) return;
+        setSidebarState(prev => {
+            const boxCounts = { ...prev.boxCounts };
+            (['starred', 'important'] as const).forEach((role) => {
+                const next = counts[role];
+                if (!next) return;
+                const current = boxCounts[role];
+                boxCounts[role] = {
+                    isTotal: next.isTotal ?? current?.isTotal ?? false,
+                    unreadCount: next.unreadCount ?? current?.unreadCount ?? 0,
+                    totalCount: next.totalCount ?? current?.totalCount ?? 0,
+                };
+            });
+            return { ...prev, boxCounts };
+        });
+    }, []);
+
     /* -------------------- Socket-safe helpers -------------------- */
     const addNewEmail = (emails: Email | Email[]) => {
         const newEmails = Array.isArray(emails) ? emails : [emails];
@@ -1286,6 +1320,8 @@ export const MailDataProvider = ({ children }: { children: ReactNode }) => {
         reloadForAccountSwitch,
         updateEmailReadState,
         deleteEmailState,
+        applyEmailFlag,
+        applyFlagBoxCounts,
         updateBoxCount,
         setAllSearchResult,
         clearMailSearch,

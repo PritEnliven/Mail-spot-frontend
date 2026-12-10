@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useAccount } from '@context/AccountContext';
 import { useProfile } from '@context/userContext';
 import { getAccountInitials } from '@hooks/usePerformAccountSwitch';
+import { userStorage } from '@utils/userStorage';
 
 /**
  * Keep header profile in sync with the active mailbox account.
@@ -34,8 +35,8 @@ export function useSyncActiveAccountProfile() {
 
         // Fallback before linked-accounts resolve: prefer session active email.
         const storedActiveEmail = sessionStorage.getItem('activeAccountEmail');
-        const storedName = localStorage.getItem('username');
-        const storedEmail = localStorage.getItem('email');
+        const storedName = userStorage.getItem('username');
+        const storedEmail = userStorage.getItem('email');
 
         if (storedActiveEmail) {
             const isPrimaryLogin = storedEmail === storedActiveEmail;

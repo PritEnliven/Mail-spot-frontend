@@ -8,6 +8,10 @@ import trashIcon from "@images/trash-icon.svg";
 import trashIconHover from "@images/trash-icon-hover.svg";
 import eventIcon from "@images/event-icon.svg";
 import aiLabelsIcon from "@images/ai-labels-icon.svg";
+import starOutlineIcon from "@images/Starred-icon.svg";
+import starOutlineIconHover from "@images/Starred-icon-hover.svg";
+import starFilledIcon from "@images/star-filled-icon.svg";
+import { isEmailStarred } from "@utils/flagUtil";
 import AttachmentList from "@components/ui/email/AttachmentList";
 import EmailSummaryPopover from "@components/ui/email/EmailSummaryPopover";
 import InteractiveIcon from "@components/ui/InteractiveIcon";
@@ -33,6 +37,8 @@ interface EmailRowProps {
     onMarkReadUnread: (messageIds: string[], markAsRead: boolean) => void;
     onDelete: (messageIds: string[], isDraftEmail: boolean) => void;
     onToggleSelection: (messageId: string) => void;
+    /** Omit to hide the star (Scheduled, local folders). */
+    onToggleStar?: (messageId: string, starred: boolean) => void;
 }
 
 /** List payloads may be legacy string[] or `{ email, name }[]`. */
@@ -50,6 +56,7 @@ export interface EmailDetail {
     threadCount: number;
     threadId: string;
     isDeleted: boolean;
+    flags?: string[];
     body?: string;
     bodyText?: string;
     relativeDate?: {
@@ -75,7 +82,9 @@ const EmailRow = memo(({
     onMarkReadUnread,
     onDelete,
     onToggleSelection: _onToggleSelection,
+    onToggleStar,
 }: EmailRowProps) => {
+    const isStarred = isEmailStarred(email);
     const { boxName, userPermissions, activeEmailMessageId } = useMailData();
     const { settings } = useSettings();
     let emailNameOrEmail = getSenderLabel(email.from) || "Unknown";
@@ -263,6 +272,30 @@ const EmailRow = memo(({
                         <div className="mail-received-attachment-box d-flex align-items-center">
                             <AttachmentList attachments={safeAttachments} bodyHtml={email.body} maxVisible={2} />
                         </div>
+                    )}
+
+                    {onToggleStar && !isScheduled && (
+                        <button
+                            type="button"
+                            className={`mail-row-star-btn${isStarred ? " is-starred" : ""}`}
+                            aria-label={isStarred ? "Unstar" : "Star"}
+                            aria-pressed={isStarred}
+                            title={isStarred ? "Starred" : "Not starred"}
+                            // Never open the email, tick the checkbox or start the summary long-press.
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onTouchStart={(e) => e.stopPropagation()}
+                            onTouchEnd={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onToggleStar(email.messageId, !isStarred);
+                            }}
+                        >
+                            <img className="mail-row-star-btn__icon" src={isStarred ? starFilledIcon : starOutlineIcon} alt="" width={16} height={16} />
+                            {!isStarred && (
+                                <img className="mail-row-star-btn__icon mail-row-star-btn__icon--hover" src={starOutlineIconHover} alt="" width={16} height={16} />
+                            )}
+                        </button>
                     )}
 
                     {/* Hover buttons */}

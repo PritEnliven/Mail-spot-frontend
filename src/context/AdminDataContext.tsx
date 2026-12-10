@@ -8,6 +8,8 @@ import settingsIconHover from "@images/setting-icon-active.svg";
 import settingsIcon from "@images/setting-icon.svg";
 import ruleViolationIconActive from "@images/rule-violation-icon-active.svg";
 import ruleViolationIcon from "@images/rule-violation-icon.svg";
+import ruleIcon from "@images/list-up-icon.svg";
+import ruleIconActive from "@images/list-up-icon-hover.svg";
 import { setAdminApiMode } from "@utils/adminScope";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
@@ -45,6 +47,13 @@ const sidebarOptions = [
         icon: ruleViolationIcon,
         activeIcon: ruleViolationIconActive,
         boxKey: 'aiRuleMail'
+    },
+    {
+        id: 'rules',
+        label: 'Rule',
+        icon: ruleIcon,
+        activeIcon: ruleIconActive,
+        boxKey: 'rules'
     },
     {
         id: 'settings',

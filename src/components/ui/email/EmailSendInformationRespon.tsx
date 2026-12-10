@@ -18,6 +18,7 @@ import { Dropdown } from "react-bootstrap";
 import type { Email } from "@models/Email";
 import { formatDate, TimeFormat } from "@utils/dateUtil";
 import { HighlightText } from "@components/ui/HighlightText";
+import { getDisplayReplyTo } from "@utils/replyToUtil";
 
 interface EmailSendInformationProps {
   initial: string;
@@ -41,6 +42,7 @@ const EmailSendInformation = ({
   const [isCcBccExpanded, setIsCcBccExpanded] = useState(false);
   const [toVisibleInfo, setToVisibleInfo] = useState({ visible: 0, total: 0 });
 
+  const displayReplyTo = getDisplayReplyTo(email);
   const hasCc = email.cc?.length > 0;
   const hasBcc = email.bcc?.length > 0;
   const hasMore = hasCc || hasBcc;
@@ -225,6 +227,20 @@ const EmailSendInformation = ({
                 />
               </div>
             </div>
+
+            {displayReplyTo.length > 0 && (
+              <div className="mail-details-information-details-box d-flex align-items-start m-0">
+                <span className="label-sm flex-shrink-0">Reply-To</span>
+                <div className="d-flex align-items-center flex-grow-1 tomail-list" style={{ minWidth: 0 }}>
+                  <EmailRecipientList
+                    emails={displayReplyTo}
+                    searchTerm={searchTerm}
+                    showName
+                    expanded
+                  />
+                </div>
+              </div>
+            )}
 
             {isCcBccExpanded && hasCc && (
               <div className="mail-details-information-details-box d-flex align-items-start m-0">

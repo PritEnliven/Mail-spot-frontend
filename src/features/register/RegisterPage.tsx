@@ -32,6 +32,7 @@ import { useState, type MouseEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { RegisterPageSchema, type RegisterPageFormValues } from "./RegisterPage.schema";
+import { userStorage } from '@utils/userStorage';
 
 const STEPS = {
   BASIC: 1,
@@ -59,7 +60,7 @@ const orgOnboardingStepTitles: Record<Step, string> = {
 const RegisterPage = () => {
   const navigate = useNavigate();
   const { setAuth, currentOrgSlug } = useAuth();
-  const isOrgOnboarding = localStorage.getItem('ms_onboarding_required') === 'true';
+  const isOrgOnboarding = userStorage.getItem('ms_onboarding_required') === 'true';
   const [currentStep, setCurrentStep] = useState<Step>(
     // Skip the basic info step for org-invited users (email/password already set)
     isOrgOnboarding ? STEPS.IMAP : STEPS.BASIC
@@ -73,7 +74,7 @@ const RegisterPage = () => {
 
   // For org-invited users, seed the email fields from localStorage so they
   // don't go blank (Step 1 is skipped, so the user never types them).
-  const storedEmail = isOrgOnboarding ? (localStorage.getItem("email") || "") : "";
+  const storedEmail = isOrgOnboarding ? (userStorage.getItem("email") || "") : "";
 
   const {
     control,
@@ -121,8 +122,8 @@ const RegisterPage = () => {
 
     // For org-invited users Step 1 (basic info) is skipped, so the form fields
     // email/name/password are never filled. Read them from localStorage instead.
-    const resolvedEmail = v.email?.trim() || localStorage.getItem("email") || "";
-    const resolvedName  = v.name?.trim()  || localStorage.getItem("username") || "";
+    const resolvedEmail = v.email?.trim() || userStorage.getItem("email") || "";
+    const resolvedName  = v.name?.trim()  || userStorage.getItem("username") || "";
     // platformPassword is optional for org users per the API spec
     const resolvedPlatformPassword = v.password?.trim() || "";
 
@@ -185,17 +186,17 @@ const RegisterPage = () => {
 
       const resData = registerRes.data ?? registerRes;
       const { token, email } = resData;
-      localStorage.setItem("token", token);
-      localStorage.setItem("email", email);
+      userStorage.setItem("token", token);
+      userStorage.setItem("email", email);
 
       // Org creator / invited user: update AuthContext (onboardingRequired cleared)
       const orgSlug =
         resData.slug ||
         currentOrgSlug ||
-        localStorage.getItem("ms_org_slug") ||
+        userStorage.getItem("ms_org_slug") ||
         null;
       const orgName =
-        resData.orgName ?? localStorage.getItem("ms_org_name");
+        resData.orgName ?? userStorage.getItem("ms_org_name");
 
       if (isOrgOnboarding || orgSlug) {
         setAuth({
@@ -278,7 +279,7 @@ const RegisterPage = () => {
     if (currentStep === STEPS.IMAP) {
       // For org onboarding, pre-fill email from localStorage if not already set
       if (isOrgOnboarding && !getValues("imapEmail")) {
-        const storedEmail = localStorage.getItem("email") || "";
+        const storedEmail = userStorage.getItem("email") || "";
         setValue("imapEmail", storedEmail);
         setValue("smtpUsername", storedEmail);
       }

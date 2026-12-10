@@ -10,6 +10,8 @@ import settingsIconHover from '@images/setting-icon-active.svg';
 import settingsIcon from '@images/setting-icon.svg';
 import ruleViolationIconActive from '@images/rule-violation-icon-active.svg';
 import ruleViolationIcon from '@images/rule-violation-icon.svg';
+import ruleIcon from '@images/list-up-icon.svg';
+import ruleIconActive from '@images/list-up-icon-hover.svg';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const AdminBottomNav = () => {
@@ -21,8 +23,9 @@ const AdminBottomNav = () => {
     const isOutside = location.pathname.includes('/outside-mail') && !location.pathname.includes('/out-of-hours-mail');
     const isOutOfHours = location.pathname.includes('/out-of-hours-mail');
     const isAiRule = location.pathname.includes('/ai-rule-mail');
+    const isRules = location.pathname.endsWith('/rules');
     const isSettings = location.pathname.includes('/settings') && !isEditingUser;
-    const isUsers = !isSettings && !isOutside && !isOutOfHours && !isAiRule;
+    const isUsers = !isSettings && !isOutside && !isOutOfHours && !isAiRule && !isRules;
 
     const goUsers = () => {
         setIsSidebarExpandedMobile(false);
@@ -61,6 +64,17 @@ const AdminBottomNav = () => {
         });
         setAdminBoxTitle('Rule Violations');
         navigate(`${adminBasePath}/ai-rule-mail`);
+    };
+
+    const goRules = () => {
+        setIsSidebarExpandedMobile(false);
+        setSettingPayLoad({
+            userId: null,
+            role: 'admin',
+            isAdmin: true,
+        });
+        setAdminBoxTitle('Rule');
+        navigate(`${adminBasePath}/rules`);
     };
 
     const goSettings = () => {
@@ -135,6 +149,21 @@ const AdminBottomNav = () => {
                     renderAs="img"
                 />
                 <span>Violation</span>
+            </button>
+            <button
+                type="button"
+                className={`admin-bottom-nav__item ${isRules ? 'active' : ''}`}
+                onClick={goRules}
+            >
+                <InteractiveIcon
+                    defaultIcon={ruleIcon}
+                    activeIcon={ruleIconActive}
+                    isActive={isRules}
+                    alt="Rule"
+                    className="interactive-icon hover-image"
+                    renderAs="img"
+                />
+                <span>Rule</span>
             </button>
             <button
                 type="button"

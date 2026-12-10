@@ -2,6 +2,7 @@ import CopyEmail from "@components/ui/email/CopyEmail";
 import EmailBody from "@components/ui/email/EmailBody";
 import EmailDetailAttachmentPreview from "@components/ui/email/EmailDetailAttachmentPreview";
 import EmailRecipientList from "@components/ui/email/EmailRecipientList";
+import { getDisplayReplyTo } from "@utils/replyToUtil";
 import InteractiveIcon from "@components/ui/InteractiveIcon";
 import { showError, showSuccess } from "@components/ui/toast/toastNotification";
 import { useAttachmentDownload } from "@hooks/useAttachmentDownload";
@@ -341,6 +342,8 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
         </div>
     ) : null;
 
+    const displayReplyTo = getDisplayReplyTo(email);
+
     return (
         <div className={`accordion-item pb-0 ${isThreadItemOpen ? 'open' : ''}`} id={`thread-${index}`}
             data-message-id={email.messageId}
@@ -407,6 +410,19 @@ const ThreadEmailItem = ({ index, email, onEmailSent, onPendingReply, onThreadEm
                                                         onVisibleCountChange={(visible, total) => setToVisibleInfo({ visible, total })}
                                                         trailingElement={showToToggle ? <ToggleChevronButton /> : null}
                                                         expanded={isCcBccExpanded}
+                                                    />
+                                                </div>
+                                            </div>
+                                        )}
+                                    {isThreadItemOpen && displayReplyTo.length > 0 &&
+                                        (
+                                            <div className="mail-details-information-details-box thread-mail-to-box d-flex align-items-start m-0" style={{ minWidth: 0 }}>
+                                                <span className="label-sm flex-shrink-0">Reply-To</span>
+                                                <div className="d-flex align-items-center flex-grow-1" style={{ minWidth: 0 }} onClick={(e) => e.stopPropagation()}>
+                                                    <EmailRecipientList
+                                                        emails={displayReplyTo}
+                                                        showName
+                                                        expanded
                                                     />
                                                 </div>
                                             </div>

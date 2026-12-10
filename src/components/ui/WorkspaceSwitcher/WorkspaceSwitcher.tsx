@@ -11,6 +11,7 @@ import { getWorkspaces, switchWorkspace, type WorkspaceEntry } from "@services/o
 import { getTenant } from "@utils/tenantUtil";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dropdown } from "react-bootstrap";
+import { userStorage } from '@utils/userStorage';
 
 /**
  * True when NOT running on a real production subdomain.
@@ -88,7 +89,7 @@ const WorkspaceSwitcher = ({ onSwitch }: WorkspaceSwitcherProps) => {
         ws.type === "org" ? (res.orgName ?? ws.orgName ?? null) : null;
 
       // Update legacy keys
-      localStorage.setItem("token", newToken);
+      userStorage.setItem("token", newToken);
 
       setAuth({ token: newToken, orgSlug: newSlug, orgName: newOrgName });
 

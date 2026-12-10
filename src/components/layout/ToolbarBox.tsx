@@ -36,6 +36,21 @@ import exportFolderIconHover from "@images/export-folder-icon-hover.svg";
 import exportFolderIcon from "@images/export-folder-icon.svg";
 import uploadFileIconHover from "@images/upload-file-icon-hover.svg";
 import uploadFileIcon from "@images/upload-file-icon.svg";
+import starOutlineIcon from "@images/Starred-icon.svg";
+import starOutlineIconHover from "@images/Starred-icon-hover.svg";
+import starFilledIcon from "@images/star-filled-icon.svg";
+import importantIcon from "@images/important-icon.svg";
+import importantIconHover from "@images/important-icon-hover.svg";
+import importantFilledIcon from "@images/important-filled-icon.svg";
+import { useFlagAction } from "@hooks/useFlagAction";
+import {
+    getFlagBoxRole,
+    groupMessageIdsByFolder,
+    isEmailImportant,
+    isEmailStarred,
+    isFlagBoxName,
+    type FlagRole,
+} from "@utils/flagUtil";
 import type { Email } from "@models/Email";
 import { moveToFolder, refreshMailBox } from "@services/emailAction/emailActionService";
 import {
@@ -106,6 +121,7 @@ const ToolbarBox = () => {
         toggleAllMailGroups,
     } = useMailUI();
     const { markAsRead, markAsUnread, deleteEmail } = useEmailAction();
+    const { setStarred, setImportant } = useFlagAction();
     const [moveToFolderOptions, setMoveToFolderOptions] = useState<any>({});
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [isImportingEml, setIsImportingEml] = useState(false);
@@ -135,8 +151,13 @@ const ToolbarBox = () => {
 
     useEffect(() => {
         // From a local folder, IMAP destinations are allowed via /localFolder/moveToImap
+        // Starred / Important are views over real folders, never move targets.
         const originalBoxes = sidebarState.boxes.filter(
-            (box) => box.value !== boxName && !verifyBoxName(box.value, 'draft') && !verifyBoxName(box.value, 'scheduled')
+            (box) => box.value !== boxName
+                && !box.isVirtual
+                && !isFlagBoxName(box.value)
+                && !verifyBoxName(box.value, 'draft')
+                && !verifyBoxName(box.value, 'scheduled')
         );
         const customBoxes = sidebarState.customBoxes.filter(
             (box) => box.value !== boxName && box.value?.value !== boxName
@@ -625,6 +646,69 @@ const ToolbarBox = () => {
         }
     };
 
+    /**
+     * Move out of Starred / Important: one request per real folder (boxName[0]).
+     * The message keeps its star / importance, so it stays in the view with its new
+     * folder — except Trash / Junk / Spam, which take it out of the view.
+     */
+    const moveFromFlagView = async (messageIds: string[], folderName: string) => {
+        const groups = groupMessageIdsByFolder(messageIds, emails, boxName)
+            .filter((group) => group.folder !== folderName);
+        if (groups.length === 0) return;
+
+        const results = await Promise.all(groups.map(async (group) => {
+            let response: any;
+            try {
+                response = await moveToFolder({
+                    messageIds: group.messageIds,
+                    current_active_box: group.folder,
+                    folder: folderName,
+                });
+            } catch (error) {
+                response = error;
+            }
+            return { ...group, ok: response?.statusCode === 200 };
+        }));
+
+        const succeeded = results.filter((result) => result.ok);
+        const movedIds = succeeded.flatMap((result) => result.messageIds);
+        if (results.some((result) => !result.ok)) {
+            showError(movedIds.length > 0 ? 'Some emails could not be moved' : 'Failed to move email');
+        }
+        if (movedIds.length === 0) return;
+        showSuccess('Email moved successfully');
+
+        const movedEmails = emails.filter((email) => movedIds.includes(email.messageId));
+        const leavesView =
+            verifyBoxName(folderName, 'trash') || verifyBoxName(folderName, 'junk') || verifyBoxName(folderName, 'spam');
+
+        updateBoxCount(
+            folderName,
+            leavesView ? 0 : movedEmails.filter((email) => !email.isSeen).length,
+            movedEmails.length,
+        );
+        succeeded.forEach(({ folder, messageIds: ids }) => {
+            const fromFolder = movedEmails.filter((email) => ids.includes(email.messageId));
+            updateBoxCount(folder, -fromFolder.filter((email) => !email.isSeen).length, -fromFolder.length);
+        });
+
+        if (leavesView) {
+            deleteEmailState(movedIds, true);
+            if (activeEmailMessageId && movedIds.includes(activeEmailMessageId)) {
+                setEmailDetailSelected(null);
+                setActiveEmailMessageId(null);
+            }
+        } else {
+            setEmails((prev) => prev.map((email) =>
+                movedIds.includes(email.messageId) ? { ...email, boxName: [folderName] } : email
+            ));
+        }
+
+        clearEmailSelection();
+        const checkboxAll = document.getElementById('checkboxAll') as HTMLInputElement | null;
+        if (checkboxAll) checkboxAll.checked = false;
+    };
+
     const moveToFolderHandler = async (folderName: string) => {
         const messageIds = selectedEmails.size > 0
             ? Array.from(selectedEmails)
@@ -747,6 +831,11 @@ const ToolbarBox = () => {
             return;
         }
 
+        if (isFlagBoxName(sourceBoxName)) {
+            await moveFromFlagView(messageIds as string[], folderName);
+            return;
+        }
+
         const payload = {
             messageIds: messageIds as string[],
             current_active_box: boxName,
@@ -780,6 +869,29 @@ const ToolbarBox = () => {
             onSelectFolder: moveToFolderHandler,
         });
     }
+
+    // Bulk Star / Important: shown once a row is ticked; not for Scheduled or local folders.
+    const selectedRows = selectedEmails.size > 0
+        ? emails.filter((email) => selectedEmails.has(email.messageId) && !email.isLocalOnly)
+        : [];
+    const showFlagActions = selectedRows.length > 0 && !isSchedule && !isLocalFolderView;
+    const allSelectedStarred = selectedRows.length > 0 && selectedRows.every(isEmailStarred);
+    const allSelectedImportant = selectedRows.length > 0 && selectedRows.every(isEmailImportant);
+
+    // If every selected email already has the state, remove it; otherwise add it to all.
+    const toggleSelectedFlag = async (role: FlagRole) => {
+        const ids = selectedRows.map((email) => email.messageId);
+        if (ids.length === 0) return;
+        const value = role === 'starred' ? !allSelectedStarred : !allSelectedImportant;
+        const removesRows = !value && getFlagBoxRole(boxName) === role;
+
+        const done = role === 'starred' ? setStarred(ids, value) : setImportant(ids, value);
+        // Rows leave this view, so their ticks would point at nothing.
+        if (removesRows) {
+            await done;
+            clearEmailSelection();
+        }
+    };
 
     const isAllSelected = emails.length > 0 && selectedEmails.size === emails.length;
     const isIndeterminate = selectedEmails.size > 0 && selectedEmails.size < emails.length;
@@ -997,6 +1109,57 @@ const ToolbarBox = () => {
                                         }
                                     />
                                 </a>
+
+                                {showFlagActions && (
+                                    <>
+                                        <a
+                                            href="#"
+                                            id="toolbarStarBtn"
+                                            className="hover-link d-flex align-items-center icon-hover-effect"
+                                            aria-label={allSelectedStarred ? "Remove star" : "Star"}
+                                            aria-pressed={allSelectedStarred}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                void toggleSelectedFlag('starred');
+                                            }}
+                                        >
+                                            <InteractiveIcon
+                                                key={allSelectedStarred ? "starred" : "unstarred"}
+                                                defaultIcon={allSelectedStarred ? starFilledIcon : starOutlineIcon}
+                                                hoverIcon={allSelectedStarred ? starFilledIcon : starOutlineIconHover}
+                                                activeIcon=""
+                                                isActive={false}
+                                                alt=""
+                                                className="interactive-icon hover-image"
+                                                renderAs="img"
+                                                tooltip={allSelectedStarred ? "Remove star" : "Star"}
+                                            />
+                                        </a>
+                                        <a
+                                            href="#"
+                                            id="toolbarImportantBtn"
+                                            className="hover-link d-flex align-items-center icon-hover-effect"
+                                            aria-label={allSelectedImportant ? "Mark as not important" : "Mark as important"}
+                                            aria-pressed={allSelectedImportant}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                void toggleSelectedFlag('important');
+                                            }}
+                                        >
+                                            <InteractiveIcon
+                                                key={allSelectedImportant ? "important" : "not-important"}
+                                                defaultIcon={allSelectedImportant ? importantFilledIcon : importantIcon}
+                                                hoverIcon={allSelectedImportant ? importantFilledIcon : importantIconHover}
+                                                activeIcon=""
+                                                isActive={false}
+                                                alt=""
+                                                className="interactive-icon hover-image"
+                                                renderAs="img"
+                                                tooltip={allSelectedImportant ? "Mark as not important" : "Mark as important"}
+                                            />
+                                        </a>
+                                    </>
+                                )}
 
                                 <a
                                     href="#"

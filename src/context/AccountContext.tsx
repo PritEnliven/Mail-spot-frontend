@@ -23,6 +23,7 @@ import {
   type SmtpConfig,
 } from '@services/accounts/accountService';
 import { setActiveAccountId as setApiActiveAccountId, getActiveAccountId as getApiActiveAccountId } from '@services/apiService';
+import { userStorage } from '@utils/userStorage';
 
 const ACTIVE_ACCOUNT_ID_KEY = 'activeAccountId';
 const ACTIVE_ACCOUNT_EMAIL_KEY = 'activeAccountEmail';
@@ -120,7 +121,7 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const fetchLinkedAccounts = useCallback(async () => {
-    const token = localStorage.getItem('token');
+    const token = userStorage.getItem('token');
     if (!token) return;
 
     const fetchId = ++accountsFetchIdRef.current;
@@ -163,7 +164,7 @@ export const AccountProvider = ({ children }: { children: ReactNode }) => {
 
   // Auto-fetch on mount when a session token is present
   useEffect(() => {
-    if (localStorage.getItem('token')) {
+    if (userStorage.getItem('token')) {
       fetchLinkedAccounts();
     }
   }, []);

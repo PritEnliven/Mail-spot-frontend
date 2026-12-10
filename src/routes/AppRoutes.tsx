@@ -9,6 +9,7 @@ import { lazyWithRetry } from '@utils/lazyWithRetry';
 import AppLoader from '@components/layout/AppLoader';
 import AuthLayout from '@components/layout/AuthLayout';
 import ProtectedRoute from '@components/auth/ProtectedRoute';
+import { userStorage } from '@utils/userStorage';
 
 // Lazy loaded components (retry + one-shot full reload on stale Firebase chunks)
 const AdminSettings = lazyWithRetry(() => import('@features/AdminSettings/AdminSettings'));
@@ -25,7 +26,8 @@ const AdminLogin = lazyWithRetry(() => import('@features/adminLogin/adminLogin')
 const AdminLayout = lazyWithRetry(() => import('@components/layout/adminLayout/AdminLayout'));
 const AdminDashboard = lazyWithRetry(() => import('@features/AdminDashboard/AdminDashboard'));
 const AdminOutsideMail = lazyWithRetry(() => import('@features/AdminOutsideMail/AdminOutsideMail'));
-const AdminAiRuleMail = lazyWithRetry(() => import('@features/AdminAiRuleMail/AdminAiRuleMail'));
+const AdminRules = lazyWithRetry(() => import('@features/AdminRules/AdminRules'));
+const RuleViolationsPage = lazyWithRetry(() => import('@features/AdminRules/RuleViolationsPage'));
 const RegisterOrgPage = lazyWithRetry(() => import('@features/registerOrg/RegisterOrgPage'));
 const OrgAdminShell = lazyWithRetry(() => import('@features/orgAdmin/OrgAdminShell'));
 
@@ -41,13 +43,13 @@ const WsTokenHandler = () => {
     const wstoken = searchParams.get('wstoken');
     if (!wstoken) return;
 
-    localStorage.setItem('token', wstoken);
+    userStorage.setItem('token', wstoken);
 
     const orgSlug = searchParams.get('orgSlug');
     const orgName = searchParams.get('orgName');
-    if (orgSlug) localStorage.setItem('ms_org_slug', orgSlug);
-    if (orgName) localStorage.setItem('ms_org_name', orgName);
-    localStorage.removeItem('ms_onboarding_required');
+    if (orgSlug) userStorage.setItem('ms_org_slug', orgSlug);
+    if (orgName) userStorage.setItem('ms_org_name', orgName);
+    userStorage.removeItem('ms_onboarding_required');
 
     const next = new URLSearchParams(searchParams.toString());
     next.delete('wstoken');
@@ -100,7 +102,8 @@ const AppRoutes = () => {
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="outside-mail" element={<AdminOutsideMail key="outside" />} />
             <Route path="out-of-hours-mail" element={<AdminOutsideMail key="outOfHours" variant="outOfHours" />} />
-            <Route path="ai-rule-mail" element={<AdminAiRuleMail />} />
+            <Route path="ai-rule-mail" element={<RuleViolationsPage />} />
+            <Route path="rules" element={<AdminRules />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
         </Route>
@@ -147,7 +150,8 @@ const AppRoutes = () => {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="outside-mail" element={<AdminOutsideMail key="outside" />} />
           <Route path="out-of-hours-mail" element={<AdminOutsideMail key="outOfHours" variant="outOfHours" />} />
-          <Route path="ai-rule-mail" element={<AdminAiRuleMail />} />
+          <Route path="ai-rule-mail" element={<RuleViolationsPage />} />
+          <Route path="rules" element={<AdminRules />} />
           <Route path="settings" element={<AdminSettings />} />
         </Route>
 

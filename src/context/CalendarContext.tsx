@@ -23,6 +23,7 @@ import {
     useState,
     type ReactNode,
 } from 'react';
+import { userStorage } from '@utils/userStorage';
 export type CalendarView = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay'
 
 export interface FetchCalendarsOptions {
@@ -262,7 +263,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     const fetchCalendars = useCallback(async (options?: FetchCalendarsOptions): Promise<UserCalendar[]> => {
-        if (!localStorage.getItem('token')) return []
+        if (!userStorage.getItem('token')) return []
 
         const requestId = ++calendarsRequestIdRef.current
         const accountIdAtStart = getActiveAccountId()
@@ -405,7 +406,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     // Drop previous account calendars/events as soon as the active mailbox changes.
     useEffect(() => {
         clearCalendarData()
-        if (activeAccountId && localStorage.getItem('token')) {
+        if (activeAccountId && userStorage.getItem('token')) {
             void fetchCalendars({ resetSelection: true })
         }
     }, [activeAccountId, clearCalendarData, fetchCalendars])

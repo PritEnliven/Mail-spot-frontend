@@ -14,7 +14,14 @@ interface EmailRecipientsRowProps {
     onVisibleCountChange?: (visibleCount: number, totalCount: number) => void;
     trailingElement?: React.ReactNode;
     expanded?: boolean; // when true, show all chips wrapped instead of single-line truncation
+    showName?: boolean; // when true, chip text is "name <email>" if a name exists
 }
+
+const getChipLabel = (recipient: Recipient, showName: boolean) => {
+    const emailAddr = recipient.email || "";
+    const name = recipient.name?.trim();
+    return showName && name ? `${name} <${emailAddr}>` : emailAddr;
+};
 
 function EmailRecipientsList({
     emails,
@@ -23,6 +30,7 @@ function EmailRecipientsList({
     onVisibleCountChange,
     trailingElement,
     expanded = false,
+    showName = false,
 }: EmailRecipientsRowProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const measureRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -93,7 +101,7 @@ function EmailRecipientsList({
         return (
             <div key={key} className="from-cc-details position-relative">
                 <span className="email-address">
-                    <HighlightText text={emailAddr} searchTerm={searchTerm} />
+                    <HighlightText text={getChipLabel(recipient, showName)} searchTerm={searchTerm} />
                 </span>
                 <CopyEmail
                     name={name}
@@ -129,7 +137,7 @@ function EmailRecipientsList({
                         style={{ flexShrink: 0 }}
                     >
                         <span className="email-address">
-                            {recipient.email}
+                            {getChipLabel(recipient, showName)}
                         </span>
                     </div>
                 ))}

@@ -200,7 +200,8 @@ const AiRuleMailDialog = ({ userId, email, onClose }: AiRuleMailDialogProps) => 
     );
 };
 
-export default AiRuleMailDialog;                               
+export default AiRuleMailDialog;    
+
 
 
 

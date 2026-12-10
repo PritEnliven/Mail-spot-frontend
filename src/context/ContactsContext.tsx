@@ -7,6 +7,7 @@ import {
 } from '@utils/contactSearchUtil';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAccount } from '@context/AccountContext';
+import { userStorage } from '@utils/userStorage';
 
 const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -227,7 +228,7 @@ export const ContactsProvider = ({ children }: { children: ReactNode }) => {
 
     useEffect(() => {
         clearContacts();
-        if (activeAccountId && localStorage.getItem('token')) {
+        if (activeAccountId && userStorage.getItem('token')) {
             void runSearch('', 1, false);
         }
     }, [activeAccountId, clearContacts, runSearch]);

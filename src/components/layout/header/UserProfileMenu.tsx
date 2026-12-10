@@ -3,7 +3,7 @@ import { useMailUI } from '@context/MailUIContext';
 import { useMailData } from '@context/MailDataContext';
 import { useProfile } from '@context/userContext';
 import { useScreen } from '@context/ScreenContext';
-import { AUTH_STORAGE_KEYS } from '@features/login/Login';
+import { clearUserSession } from '@utils/userStorage';
 import changePasswordIconHover from '@images/change-password-icon-hover.svg';
 import changePasswordIcon from '@images/change-password-icon.svg';
 import changePasswordNewIconHover from '@images/change-password-new-icon-hover.svg';
@@ -77,10 +77,8 @@ const UserProfileMenu = () => {
             // proceed regardless
         } finally {
             disconnectSocket();
-            AUTH_STORAGE_KEYS.forEach(key => {
-                localStorage.removeItem(key);
-                sessionStorage.removeItem(key);
-            });
+            // This tab's session only: never sign other tabs out
+            clearUserSession();
             navigate('/login');
         }
     };

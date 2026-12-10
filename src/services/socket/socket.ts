@@ -1,5 +1,6 @@
 import { io, type Socket } from 'socket.io-client';
 import { updateSocketId } from '@services/socket/socketService';
+import { userStorage } from '@utils/userStorage';
 
 let socket: Socket | null = null;
 let initializing = false;
@@ -60,20 +61,20 @@ const connectSocket = async (): Promise<Socket> => {
         reconnectionAttempts: Infinity,
         reconnectionDelay: 1000,
         reconnectionDelayMax: 10000,
-        auth: { email: localStorage.getItem('email') },
+        auth: { email: userStorage.getItem('email') },
     });
 
     // CENTRALIZED updateSocketId
     socket.on('connect', async () => {
         try {
-            const oldSocketId = localStorage.getItem('socketId');
+            const oldSocketId = userStorage.getItem('socketId');
             if (socket?.id !== oldSocketId) {
                 await updateSocketId({
-                    email: localStorage.getItem('email') || '',
+                    email: userStorage.getItem('email') || '',
                     oldSocketId,
                     socketId: socket?.id || '',
                 });
-                localStorage.setItem('socketId', socket?.id || '');
+                userStorage.setItem('socketId', socket?.id || '');
                 console.log('Socket connected and updated:', socket?.id);
             }
         } catch (err) {

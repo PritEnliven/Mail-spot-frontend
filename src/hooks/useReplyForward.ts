@@ -4,6 +4,8 @@ import { formatDate, TimeFormat } from '@utils/dateUtil';
 import { prepareQuotedEmailHtml } from '@utils/emailHtmlUtil';
 import { useCallback, useState } from 'react';
 import { useContacts } from '../context/index';
+import { userStorage } from '@utils/userStorage';
+import { getReplyToAddresses } from '@utils/replyToUtil';
 
 export type ReplyForwardType = 'reply' | 'replyAll' | 'forward';
 
@@ -56,7 +58,7 @@ export const useReplyForward = () => {
     }, []);
 
     const getRecipients = useCallback((type: ReplyForwardType, email: Email) => {
-        const currentUserEmail = (localStorage.getItem('email') || '').toLowerCase();
+        const currentUserEmail = (userStorage.getItem('email') || '').toLowerCase();
 
         const extractEmails = (list: EmailAddress[] = []) => list.filter(v => v?.email);
 
@@ -72,6 +74,9 @@ export const useReplyForward = () => {
         const to = extractEmails(email.to || []);
         const cc = extractEmails(email.cc || []);
         const bcc = extractEmails(email.bcc || []);
+        const replyTo = getReplyToAddresses(email);
+        // Reply-To (when present) replaces From as the reply target.
+        const replyTarget = replyTo.length > 0 ? replyTo : from;
 
         const fromHasCurrentUser = currentUserEmail ? from.some(v => v.email.toLowerCase() === currentUserEmail) : false;
 
@@ -86,14 +91,14 @@ export const useReplyForward = () => {
                 }
 
                 return {
-                    to: withoutCurrentUser(unique(from)),
+                    to: withoutCurrentUser(unique(replyTarget)),
                     cc: [],
                     bcc: []
                 };
 
             case 'replyAll':
                 return {
-                    to: withoutCurrentUser(unique([...from, ...to])),
+                    to: withoutCurrentUser(unique([...replyTarget, ...to])),
                     cc: withoutCurrentUser(unique(cc)),
                     bcc: withoutCurrentUser(unique(bcc))
                 };

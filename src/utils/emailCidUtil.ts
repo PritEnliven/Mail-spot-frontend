@@ -1,3 +1,4 @@
+import { userStorage } from './userStorage';
 export type EmailAttachmentLike = {
     filename?: string;
     fileName?: string;
@@ -107,7 +108,7 @@ export function buildAttachmentPreviewUrl(
     attachment: EmailAttachmentLike,
     apiUrl: string = import.meta.env.VITE_API_URL
 ): string | null {
-    const token = localStorage.getItem('token');
+    const token = userStorage.getItem('token');
     if (!token || !attachment.customFileName) return null;
     const scheduleQuery = attachment.isSchedule ? '?isSchedule=true' : '';
     return `${apiUrl}/preview/${token}/${attachment.customFileName}${scheduleQuery}`;

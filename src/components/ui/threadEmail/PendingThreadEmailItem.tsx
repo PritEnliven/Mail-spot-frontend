@@ -83,6 +83,7 @@ const PendingThreadEmailItem = ({ reply, index }: PendingThreadEmailItemProps) =
                                     </span>
                                 </div>
                             </div>
+                            
                             <div className="thread-mail-date-meta thread-mail-date-meta--below">
                                 <span className="info-received-details d-block mb-1">
                                     {isDateInCurrentWeek(reply.sentAt)

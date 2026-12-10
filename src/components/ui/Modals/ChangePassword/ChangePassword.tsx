@@ -16,6 +16,7 @@ import { showSuccess, showError } from "@components/ui/toast/toastNotification.t
 import { resetPassword } from "@services/forgotPassword/forgotPasswordService.ts";
 import { useProfile } from "@context/userContext.tsx";
 import SimpleBar from 'simplebar-react';
+import { userStorage } from '@utils/userStorage';
 
 interface ChangePasswordProps {
     modalId: string;
@@ -53,7 +54,7 @@ function ChangePassword({ modalId, zIndex }: ChangePasswordProps) {
         const payload = {
             email: profileEmail,
             password: data.password,
-            token: localStorage.getItem("token") || "",
+            token: userStorage.getItem("token") || "",
         };
         const response = await resetPassword(payload);
         if (response.statusCode === 200) {
