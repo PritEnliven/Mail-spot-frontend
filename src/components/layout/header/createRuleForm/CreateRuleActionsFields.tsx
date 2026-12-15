@@ -1,4 +1,9 @@
 import Select2Wrapper from '@components/ui/form/Select2Wrapper';
+import { useAuth } from '@context/AuthContext';
+import {
+    formatForwardStatusLabel,
+    type ForwardRecipientEntry,
+} from '@utils/ruleForwardUtil';
 import type { Control, UseFormSetValue } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
 import type { CreateRuleFormValues } from './CreateRuleForm.schema';
@@ -13,8 +18,12 @@ interface CreateRuleActionsFieldsProps {
     setValue: UseFormSetValue<CreateRuleFormValues>;
     moveToFolderChecked: boolean;
     forwardItChecked: boolean;
+    forwardEmails?: string[];
+    forwardEntries?: ForwardRecipientEntry[];
     validLabels: LabelOption[];
     onOpenForwardModal: () => void;
+    onReRequestForward?: (email: string) => Promise<void> | void;
+    reRequestingEmail?: string | null;
     idPrefix?: string;
 }
 
@@ -23,10 +32,15 @@ const CreateRuleActionsFields = ({
     setValue,
     moveToFolderChecked,
     forwardItChecked,
+    forwardEmails = [],
+    forwardEntries = [],
     validLabels,
     onOpenForwardModal,
+    onReRequestForward,
+    reRequestingEmail = null,
     idPrefix = 'create-filter',
 }: CreateRuleActionsFieldsProps) => {
+    const { isOrgWorkspace } = useAuth();
     const check1 = `${idPrefix}-check1`;
     const check4 = `${idPrefix}-check4`;
     const check5 = `${idPrefix}-check5`;
@@ -146,10 +160,52 @@ const CreateRuleActionsFields = ({
                         }}
                         disabled={!forwardItChecked}
                     >
-                        Add Forward
+                        {forwardEmails.length > 0 ? `Edit Forward (${forwardEmails.length})` : 'Add Forward'}
                     </button>
                 </div>
             </div>
+
+            {forwardItChecked && forwardEmails.length > 0 && (
+                <div className="rule-forward-form-preview">
+                    {forwardEmails.map((email) => {
+                        const existing = forwardEntries.find(
+                            (entry) => entry.email.toLowerCase() === email.trim().toLowerCase(),
+                        );
+                        const status = existing?.status || 'pending';
+                        return (
+                            <span key={email} className="rule-forward-entry-chip">
+                                <span className="rule-forward-entry-email">{email}</span>
+                                {isOrgWorkspace && (
+                                    <span
+                                        className={`rule-forward-status-badge rule-forward-status-badge--${status}`}
+                                        title={
+                                            status === 'rejected' && existing?.rejectionReason
+                                                ? `Rejected: ${existing.rejectionReason}`
+                                                : undefined
+                                        }
+                                    >
+                                        {formatForwardStatusLabel(status)}
+                                    </span>
+                                )}
+                                {isOrgWorkspace && status === 'rejected' && existing && onReRequestForward && (
+                                    <button
+                                        type="button"
+                                        className="rule-forward-rerequest-btn"
+                                        disabled={reRequestingEmail === email.trim().toLowerCase()}
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            void onReRequestForward(email);
+                                        }}
+                                    >
+                                        {reRequestingEmail === email.trim().toLowerCase() ? 'Requesting...' : 'Re-request'}
+                                    </button>
+                                )}
+                            </span>
+                        );
+                    })}
+                </div>
+            )}
 
             <div className="form-group d-flex align-items-center">
                 <div className="mail-received-check-btn me-2">

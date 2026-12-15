@@ -10,6 +10,8 @@ import ruleViolationIconActive from "@images/rule-violations-icon-active.svg";
 import ruleViolationIcon from "@images/rule-violations-icon.svg";
 import ruleIcon from "@images/rules-icon.svg";
 import ruleIconActive from "@images/rules-icon-active.svg";
+import forwardRequestIcon from "@images/arrow-uturn-right-icon.svg";
+import forwardRequestIconActive from "@images/arrow-uturn-right-icon-hover.svg";
 import { setAdminApiMode } from "@utils/adminScope";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
@@ -54,6 +56,13 @@ const sidebarOptions = [
         icon: ruleIcon,
         activeIcon: ruleIconActive,
         boxKey: 'rules'
+    },
+    {
+        id: 'ruleForwarding',
+        label: 'Forward Requests',
+        icon: forwardRequestIcon,
+        activeIcon: forwardRequestIconActive,
+        boxKey: 'ruleForwarding'
     },
     {
         id: 'settings',

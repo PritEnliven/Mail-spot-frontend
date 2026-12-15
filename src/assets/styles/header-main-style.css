@@ -6722,6 +6722,124 @@ nav#navbarList.nav-collepse::after {
   max-height: calc(100dvh - 300px);
 }
 
+.rule-forward-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rule-forward-entry-list,
+.rule-forward-form-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rule-forward-form-preview {
+  margin: -4px 0 10px 26px;
+}
+
+.rule-forward-entry-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid #d8e1e6;
+  border-radius: 999px;
+  background: #f8fafb;
+  font-size: 12px;
+  line-height: 18px;
+  max-width: 100%;
+}
+
+.rule-forward-entry-email {
+  color: #212121;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rule-forward-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.rule-forward-status-badge--pending {
+  background: #fff4db;
+  color: #9a5b00;
+}
+
+.rule-forward-status-badge--approved {
+  background: #e6f6ec;
+  color: #12703a;
+}
+
+.rule-forward-status-badge--rejected {
+  background: #fdeceb;
+  color: #b42318;
+}
+
+.rule-forward-rerequest-btn {
+  padding: 1px 7px;
+  border: 1px solid #0073b6;
+  border-radius: 999px;
+  background: #fff;
+  color: #0073b6;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rule-forward-rerequest-btn:hover:not(:disabled) {
+  background: #e8f4fb;
+}
+
+.rule-forward-rerequest-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.rule-forward-rejected-note {
+  font-size: 11px;
+  line-height: 16px;
+  color: #b42318;
+}
+
+.rule-forward-pending-note,
+.rule-forward-modal-note {
+  font-size: 11px;
+  line-height: 16px;
+  color: #717d84;
+}
+
+.rule-forward-modal-note {
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  background: #f5f8fa;
+}
+
+.rule-forward-modal-tag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.rule-forward-modal-tag-row .tag-addmail-box {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 /* Generate email */
 .generate-panel-ai {
   margin: 16px 0 0 0;

@@ -5,6 +5,7 @@ import arrowPointingOutIconHover from "@images/arrows-pointing-out-icon-hover.sv
 import closeIcon from "@images/close-icon.svg";
 import closeIconHover from "@images/close-icon-hover.svg";
 import Select2Wrapper from '@components/ui/form/Select2Wrapper';
+import { useAuth } from '@context/AuthContext';
 import { useContacts } from '@context/ContactsContext';
 import { forwardEmailSchema, type forwardEmailFormValues } from './forwardEmail.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,19 +14,50 @@ import { useMailUI } from '@context/MailUIContext';
 import GuestTag from '@components/ui/calendar/GuestTag';
 import { copyEmailToClipBoard } from "@utils/generalUtil";
 import { parseEmailAddress } from "@utils/emailUtil";
-import { useEffect } from "react";
+import {
+    formatForwardStatusLabel,
+    type ForwardRecipientEntry,
+} from '@utils/ruleForwardUtil';
+import { useEffect, useMemo, useState } from "react";
 import SimpleBar from "simplebar-react";
 
 interface ForwardEmailProps {
     modalId: string,
     zIndex: number;
     initialForwardEmailList?: string[];
+    initialForwardEntries?: ForwardRecipientEntry[];
     onConfirm: (data: forwardEmailFormValues) => Promise<void> | void;
+    onReRequestForward?: (email: string) => Promise<boolean> | boolean;
 }
 
-function ForwardEmail({ modalId, zIndex, initialForwardEmailList, onConfirm }: ForwardEmailProps) {
+function ForwardEmail({
+    modalId,
+    zIndex,
+    initialForwardEmailList,
+    initialForwardEntries,
+    onConfirm,
+    onReRequestForward,
+}: ForwardEmailProps) {
 
     const { closeModal } = useMailUI();
+    const { isOrgWorkspace } = useAuth();
+    const [entriesState, setEntriesState] = useState<ForwardRecipientEntry[]>(initialForwardEntries || []);
+    const [reRequestingEmail, setReRequestingEmail] = useState<string | null>(null);
+
+    useEffect(() => {
+        setEntriesState(initialForwardEntries || []);
+    }, [initialForwardEntries]);
+
+    const statusByEmail = useMemo(() => {
+        const map = new Map<string, ForwardRecipientEntry>();
+        for (const entry of entriesState) {
+            if (entry?.email) {
+                map.set(entry.email.trim().toLowerCase(), entry);
+            }
+        }
+        return map;
+    }, [entriesState]);
+
     const normalizedEmails = (initialForwardEmailList || [])
         .map((item) => parseEmailAddress(String(item)).email || String(item).trim())
         .filter((email) => email.includes('@'));
@@ -137,6 +169,11 @@ function ForwardEmail({ modalId, zIndex, initialForwardEmailList, onConfirm }: F
                                     />
                                 </div>
                             </div>
+                            {isOrgWorkspace && (
+                                <p className="rule-forward-modal-note">
+                                    Forwarding addresses require admin approval. Incoming mail forwards only to approved addresses.
+                                </p>
+                            )}
                             <div className="form-group  mb-0 mail-tag-add-to-bottom">
                                 <div className="">
                                     <div className="d-block selected-tags-addmail">
@@ -144,16 +181,71 @@ function ForwardEmail({ modalId, zIndex, initialForwardEmailList, onConfirm }: F
                                             {formValues?.forwardToEmailList?.length
                                                 ? formValues.forwardToEmailList.map((email, index) => {
                                                     const parsedEmail = parseEmailAddress(email);
+                                                    if (!isOrgWorkspace) {
+                                                        return (
+                                                            <GuestTag
+                                                                key={`${email}-${index}`}
+                                                                guest={{
+                                                                    email: parsedEmail.email,
+                                                                    name: parsedEmail.name,
+                                                                }}
+                                                                mode="view"
+                                                                onCopy={() => copyEmailToClipBoard(parsedEmail.email)}
+                                                            />
+                                                        );
+                                                    }
+                                                    const lookupEmail = (parsedEmail.email || email).trim().toLowerCase();
+                                                    const existingEntry = statusByEmail.get(lookupEmail);
+                                                    const status = existingEntry?.status || 'pending';
                                                     return (
-                                                        <GuestTag
-                                                            key={`${email}-${index}`}
-                                                            guest={{
-                                                                email: parsedEmail.email,
-                                                                name: parsedEmail.name,
-                                                            }}
-                                                            mode="view"
-                                                            onCopy={() => copyEmailToClipBoard(parsedEmail.email)}
-                                                        />
+                                                        <div key={`${email}-${index}`} className="rule-forward-modal-tag-row">
+                                                            <GuestTag
+                                                                guest={{
+                                                                    email: parsedEmail.email,
+                                                                    name: parsedEmail.name,
+                                                                }}
+                                                                mode="view"
+                                                                onCopy={() => copyEmailToClipBoard(parsedEmail.email)}
+                                                            />
+                                                            <span
+                                                                className={`rule-forward-status-badge rule-forward-status-badge--${status}`}
+                                                                title={
+                                                                    status === 'rejected' && existingEntry?.rejectionReason
+                                                                        ? `Rejected: ${existingEntry.rejectionReason}`
+                                                                        : undefined
+                                                                }
+                                                            >
+                                                                {formatForwardStatusLabel(status)}
+                                                            </span>
+                                                            {status === 'rejected' && existingEntry && onReRequestForward && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="rule-forward-rerequest-btn"
+                                                                    disabled={reRequestingEmail === lookupEmail}
+                                                                    onClick={async (e) => {
+                                                                        e.preventDefault();
+                                                                        e.stopPropagation();
+                                                                        setReRequestingEmail(lookupEmail);
+                                                                        try {
+                                                                            const ok = await onReRequestForward(lookupEmail);
+                                                                            if (ok !== false) {
+                                                                                setEntriesState((prev) =>
+                                                                                    prev.map((item) =>
+                                                                                        item.email.trim().toLowerCase() === lookupEmail
+                                                                                            ? { ...item, status: 'pending', rejectionReason: '' }
+                                                                                            : item
+                                                                                    )
+                                                                                );
+                                                                            }
+                                                                        } finally {
+                                                                            setReRequestingEmail(null);
+                                                                        }
+                                                                    }}
+                                                                >
+                                                                    {reRequestingEmail === lookupEmail ? 'Requesting...' : 'Re-request'}
+                                                                </button>
+                                                            )}
+                                                        </div>
                                                     );
                                                 })
                                                 : <p className="m-0">No Guests</p>

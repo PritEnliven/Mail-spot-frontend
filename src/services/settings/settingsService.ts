@@ -27,6 +27,11 @@ interface deleteRulePayload {
     ruleId: string;
 }
 
+interface reRequestRuleForwardPayload {
+    ruleId: string;
+    email: string;
+}
+
 interface editRulePayload {
     ruleId: string;
     name: string;
@@ -108,6 +113,15 @@ async function editRule(payload: editRulePayload) {
     }
 }
 
+async function reRequestRuleForward(payload: reRequestRuleForwardPayload) {
+    try {
+        const response = await postData('rule/reRequestForward', payload);
+        return response;
+    } catch (error: any) {
+        return error;
+    }
+}
+
 async function getSignatureForActions() {
     try {
         const response = await getData('email/get-signature', {
@@ -157,6 +171,6 @@ export {
     editRule,
     getAllRules,
     getAllSignatures, getSettings, getSignatureForActions,
-    getUserPermissions, saveSettings,
+    getUserPermissions, reRequestRuleForward, saveSettings,
     updateShortcut
 };

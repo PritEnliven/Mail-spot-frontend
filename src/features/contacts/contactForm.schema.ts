@@ -12,8 +12,10 @@ const emailFieldSchema = z.object({
     value: z
         .string()
         .trim()
-        .min(1, 'Email is required')
-        .email('Enter a valid email address'),
+        .refine(
+            (value) => value === '' || z.string().email().safeParse(value).success,
+            'Enter a valid email address',
+        ),
 });
 
 const phoneNationalSchema = z
@@ -51,8 +53,17 @@ export const contactFormSchema = z.object({
     name: z.string().trim().min(1, 'Name is required'),
     emails: z
         .array(emailFieldSchema)
-        .min(1, 'At least one email is required')
-        .max(CONTACT_MAX_EMAILS, `Maximum ${CONTACT_MAX_EMAILS} emails allowed`),
+        .max(CONTACT_MAX_EMAILS, `Maximum ${CONTACT_MAX_EMAILS} emails allowed`)
+        .superRefine((emails, ctx) => {
+            // Blank rows are allowed, but at least one email must be filled.
+            if (emails.every((email) => email.value === '')) {
+                ctx.addIssue({
+                    code: 'custom',
+                    message: 'Email is required',
+                    path: [0, 'value'],
+                });
+            }
+        }),
     phones: z
         .array(phoneFieldSchema)
         .max(CONTACT_MAX_PHONES, `Maximum ${CONTACT_MAX_PHONES} phones allowed`),

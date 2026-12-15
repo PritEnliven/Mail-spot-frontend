@@ -27,6 +27,7 @@ const AdminLayout = lazyWithRetry(() => import('@components/layout/adminLayout/A
 const AdminDashboard = lazyWithRetry(() => import('@features/AdminDashboard/AdminDashboard'));
 const AdminOutsideMail = lazyWithRetry(() => import('@features/AdminOutsideMail/AdminOutsideMail'));
 const AdminRules = lazyWithRetry(() => import('@features/AdminRules/AdminRules'));
+const AdminForwardApprovals = lazyWithRetry(() => import('@features/AdminForwardApprovals/AdminForwardApprovals'));
 const RuleViolationsPage = lazyWithRetry(() => import('@features/AdminRules/RuleViolationsPage'));
 const RegisterOrgPage = lazyWithRetry(() => import('@features/registerOrg/RegisterOrgPage'));
 const OrgAdminShell = lazyWithRetry(() => import('@features/orgAdmin/OrgAdminShell'));
@@ -104,6 +105,7 @@ const AppRoutes = () => {
             <Route path="out-of-hours-mail" element={<AdminOutsideMail key="outOfHours" variant="outOfHours" />} />
             <Route path="ai-rule-mail" element={<RuleViolationsPage />} />
             <Route path="rules" element={<AdminRules />} />
+            <Route path="rule-forwarding" element={<AdminForwardApprovals />} />
             <Route path="settings" element={<AdminSettings />} />
           </Route>
         </Route>
@@ -152,6 +154,7 @@ const AppRoutes = () => {
           <Route path="out-of-hours-mail" element={<AdminOutsideMail key="outOfHours" variant="outOfHours" />} />
           <Route path="ai-rule-mail" element={<RuleViolationsPage />} />
           <Route path="rules" element={<AdminRules />} />
+          <Route path="rule-forwarding" element={<AdminForwardApprovals />} />
           <Route path="settings" element={<AdminSettings />} />
         </Route>
 

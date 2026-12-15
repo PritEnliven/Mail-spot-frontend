@@ -7,7 +7,7 @@ import {
     type AttachmentSizeLabel,
 } from '@constants/attachmentSizeOptions';
 import { formatDate, TimeFormat } from '@utils/dateUtil';
-import { parseEmailAddress } from '@utils/emailUtil';
+import { forwardEntriesFromActions } from '@utils/ruleForwardUtil';
 import moment from 'moment';
 import type { EditRuleFormValues } from './editRule.schema';
 
@@ -209,30 +209,9 @@ export const conditionsFromFormValues = (
     return [...next, ...preserved];
 };
 
-const emailsFromUnknown = (value: unknown, depth = 0): string[] => {
-    if (depth > 4 || value == null || typeof value === 'boolean' || typeof value === 'number') {
-        return [];
-    }
-    if (Array.isArray(value)) {
-        return value.flatMap((item) => emailsFromUnknown(item, depth + 1));
-    }
-    if (typeof value === 'object') {
-        const record = value as Record<string, unknown>;
-        return ['email', 'address', 'value', 'emails', 'forwardEmails', 'forwardIt', 'recipients']
-            .flatMap((key) => emailsFromUnknown(record[key], depth + 1));
-    }
-
-    return String(value)
-        .split(/[,;]/)
-        .map((part) => {
-            const trimmed = part.trim();
-            if (!trimmed || trimmed === '[object Object]') return '';
-            const parsed = parseEmailAddress(trimmed);
-            const email = (parsed.email || trimmed).trim();
-            return email.includes('@') ? email : '';
-        })
-        .filter(Boolean);
-};
+export const forwardEmailsFromActions = (
+    actions: Action[] | Record<string, unknown> | null | undefined,
+): string[] => forwardEntriesFromActions(actions).map((entry) => entry.email);
 
 const asActionList = (actions: Action[] | Record<string, unknown> | null | undefined): Action[] => {
     if (!actions) return [];
@@ -259,22 +238,6 @@ const asActionList = (actions: Action[] | Record<string, unknown> | null | undef
     if (bag.deleteIt || bag.delete) list.push({ type: 'deleteIt' });
     if (bag.neverSendToSpam) list.push({ type: 'neverSendToSpam' });
     return list;
-};
-
-export const forwardEmailsFromActions = (
-    actions: Action[] | Record<string, unknown> | null | undefined,
-): string[] => {
-    const emails: string[] = [];
-    for (const action of asActionList(actions)) {
-        const type = String(action.type || '').toLowerCase();
-        if (type !== 'forwardto' && type !== 'forwardit' && type !== 'forward') continue;
-        emails.push(
-            ...emailsFromUnknown(action.value),
-            ...emailsFromUnknown(action.emails),
-            ...emailsFromUnknown(action.forwardEmails),
-        );
-    }
-    return [...new Set(emails)];
 };
 
 export const formValuesFromActions = (actions: Action[] | Record<string, unknown> = []): CreateRuleFormValues => {
@@ -357,10 +320,8 @@ export const actionsFromFormValues = (
         });
     }
 
-    if (form.forwardIt) {
-        for (const email of form.forwardEmails) {
-            next.push({ type: originalForwardType, value: email });
-        }
+    if (form.forwardIt && form.forwardEmails.length > 0) {
+        next.push({ type: originalForwardType, value: form.forwardEmails });
     }
 
     if (form.deleteIt) {

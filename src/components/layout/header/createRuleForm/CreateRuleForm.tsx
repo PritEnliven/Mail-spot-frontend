@@ -87,6 +87,7 @@ const CreateRuleForm = ({ isModalOpen, onReset, submitForm }: CreateRuleFormProp
     };
 
     const forwardItChecked = watch('forwardIt');
+    const forwardEmailsWatched = watch('forwardEmails') || [];
     const moveToFolderChecked = watch('moveToFolder');
 
     const onSubmit = (data: CreateRuleFormValues) => {
@@ -110,6 +111,7 @@ const CreateRuleForm = ({ isModalOpen, onReset, submitForm }: CreateRuleFormProp
                     setValue={setValue}
                     moveToFolderChecked={moveToFolderChecked}
                     forwardItChecked={forwardItChecked}
+                    forwardEmails={forwardEmailsWatched}
                     validLabels={validLabels}
                     onOpenForwardModal={openForwardItModal}
                     idPrefix="create-filter"

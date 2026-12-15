@@ -705,7 +705,7 @@ import { pageStyles, usePageStylesheet } from '@hooks/usePageStyleSheet';
 import plusIconHover from "@images/plus-icon-hover.svg";
 import plusIcon from "@images/plus-icon.svg";
 import searchIcon from "@images/search-icon.svg";
-import { deleteRule, deleteSignature, getAllRules, getSettings, saveSettings } from '@services/settings/settingsService';
+import { deleteRule, deleteSignature, getAllRules, getSettings, reRequestRuleForward, saveSettings } from '@services/settings/settingsService';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { SettingsSchema, type SettingPageFormValues, type Signature } from './settings.schema';
@@ -733,6 +733,7 @@ function SettingsPage() {
     const [signatures, setSignatures] = useState<Signature[]>([]);
     const [selectedSignature, setSelectedSignature] = useState<Signature | null>(null);
     const [rules, setRules] = useState<any[]>([]);
+    const [reRequestingForwardKey, setReRequestingForwardKey] = useState<string | null>(null);
     const [signatureSearch, setSignatureSearch] = useState('');
     // const folderInputRef = useRef<HTMLInputElement>(null);
 
@@ -990,6 +991,24 @@ function SettingsPage() {
             rule,
             onSuccess: () => loadRules(),
         });
+    }
+
+    async function handleReRequestForward(rule: Rule, email: string) {
+        const key = `${rule._id}:${email}`;
+        setReRequestingForwardKey(key);
+        try {
+            const response = await reRequestRuleForward({ ruleId: rule._id, email });
+            if (response?.statusCode === 200) {
+                showSuccess(`Re-requested forwarding approval for ${email}`);
+                await loadRules();
+            } else {
+                showError(response?.message || response?.data?.message || 'Failed to re-request forwarding approval');
+            }
+        } catch {
+            showError('Failed to re-request forwarding approval');
+        } finally {
+            setReRequestingForwardKey(null);
+        }
     }
 
     async function handleDelete(id: string) {
@@ -1362,7 +1381,13 @@ function SettingsPage() {
                         <div className="settings-row settings-row-block">
                             <span className="settings-row-desc">Control what happens when emails match your filters</span>
                             <div className="filter-blocked-sec settings-filters-list">
-                                <RulesList rules={rules} onEdit={handleEditRule} onDelete={setupDeleteConfirmation} />
+                                <RulesList
+                                    rules={rules}
+                                    onEdit={handleEditRule}
+                                    onDelete={setupDeleteConfirmation}
+                                    onReRequestForward={handleReRequestForward}
+                                    reRequestingKey={reRequestingForwardKey}
+                                />
                             </div>
                         </div>
                     </section>

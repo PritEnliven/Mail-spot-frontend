@@ -39,6 +39,9 @@ const AdminLeftPanel = () => {
         if (location.pathname.includes('/ai-rule-mail')) {
             return 'aiRuleMail';
         }
+        if (location.pathname.includes('/rule-forwarding')) {
+            return 'ruleForwarding';
+        }
         if (location.pathname.endsWith('/rules')) {
             return 'rules';
         }
@@ -60,6 +63,8 @@ const AdminLeftPanel = () => {
             setAdminBoxTitle('Rule Violations');
         } else if (nextId === 'rules') {
             setAdminBoxTitle('Rule');
+        } else if (nextId === 'ruleForwarding') {
+            setAdminBoxTitle('Forward Requests');
         } else if (nextId === 'settings') {
             setAdminBoxTitle('Settings (Default)');
         } else if (!isEditingUser) {
@@ -107,6 +112,14 @@ const AdminLeftPanel = () => {
                 isAdmin: true,
             });
             navigate(`${adminBasePath}/rules`);
+        }
+        else if (boxId === 'ruleForwarding') {
+            setSettingPayLoad({
+                userId: null,
+                role: 'admin',
+                isAdmin: true,
+            });
+            navigate(`${adminBasePath}/rule-forwarding`);
         }
         else {
             navigate(`${adminBasePath}/dashboard`);

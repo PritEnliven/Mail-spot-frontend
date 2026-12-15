@@ -13,12 +13,13 @@ import arrowPointingOutIconHover from '@images/arrows-pointing-out-icon-hover.sv
 import arrowPointingOutIcon from '@images/arrows-pointing-out-icon.svg';
 import closeIconHover from '@images/close-icon-hover.svg';
 import closeIcon from '@images/close-icon.svg';
-import { editRule } from '@services/settings/settingsService';
+import { editRule, reRequestRuleForward } from '@services/settings/settingsService';
 import { useCallback, useEffect, useState } from 'react';
 import type { Control, FieldErrors, Resolver, UseFormSetValue } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import SimpleBar from 'simplebar-react';
 import EditRuleConditionsFields from './EditRuleConditionsFields';
+import { forwardEntriesFromActions } from '@utils/ruleForwardUtil';
 import {
     actionsFromFormValues,
     buildRuleName,
@@ -45,6 +46,8 @@ function EditRuleModal({ modalId, zIndex, rule, onSuccess }: EditRuleModalProps)
     const { sidebarState } = useMailData();
     const { contacts, fetchContacts, resetContactSuggestions, searchContacts, loadMoreContacts, hasMoreContacts, isLoadingContacts, isLoadingMoreContacts } = useContacts();
     const [validLabels, setValidLabels] = useState<LabelOption[]>([]);
+    const [currentRuleActions, setCurrentRuleActions] = useState(rule.actions || []);
+    const [reRequestingEmail, setReRequestingEmail] = useState<string | null>(null);
 
     const {
         control,
@@ -79,6 +82,7 @@ function EditRuleModal({ modalId, zIndex, rule, onSuccess }: EditRuleModalProps)
     }, [fetchContacts]);
 
     useEffect(() => {
+        setCurrentRuleActions(rule.actions || []);
         reset(formValuesFromRule(rule));
     }, [rule._id, reset]);
 
@@ -94,14 +98,54 @@ function EditRuleModal({ modalId, zIndex, rule, onSuccess }: EditRuleModalProps)
         });
     }, [setValue]);
 
+    const handleReRequestForward = useCallback(async (email: string) => {
+        const normalizedEmail = email.trim().toLowerCase();
+        setReRequestingEmail(normalizedEmail);
+        try {
+            const response = await reRequestRuleForward({ ruleId: rule._id, email: normalizedEmail });
+            if (response?.statusCode === 200) {
+                const updatedActions = response?.data?.data?.actions;
+                if (Array.isArray(updatedActions)) {
+                    setCurrentRuleActions(updatedActions);
+                } else {
+                    setCurrentRuleActions((prev) =>
+                        prev.map((action) => {
+                            if (action?.type !== 'forwardIt' || !Array.isArray(action.value)) return action;
+                            return {
+                                ...action,
+                                value: action.value.map((entry: any) =>
+                                    typeof entry === 'object' && entry?.email?.toLowerCase() === normalizedEmail
+                                        ? { ...entry, status: 'pending', rejectionReason: '' }
+                                        : entry
+                                ),
+                            };
+                        }),
+                    );
+                }
+                showSuccess(`Re-requested forwarding approval for ${normalizedEmail}`);
+                onSuccess?.();
+                return true;
+            }
+            showError(response?.message || response?.data?.message || 'Failed to re-request forwarding approval');
+            return false;
+        } catch {
+            showError('Failed to re-request forwarding approval');
+            return false;
+        } finally {
+            setReRequestingEmail(null);
+        }
+    }, [rule._id, onSuccess]);
+
     const openForwardItModal = useCallback(() => {
         const fromForm = (getValues('forwardEmails') || []).filter(Boolean);
-        const fromRule = forwardEmailsFromActions(rule.actions);
+        const fromRule = forwardEmailsFromActions(currentRuleActions);
         openModal('forwardIt', {
             initialForwardEmailList: [...new Set(fromForm.length ? fromForm : fromRule)],
+            initialForwardEntries: forwardEntriesFromActions(currentRuleActions),
             onConfirm: onForwardEmailSubmit,
+            onReRequestForward: handleReRequestForward,
         });
-    }, [getValues, openModal, onForwardEmailSubmit, rule.actions]);
+    }, [getValues, openModal, onForwardEmailSubmit, currentRuleActions, handleReRequestForward]);
 
     const isForwardItOpen = activeModals.some((modal) => modal.type === 'forwardIt');
 
@@ -136,7 +180,9 @@ function EditRuleModal({ modalId, zIndex, rule, onSuccess }: EditRuleModalProps)
     };
 
     const forwardItChecked = watch('forwardIt');
+    const forwardEmailsWatched = watch('forwardEmails') || [];
     const moveToFolderChecked = watch('moveToFolder');
+    const existingForwardEntries = forwardEntriesFromActions(currentRuleActions);
 
     return (
         <BaseModal
@@ -219,8 +265,12 @@ function EditRuleModal({ modalId, zIndex, rule, onSuccess }: EditRuleModalProps)
                                         setValue={setValue as unknown as UseFormSetValue<CreateRuleFormValues>}
                                         moveToFolderChecked={moveToFolderChecked}
                                         forwardItChecked={forwardItChecked}
+                                        forwardEmails={forwardEmailsWatched}
+                                        forwardEntries={existingForwardEntries}
                                         validLabels={validLabels}
                                         onOpenForwardModal={openForwardItModal}
+                                        onReRequestForward={handleReRequestForward}
+                                        reRequestingEmail={reRequestingEmail}
                                         idPrefix="edit-filter"
                                     />
                                 </div>

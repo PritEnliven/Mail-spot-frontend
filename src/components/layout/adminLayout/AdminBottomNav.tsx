@@ -12,6 +12,8 @@ import ruleViolationIconActive from '@images/rule-violation-icon-active.svg';
 import ruleViolationIcon from '@images/rule-violation-icon.svg';
 import ruleIcon from '@images/list-up-icon.svg';
 import ruleIconActive from '@images/list-up-icon-hover.svg';
+import forwardRequestIcon from '@images/arrow-uturn-right-icon.svg';
+import forwardRequestIconActive from '@images/arrow-uturn-right-icon-hover.svg';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 const AdminBottomNav = () => {
@@ -23,9 +25,10 @@ const AdminBottomNav = () => {
     const isOutside = location.pathname.includes('/outside-mail') && !location.pathname.includes('/out-of-hours-mail');
     const isOutOfHours = location.pathname.includes('/out-of-hours-mail');
     const isAiRule = location.pathname.includes('/ai-rule-mail');
+    const isRuleForwarding = location.pathname.includes('/rule-forwarding');
     const isRules = location.pathname.endsWith('/rules');
     const isSettings = location.pathname.includes('/settings') && !isEditingUser;
-    const isUsers = !isSettings && !isOutside && !isOutOfHours && !isAiRule && !isRules;
+    const isUsers = !isSettings && !isOutside && !isOutOfHours && !isAiRule && !isRules && !isRuleForwarding;
 
     const goUsers = () => {
         setIsSidebarExpandedMobile(false);
@@ -75,6 +78,17 @@ const AdminBottomNav = () => {
         });
         setAdminBoxTitle('Rule');
         navigate(`${adminBasePath}/rules`);
+    };
+
+    const goRuleForwarding = () => {
+        setIsSidebarExpandedMobile(false);
+        setSettingPayLoad({
+            userId: null,
+            role: 'admin',
+            isAdmin: true,
+        });
+        setAdminBoxTitle('Forward Requests');
+        navigate(`${adminBasePath}/rule-forwarding`);
     };
 
     const goSettings = () => {
@@ -164,6 +178,21 @@ const AdminBottomNav = () => {
                     renderAs="img"
                 />
                 <span>Rule</span>
+            </button>
+            <button
+                type="button"
+                className={`admin-bottom-nav__item ${isRuleForwarding ? 'active' : ''}`}
+                onClick={goRuleForwarding}
+            >
+                <InteractiveIcon
+                    defaultIcon={forwardRequestIcon}
+                    activeIcon={forwardRequestIconActive}
+                    isActive={isRuleForwarding}
+                    alt="Forward Requests"
+                    className="interactive-icon hover-image"
+                    renderAs="img"
+                />
+                <span>Forward</span>
             </button>
             <button
                 type="button"
