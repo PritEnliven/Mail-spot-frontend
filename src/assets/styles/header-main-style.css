@@ -1401,85 +1401,14 @@ span.copied-text.me-1 {
 
 /* ------ END:: Application Buttons (multi) ------ */
 
-/*--------------START:: Top Search ------------- */
-.top-search-container {
-  width: 100%;
-  max-width: 480px;
-  min-width: 480px;
-  position: relative;
-  margin: 0 auto;
-}
-.top-search {
-  width: 100%;
-  margin: 0 16px;
-}
-
-.top-search .btn.show {
-  border-color: transparent;
-}
+/* Top search bar styles: see "SEARCH BAR" at the end of this file */
 
 .btn:first-child:active {
   border-color: transparent;
 }
 
-.t-search-group {
-  position: relative;
-}
-
-.t-search-group .feather-search {
-  position: absolute;
-  left: 15px;
-  top: 11px;
-
-  opacity: 0.6;
-  width: 20px;
-  height: 20px;
-}
-
-.mobile-search-btn {
-  display: none !important;
-}
-/*START:: search */
-.form-group.t-search-group .form-control {
-  padding: 6px 6px 6px 45px;
-}
-
 .form-group .form-control:focus {
   box-shadow: 0 0 0 3px #e3f2fb !important;
-}
-
-/*START:: search */
-
-.clearSearchBtn-cm.btn-new {
-  position: absolute;
-  top: 50%;
-  transform: translatey(-50%);
-  right: 30px;
-  min-width: unset;
-  border: 0;
-  display: block;
-  padding: 6px;
-}
-
-input::-webkit-search-cancel-button {
-  display: none;
-}
-
-.t-search-group .btn-loader {
-  position: absolute;
-  right: 55px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.t-search-group .btn-loader [data-loader="circle-side"] {
-  width: 20px;
-  height: 20px;
 }
 
 /* From Uiverse.io by david-mohseni — email search loader */
@@ -1576,16 +1505,6 @@ input::-webkit-search-cancel-button {
   animation-delay: -0.1s;
 }
 
-.t-search-group .btn-loader .search-fade-loader {
-  width: 16px;
-  height: 16px;
-}
-
-.t-search-group .search-fade-loader--dropdown {
-  width: 16px;
-  height: 16px;
-}
-
 .search-fade-loader--sm {
   width: 16px;
   height: 16px;
@@ -1614,322 +1533,12 @@ input::-webkit-search-cancel-button {
   text-align: center;
 }
 
-.t-search-group .t-search-dropdown-menu {
-  width: 100%;
-  transform: translate(0px, 4px) !important;
-  border-radius: 5px;
-  padding: 0;
-  border-color: #bbc0c4;
-  box-shadow: 0px 1px 3px 0px #00000029;
-  max-height: 512px;
-  overflow: auto;
-  border-top: 1px solid #bbc0c4;
-}
-
-.t-search-group .dropdown-menu.more-list li .dropdown-item {
-  display: flex;
-  flex-direction: column;
-  border-bottom: 1px solid #d0d9de !important;
-  font-size: 15px;
-  line-height: 20px;
-  padding: 8px 16px;
-  cursor: pointer;
-  position: relative;
-}
-
-.t-search-group .right-attachment-time img.me-2 {
-  display: flex;
-  align-items: center;
-  justify-content: end;
-}
-
-.t-search-group .right-attachment-time img.me-2 {
-  padding: 8px 0 0 0;
-  margin: 8px 0 0 0;
-  position: absolute;
-  top: 17px;
-  right: 8px;
-}
-
-.t-search-group .dropdown-menu.more-list li.no-result .dropdown-item {
-  cursor: default;
-  padding: 8px 15px;
-}
-
-.t-search-group
-  .dropdown-menu.more-list
-  li
-  .dropdown-item
-  .feather.menu-item-icon {
-  top: 15px;
-  left: 12px;
-}
-
-.t-search-group .subject-search {
-  display: flex;
-  justify-content: space-between;
-}
-
-.t-search-group .no-result .subject-search {
-  padding: 8px 15px;
-}
-
-.t-search-group .subject-search.subject-search--loading {
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-}
-
-.t-search-group .subject-search.subject-search--loading .subject {
-  width: auto;
-  overflow: visible;
-}
-
-.t-search-group .subject-search .subject {
-  font-weight: 700;
-  overflow: hidden;
-  width: 100%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 500;
-  color: #212121;
-}
-
-.t-search-group .subject-search .right-attachment-time {
-  display: flex;
-  align-items: center;
-  padding-left: 10px;
-  justify-content: end;
-}
-
-.t-search-group .subject-search .right-attachment-time .icon-feather {
-  width: 20px;
-  height: 20px;
-}
-
-.t-search-group .subject-search .right-attachment-time .attachment {
-  padding-right: 10px;
-  opacity: 0.7;
-}
-
-.t-search-group .subject-search .right-attachment-time .time {
-  color: #717d84;
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.t-search-group .to-email {
-  overflow: hidden;
-  width: 100%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #212121;
-  font-size: 13px;
-  margin-top: 5px;
-  font-weight: 500;
-  padding-right: 80px;
-}
-
 .t-search-group .search-term-highlight,
 .search-term-highlight {
   background-color: #ffe799;
   color: inherit;
   padding: 0 1px;
   border-radius: 2px;
-}
-
-/* Top Filter */
-.top-filter {
-  width: 100%;
-}
-
-.top-filter__actions {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 2px;
-  z-index: 2;
-}
-
-.top-filter__actions .clearSearchBtn-cm.btn-new {
-  position: static;
-  right: auto;
-  top: auto;
-  transform: none;
-  padding: 4px;
-}
-
-.top-filter .t-filter-btn {
-  position: static;
-  border-radius: 50% !important;
-  padding: 0;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  transform: none;
-}
-
-.top-filter .t-filter-btn--with-badge {
-  border-radius: 14px !important;
-  padding: 2px 6px 2px 4px;
-}
-
-.filter-applied-badge {
-  position: static;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
-  color: #b42318;
-  border: 1px solid #fecdca;
-  flex-shrink: 0;
-  pointer-events: none;
-  animation: filter-applied-badge-blink 1.2s ease-in-out infinite;
-}
-
-.top-search:has(.t-filter-btn--with-badge):not(:has(.clearSearchBtn-cm))
-  .t-search-group
-  .form-control {
-  padding-right: 72px;
-}
-
-.top-search:has(.clearSearchBtn-cm):not(:has(.t-filter-btn--with-badge))
-  .t-search-group
-  .form-control {
-  padding-right: 80px;
-}
-
-.top-search:has(.clearSearchBtn-cm):has(.t-filter-btn--with-badge)
-  .t-search-group
-  .form-control {
-  padding-right: 104px;
-}
-
-@keyframes filter-applied-badge-blink {
-  0%,
-  100% {
-    background-color: #fee4e2;
-  }
-
-  50% {
-    background-color: #fda29b;
-  }
-}
-
-.top-filter .t-filter-btn svg:hover {
-  stroke: #212121;
-}
-
-.top-filter .dropdown-menu.more-list {
-  transform: translate3d(-6px, 4px, 0px) !important;
-  right: -6px !important;
-  width: 100%;
-  overflow: inherit;
-  max-height: inherit;
-  padding: 0;
-  border: 1px solid #bbc0c4;
-  box-shadow: 0px 1px 3px 0px #00000029;
-  border-radius: 5px;
-}
-
-.top-filter .filter-body {
-  padding: 15px 15px 0 15px;
-  overflow: auto;
-  min-height: 200px;
-  max-height: 360px;
-}
-
-.create-filter-check .label-span {
-  min-width: 145px;
-}
-
-.top-filter .filter-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 0;
-  padding: 4px 16px 16px 16px;
-}
-
-.top-filter .dropdown-toggle::after {
-  content: none;
-}
-
-.top-search .form-group.t-search-group .form-control::placeholder {
-  font-size: 12px;
-  color: #717d84;
-  font-weight: 400;
-}
-
-.top-search .form-group.t-search-group .form-control {
-  padding: 6px 6px 6px 33px;
-  color: #212121;
-}
-
-.top-search:has(.input-icon-add) .t-search-group .form-control {
-  padding: 6px 57px 6px 35px;
-}
-
-.top-search:has(.btn.btnic.btn-grey.dropdown-toggle.t-filter-btn.show.active)
-  .t-search-group
-  .form-control {
-  border-radius: 5px 5px 0 0;
-  border-bottom-color: #d0d9de;
-}
-
-.top-search .input-icon-add {
-  position: relative;
-  min-height: 30px;
-}
-
-.top-search .checkbox-custom label:after {
-  background-image: url(../images/checkbox-check-box-blue.svg) !important;
-  background-size: 10px 10px;
-}
-
-.top-search
-  .checkbox-custom
-  input[type="checkbox"]:checked
-  + input[type="hidden"]
-  + label:before,
-.top-search .checkbox-custom input[type="checkbox"]:checked + label:before,
-.top-search
-  .checkbox-custom
-  input[type="radio"]:checked
-  + input[type="hidden"]
-  + label:before,
-.top-search .checkbox-custom input[type="radio"]:checked + label:before {
-  background-image: url(../images/chekbox-fram-icon-blue.svg);
-}
-
-.top-search .flatpickr-calendar {
-  position: absolute !important;
-  bottom: 100%;
-  top: auto;
-  margin-bottom: 4px;
-  z-index: 9999;
-  margin-bottom: 0;
-}
-
-.top-filter .dropdown-menu.more-list.search-create-filter-cmt {
-  transform: translate3d(-6px, 5px, 0px) !important;
-}
-
-.create-filter-check .label-d {
-  width: 50%;
 }
 
 /* --------- Form Start --------- */
@@ -2767,59 +2376,6 @@ input::-webkit-search-cancel-button {
 /*-------------- END:: Smart Replies ------------- */
 
 /* ==========================================================================
-   CKEditor – Global Custom Styles (cleaned)
-   --------------------------------------------------------------------------
-   PART A – Global (applies to every CKEditor instance)
-    1.  Toolbar & Heading Dropdown
-    2.  Font Family Dropdown
-    3.  List Item Buttons
-    4.  Color Dropdown & Font Color Marker
-    5.  Button States (hover / active / focus)
-    6.  Base Button, On-state & Icon Colors
-    7.  Dropdown Panel
-    8.  Color Grid & Color Picker
-    9.  Editor Area (editable / source editing)
-   10.  Placeholder, Powered-by & Form Header
-   11.  Inputs & Form Rows
-   12.  Insert Table Dropdown
-   13.  Balloon Panel (link form)
-   14.  Tooltip
-   15.  Balloon Arrows
-   16.  Sticky Panel & Toolbar Layout
-   17.  Grouped Toolbar Dropdown & Split Button
-   18.  Code Block Dropdown
-   19.  Labeled Field View
-   20.  Dropdown List Items
-   21.  Widgets & Tables
-   22.  Content Links, Media Form & Input Icons
-   23.  Dialog (modal)
-   24.  Link Toolbar (balloon)
-   25.  "Formatting options" Dropdown
-   26.  Alignment Dropdown
-   27.  Font Size Dropdown
-
-   PART B – Compose / Reply (scoped to .compose-email-modal / .reply-mail-box)
-    B1. Toolbar Slot & Toolbar Container
-    B2. Hide Empty Editor Top Area
-    B3. Footer Layout
-    B4. Static Positioning of Outer Toolbar Chain
-    B5. Nested Menus Open Upward
-    B6. All Dropdown Panels Open Upward
-    B7. Tooltip
-
-   Notes
-   - Rule ORDER is intentional: several rules have equal specificity and rely
-     on source order. Don't re-order sections without testing.
-   - Palette: #212121 (text / dark), #717d84 (muted), #bbc0c4 (border),
-              #e5e8ea (hover), #0097ef (primary), #0073b6 (link)
-   ========================================================================== */
-
-
-/* ##########################################################################
-   PART A – GLOBAL
-   ########################################################################## */
-
-/* ==========================================================================
    1. Toolbar & Heading Dropdown
    ========================================================================== */
 
@@ -3184,7 +2740,7 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
     outline-offset: 2px;
 }
 
-.ck.ck-color-grid__tile.ck-on {
+.ck.ck-color-grid__tile.ck-on:not(.ck-text-colors-panel *) {
     background-color: var(--ck-color-font-color-marker) !important;
     border-radius: 50% !important;
     box-shadow: none !important;
@@ -3352,11 +2908,29 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
    12. Insert Table Dropdown
    ========================================================================== */
 
+/* Panel: 208px wide, 10 x 10 grid of 12px boxes (8px gap) + "8 × 8" pill */
+.ck.ck-dropdown:has(.ck-insert-table-dropdown__grid) > .ck-dropdown__panel {
+    padding: 0 !important;
+    /* Design: white base + soft yellow→blue tint (16%), fading to #FAFAFA at the bottom */
+    background:
+        linear-gradient(to top, #fafafa 0%, rgba(250, 250, 250, 0) 100%),
+        linear-gradient(to left,
+            rgba(255, 255, 255, 0.16) 0%,
+            rgba(0, 151, 239, 0.16) 24%,
+            rgba(255, 184, 0, 0.16) 76%,
+            rgba(255, 255, 255, 0.16) 100%),
+        #fff !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.16) !important;
+}
+
 .ck .ck-insert-table-dropdown__grid {
     display: grid !important;
     grid-template-columns: repeat(10, 12px) !important;
-    gap: 4px !important;
-    width: 174px !important;
+    gap: 8px !important;
+    width: 208px !important;
+    box-sizing: border-box;
     padding: 8px !important;
 }
 
@@ -3365,30 +2939,35 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
     height: 12px !important;
     min-width: 12px !important;
     min-height: 12px !important;
-    background: transparent !important;
-    border: 1px solid #d0d9de !important;
-    border-radius: 2px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: rgba(0, 0, 0, 0.06) !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    border-radius: 1px !important;
 }
 
 .ck .ck-insert-table-dropdown__grid .ck.ck-button:hover,
 .ck .ck-insert-table-dropdown__grid .ck.ck-button.ck-on {
-    background: #e5e8ea !important;
-    border-color: #bbc0c4 !important;
+    background: rgba(0, 115, 182, 0.24) !important;
+    border-color: rgba(0, 115, 182, 0.33) !important;
 }
 
 .ck.ck-insert-table-dropdown__label {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 55px;
-    height: 27px;
-    margin: 4px auto 8px auto;
-    padding: 5px;
+    min-width: 42px;
+    width: max-content;
+    height: 19px;
+    margin: 0 auto 8px auto;
+    padding: 0 6px;
     font-family: "DM Sans", sans-serif;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
-    background: #e5e8ea;
-    border-radius: 5px;
+    line-height: 19px;
+    color: #212121;
+    background: rgba(0, 0, 0, 0.06);
+    border-radius: 4px;
 }
 
 
@@ -3947,115 +3526,262 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
 
 
 /* ==========================================================================
-   25. "Formatting options" Dropdown
+   25. "Formatting options" Bar
    --------------------------------------------------------------------------
-   Trigger button sits at the far right of the toolbar; its panel spans the
-   full footer width and opens upward (compose / reply footer layout).
+   Clicking the "A" button in the footer opens a white, full-width bar right
+   above the footer (compose / reply). Layout:
+   | Font ▾ | AA ▾ | B I U S | Align ▾  List ▾ | Quote | Table | </> ▾ |  ...  | Undo Redo |
+   The `.ck-formatting-options-dropdown` class is added in ckeditor.config.ts.
    ========================================================================== */
 
-/* Trigger wrapper */
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) {
-    margin: 0 0 0 auto !important;
+/* Trigger wrapper (static so the panel can span the whole footer) */
+.ck.ck-toolbar > .ck-toolbar__items > .ck-formatting-options-dropdown {
+    margin: 0 !important;
     position: static !important;
 }
 
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__button > .ck-dropdown__arrow {
+.ck.ck-toolbar > .ck-toolbar__items > .ck-formatting-options-dropdown > .ck-dropdown__button > .ck-dropdown__arrow {
     display: none;
 }
 
-/* Panel: opens upward, full footer width, above everything else */
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel {
-    top: auto !important;
-    bottom: 100% !important;
-    left: 0 !important;
-    right: 0 !important;
-    z-index: 20 !important;
-    width: max-content;
-    max-width: calc(100% - 40px) !important;
-    box-sizing: border-box;
-    margin: auto;
-    padding: 4px;
-    overflow: visible !important;
-    background-color: #212121 !important;
-    border: 1px solid #212121;
-    border-radius: 5px !important;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.16);
+/* "A" trigger: grey pill while the bar is open */
+.ck.ck-toolbar > .ck-toolbar__items > .ck-formatting-options-dropdown > .ck-dropdown__button {
+    width: 24px;
+    height: 24px;
+    justify-content: center;
 }
 
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel > .ck-toolbar {
+.ck.ck-toolbar > .ck-toolbar__items > .ck-formatting-options-dropdown.ck-dropdown > .ck-dropdown__button.ck-on {
+    background: #e5e8ea !important;
+    border-radius: 2px !important;
+}
+
+/* Footer stroke icons ("A", link): #717D84, #212121 on hover / while open */
+:is(.compose-email-modal, .reply-mail-box) .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > :is(.ck-button, .ck-formatting-options-dropdown > .ck-dropdown__button) > .ck-icon {
+    color: #717d84 !important;
+}
+
+:is(.compose-email-modal, .reply-mail-box) .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > :is(.ck-button, .ck-formatting-options-dropdown > .ck-dropdown__button) > .ck-icon * {
+    fill: none !important;
+}
+
+:is(.compose-email-modal, .reply-mail-box) .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > :is(.ck-button, .ck-formatting-options-dropdown > .ck-dropdown__button):is(:hover, .ck-on) > .ck-icon {
+    color: #212121 !important;
+}
+
+/* The bar itself */
+:is(.compose-email-modal, .reply-mail-box) .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown.ck-formatting-options-dropdown > .ck-dropdown__panel.ck-dropdown__panel {
+    top: auto !important;
+    bottom: 100% !important;
+    left: 16px !important;
+    right: 16px !important;
+    z-index: 20 !important;
+    width: auto !important;
+    max-width: none !important;
+    height: 30px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 5px !important;
+    align-items: center;
+    transform: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.16) !important;
+}
+
+/* Hidden until the "A" button opens it (CKEditor toggles .ck-dropdown__panel-visible) */
+.ck-formatting-options-dropdown > .ck-dropdown__panel:not(.ck-dropdown__panel-visible) {
+    display: none !important;
+}
+
+.ck-formatting-options-dropdown > .ck-dropdown__panel.ck-dropdown__panel-visible {
+    display: flex !important;
+}
+
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar {
     position: static;
     width: 100%;
     padding: 0 !important;
-    background: transparent;
+    background: transparent !important;
     border: 0 !important;
 }
 
-/* Icons inside the panel: single row, full width */
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items {
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items {
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     justify-content: flex-start;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
     width: 100%;
     margin: 0 !important;
     padding: 0 !important;
 }
 
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items > * {
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items > * {
     width: auto !important;
     margin: 0 !important;
 }
 
-/* Nested dropdowns (alignment, table, ...) must stack above panel icons */
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-dropdown {
+/* Separators: 1 x 16px, plus one at each end of the bar (like the design) */
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items > .ck-toolbar__separator,
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items::before,
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items::after {
+    content: "";
+    display: block !important;
+    flex: 0 0 1px;
+    width: 1px !important;
+    height: 16px;
+    margin: 0 !important; /* design: 4px (the flex gap) on each side */
+    align-self: center;
+    background: #d0d9de;
+    border-radius: 0.5px;
+}
+
+/* Insert table: plain icon button (no chevron) like the design */
+.ck-formatting-options-dropdown .ck-dropdown > .ck-dropdown__button[data-cke-tooltip-text^="Insert table"] > .ck-dropdown__arrow {
+    display: none !important;
+}
+
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button[data-cke-tooltip-text^="Insert table"] {
+    padding: 0 !important;
+}
+
+/* Undo / Redo sit at the far right */
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items > .ck-toolbar__separator:has(+ .ck-button[data-cke-tooltip-text^="Undo"]) {
+    margin-left: auto !important;
+}
+
+/* Nested dropdowns (alignment, table, ...) must stack above the bar */
+.ck-formatting-options-dropdown > .ck-dropdown__panel .ck-dropdown {
     position: relative;
     z-index: 21;
 }
 
-/* Icon / button states inside the panel */
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-button:not(.ck-disabled):not(.ck-on) .ck-icon,
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-button:not(.ck-disabled):not(.ck-on) .ck-icon * {
-    color: #4d4d4d !important;
+/* Buttons inside the bar: 20 x 20 icon box, #212121 */
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-button,
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 !important;
+    background: transparent;
+    border-radius: 2px !important;
 }
 
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-button.ck-on:hover,
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-button.ck-dropdown__button.ck-on {
-    background: #fff !important;
-    border-radius: 3px !important;
+/* Design: 34px wide = 20 icon + 3 gap + 8 chevron + 3 right */
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button {
+    gap: 3px;
+    padding: 0 3px 0 0 !important;
 }
 
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-button.ck-on .ck-icon,
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-button.ck-on .ck-icon * {
+/* Font family: 7px | label | 12px | chevron | 5px */
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck.ck-dropdown.ck-font-family-dropdown > .ck-dropdown__button {
+    gap: 12px;
+    padding: 0 5px 0 7px !important;
+}
+
+/* Every icon in the bar is exactly 20 x 20 */
+body .ck-formatting-options-dropdown > .ck-dropdown__panel .ck-toolbar .ck-button > .ck-icon.ck-button__icon {
+    flex: 0 0 20px;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+}
+
+/* Chevron next to dropdown buttons: design 4 x 2 stroke chevron in an 8 x 8 box
+   (SVG set by applyDesignChevron in ckeditor.config.ts) */
+[dir] .ck-formatting-options-dropdown > .ck-dropdown__panel .ck-dropdown > .ck-dropdown__button > .ck-dropdown__arrow {
+    position: static;
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    margin: 0 !important;
+    transform: none;
+    color: #717d84 !important;
+}
+
+/* Stroke-only chevron: never filled (legacy rules fill icons #fff / #212121) */
+[dir] .ck-formatting-options-dropdown > .ck-dropdown__panel .ck-dropdown > .ck-dropdown__button > .ck-dropdown__arrow * {
+    fill: none !important;
+    stroke: #717d84 !important;
+}
+
+body .ck-formatting-options-dropdown > .ck-dropdown__panel .ck-toolbar .ck-button .ck-icon.ck-button__icon,
+body .ck-formatting-options-dropdown > .ck-dropdown__panel .ck-toolbar .ck-button .ck-icon.ck-button__icon * {
     color: #212121 !important;
 }
 
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-button.ck-on .ck-icon :not([fill]) {
+body .ck-formatting-options-dropdown > .ck-dropdown__panel .ck-toolbar .ck-button .ck-icon.ck-button__icon :not([fill]) {
     fill: #212121 !important;
 }
 
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-list .ck-button:not(.ck-disabled):hover,
-.ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(> .ck-dropdown__button[data-cke-tooltip-text="Formatting options"]) > .ck-dropdown__panel .ck-list .ck-button.ck-on:hover {
-    background: #e5e8ea !important;
+/* Hover */
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-button:not(.ck-disabled):hover,
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button:not(.ck-disabled):hover {
+    background: rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Active (bold on, alignment set, dropdown open ...): grey bg + blue icon */
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-button.ck-on,
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-button.ck-on:hover,
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button.ck-on,
+.ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button.ck-on:hover {
+    background: rgba(0, 0, 0, 0.06) !important;
+    border-radius: 2px !important;
+}
+
+body .ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-button.ck-on .ck-icon.ck-button__icon,
+body .ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-button.ck-on .ck-icon.ck-button__icon *,
+body .ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button.ck-on .ck-icon.ck-button__icon,
+body .ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button.ck-on .ck-icon.ck-button__icon * {
+    color: #0073b6 !important;
+    fill: #0073b6 !important;
+}
+
+/* Disabled */
+.ck-formatting-options-dropdown > .ck-dropdown__panel .ck-button.ck-disabled .ck-icon {
+    opacity: 0.4;
+}
+
+/* Font family: text label ("DM Sans") instead of an icon */
+.ck-formatting-options-dropdown .ck.ck-dropdown.ck-font-family-dropdown > .ck-dropdown__button .ck-button__label {
+    display: block;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0;
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px !important;
+    font-weight: 400;
+    line-height: 16px;
+    color: #212121 !important;
+}
+
+/* Font family / size lists inside the white bar */
+.ck-formatting-options-dropdown .ck-dropdown__panel .ck-list .ck-button:not(.ck-disabled):hover,
+.ck-formatting-options-dropdown .ck-dropdown__panel .ck-list .ck-button.ck-on {
+    background: rgba(0, 0, 0, 0.06) !important;
     border-radius: 0 !important;
 }
 
 
 /* ==========================================================================
    26. Alignment / Lists / Code Dropdowns
-   (vertical icon panels — same chrome as text alignment)
+   (small vertical icon panels: 26px wide, #FAFAFA, active row = grey)
    ========================================================================== */
 
-.ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel {
+.ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel.ck-dropdown__panel {
     width: max-content !important;
     min-width: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
-    background: #fff !important;
-    border: 1px solid #bbc0c4;
-    border-radius: 5px !important;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.16);
+    background: #fafafa !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 1px rgba(0, 0, 0, 0.1) !important;
 }
 
 .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel > .ck-toolbar {
@@ -4072,10 +3798,10 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
     flex-wrap: nowrap !important;
     justify-content: center;
     align-items: stretch;
-    gap: 4px;
-    width: 40px;
+    gap: 3px; /* design: rows at +0 / +23 / +46 */
+    width: 26px;
     margin: 0 !important;
-    padding: 4px 0 !important;
+    padding: 6px 0 !important;
 }
 
 .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items > * {
@@ -4088,23 +3814,31 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
     align-items: center;
     justify-content: center;
     width: 100% !important;
+    height: 20px;
     margin: 0 !important;
-    padding: 6px 8px !important;
+    padding: 0 3px !important;
     background: transparent;
-    border-radius: 3px !important;
+    border-radius: 0 !important;
 }
 
 .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel .ck-button:hover,
 .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel .ck-button.ck-on {
-    background: #e5e8ea !important;
+    background: rgba(0, 0, 0, 0.06) !important;
 }
 
-.ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel .ck-icon,
-.ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel .ck-icon * {
+.ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel .ck-icon {
+    flex: 0 0 20px;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+}
+
+body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel .ck-icon,
+body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel .ck-icon * {
     color: #212121 !important;
 }
 
-.ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel .ck-icon :not([fill]) {
+body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel .ck-icon :not([fill]) {
     fill: #212121 !important;
 }
 
@@ -4191,12 +3925,25 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
     display: none;
 }
 
-/* Dark toolbar bar (compose only) */
-.compose-email-modal .ck .ck-sticky-panel__content {
-    padding: 3px 4px;
-    background: #212121;
+/* Light footer toolbar: [● ▾] | [A] [link] */
+:is(.compose-email-modal, .reply-mail-box) .ck .ck-sticky-panel__content {
+    padding: 0;
+    background: transparent;
     border: 0 !important;
-    border-radius: 5px !important;
+    border-radius: 0 !important;
+}
+
+:is(.compose-email-modal, .reply-mail-box) .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items {
+    gap: 10px !important;
+}
+
+:is(.compose-email-modal, .reply-mail-box) .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-toolbar__separator {
+    display: block !important;
+    width: 1px;
+    height: 20px;
+    margin: 0 !important;
+    align-self: center;
+    background: #dadada;
 }
 
 
@@ -4315,6 +4062,165 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
 
 .ck-tooltip.ck-tooltip-above-panel {
     margin-top: -4px;
+}
+
+
+/* ==========================================================================
+   B8. Text / Background Color Dropdown (footer)
+   --------------------------------------------------------------------------
+   Button: 40 x 24 box with the current text color circle + chevron.
+   Panel: two 6 x 2 grids ("Text color" | "Background color"), opens upward,
+   centered on the button. Built by TextColorsDropdownPlugin.
+   ========================================================================== */
+
+.ck.ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__button {
+    display: flex;
+    align-items: center;
+    gap: 5px; /* 4 | 16 circle | 5 | 10 chevron | 5 = 40 */
+    width: 40px;
+    height: 24px;
+    padding: 4px 5px 4px 4px !important;
+    border-radius: 2px !important;
+}
+
+.ck.ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__button::before {
+    content: "";
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background-color: var(--ck-color-font-color-marker, #212121);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.ck.ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__button .ck-button__label {
+    display: none !important;
+}
+
+[dir] .ck.ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__button > .ck-dropdown__arrow {
+    position: static;
+    flex: 0 0 10px;
+    width: 10px;
+    height: 10px;
+    margin: 0 !important;
+    transform: none;
+    color: #717d84 !important;
+}
+
+[dir] .ck.ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__button > .ck-dropdown__arrow * {
+    fill: none !important;
+    stroke: #717d84 !important;
+}
+
+.ck.ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__button:hover,
+.ck.ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__button.ck-on {
+    background: #e5e8ea !important;
+}
+
+/* Panel */
+:is(.compose-email-modal, .reply-mail-box) .ck.ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__panel.ck-dropdown__panel {
+    top: auto !important;
+    bottom: calc(100% + 8px) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    z-index: 30 !important;
+    width: max-content !important;
+    padding: 8px !important;
+    overflow: visible !important;
+    background: #fafafa !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.16) !important;
+}
+
+.ck.ck-text-colors-panel {
+    display: flex;
+    gap: 16px;
+}
+
+.ck.ck-text-colors__section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 144px;
+}
+
+.ck.ck-text-colors__title {
+    height: 19px;
+    font-family: "DM Sans", sans-serif !important;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 19px;
+    text-align: center;
+    color: #212121;
+    background: rgba(0, 0, 0, 0.06);
+    border-radius: 4px;
+}
+
+.ck-text-colors-panel .ck.ck-color-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 16px) !important;
+    gap: 8px !important;
+    justify-content: center;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.ck-text-colors-panel .ck.ck-color-grid__tile {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), inset 0 1px 2px rgba(0, 0, 0, 0.24) !important;
+}
+
+/* No check mark: the selected color gets a ring instead */
+.ck-text-colors-panel .ck.ck-color-grid__tile .ck-icon {
+    display: none !important;
+}
+
+/* Hover: 2px darker inner border (design: stroke 2px rgba(0,0,0,.4)) */
+.ck-text-colors-panel .ck.ck-color-grid__tile:hover:not(.ck-disabled),
+.ck-text-colors-panel .ck.ck-color-grid__tile:focus-visible:not(.ck-disabled) {
+    outline: 0 !important;
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(0, 0, 0, 0.24) !important;
+}
+
+/* Selected: 2px inner border + 2px #212121 ring with a 2px gap (24px total) */
+.ck-text-colors-panel .ck.ck-color-grid__tile.ck-on,
+.ck-text-colors-panel .ck.ck-color-grid__tile.ck-on:hover {
+    outline: 2px solid #212121 !important;
+    outline-offset: 2px !important;
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.12), inset 0 1px 2px rgba(0, 0, 0, 0.24) !important;
+}
+
+
+/* ==========================================================================
+   B9. Popup Chrome Overrides
+   (beat the generic "open upward" border from B6 for the new flat popups)
+   ========================================================================== */
+
+:is(.compose-email-modal, .reply-mail-box) .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel.ck-dropdown__panel {
+    /* design: menu starts 3px left of its button, so the icons line up */
+    left: -3px !important;
+    right: auto !important;
+    transform: none !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 1px rgba(0, 0, 0, 0.1) !important;
+}
+
+:is(.compose-email-modal, .reply-mail-box) .ck.ck-dropdown:has(.ck-insert-table-dropdown__grid) > .ck-dropdown__panel.ck-dropdown__panel {
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.16) !important;
 }
 
 /* ============================ END: CKEditor ============================ */
@@ -6888,52 +6794,6 @@ nav#navbarList.nav-collepse::after {
 /* END:: password modal */
 
 /* START::General css*/
-.all-search-result-show {
-  padding: 8px 15px;
-  width: 100%;
-  cursor: pointer !important;
-  line-height: 21px;
-  background-color: #fff;
-}
-
-.all-search-result-show img {
-  position: unset;
-  transform: unset;
-}
-
-.all-search-result-show .subject {
-  color: #0073b6 !important;
-  font-size: 13px !important;
-  font-weight: 400 !important;
-}
-
-.all-search-result-show:hover {
-  background-color: rgba(229, 232, 234, 1);
-}
-
-.t-search-dropdown-menu-home-action {
-  width: 100%;
-  transform: translate(0px, 38px) !important;
-  border-radius: 5px;
-  padding: 0;
-  border-color: #bbc0c4;
-  box-shadow: 0px 1px 3px 0px #00000029;
-  max-height: 512px !important;
-  overflow: hidden !important;
-}
-
-.t-search-dropdown-menu-home-action ul {
-  width: 100%;
-  padding: 0;
-  max-height: 472px;
-  overflow: auto;
-  margin: 0;
-}
-
-/* .t-search-group .t-search-dropdown-menu-home-action ul li:last-child .dropdown-item {
-    border-bottom: none !important;
-} */
-
 /* Custom datepicker month selector */
 .my-custom-month-wrapper {
   width: 115px;
@@ -7266,3 +7126,206 @@ nav#navbarList.nav-collepse::after {
   color:#EA3843;
 }
 /* END:: Status Badge 1 Design */
+
+/* ==========================================================================
+   BEGIN:: SEARCH BAR — every search bar in the app.
+   Markup for a simple search bar:
+     <div className="search-bar">
+       <img src={searchIcon} alt="" />
+       <input type="search" className="form-control" placeholder="Search" />
+     </div>
+   ========================================================================== */
+input::-webkit-search-cancel-button { display: none; }
+
+/* ==========================================================================
+   SEARCH BAR 01. COMMON SEARCH BAR
+   ========================================================================== */
+.search-bar { position: relative; min-width: 0; }
+.search-bar > img, .search-bar > .search-bar__icon { position: absolute; left: 5px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; z-index: 1; pointer-events: none; }
+.search-bar > .form-control { width: 100%; height: 30px; padding: 6px 10px 6px 34px; border: 1px solid #bbc0c4; border-radius: 5px; background-color: #fff; font-size: 13px; color: #212121; box-shadow: 0px 1px 3px 0px #0000001f inset; }
+.search-bar > .form-control::placeholder { color: #717d84; }
+.search-bar > .form-control:focus { border-color: #0097ef; box-shadow: 0 0 0 3px #e3f2fb; }
+
+/* ==========================================================================
+   SEARCH BAR 02. PLACEMENTS (size and position only — the look comes from .search-bar)
+   ========================================================================== */
+/* Admin list pages toolbar */
+.admin-search { width: 280px; max-width: 280px; z-index: 5; }
+.admin-search-filter { width: 320px; max-width: 320px; }
+.admin-page .admin-search-filter { width: min(380px, 100%); max-width: 420px; flex: 0 1 380px; }
+.admin-page .admin-toolbar .admin-search .form-control { transition: border-color 0.2s ease, box-shadow 0.2s ease, padding 0.3s ease; }
+.admin-search .admin-filter-btn img, .admin-search .admin-filter-btn .interactive-icon { position: static; left: auto; top: auto; transform: none; width: 20px; height: 20px; pointer-events: auto; z-index: auto; }
+.admin-search .admin-filter-btn { right: 1px; top: 50%; width: 28px; height: 28px; min-width: 28px; display: inline-flex; visibility: visible; opacity: 1; }
+.admin-search .admin-filter-menu .input-control .form-control, .admin-search .admin-filter-menu .input-icon-add .form-control { height: 30px; }
+.admin-search .admin-filter-menu.dropdown-menu { top: calc(12px + 22px); left: 0; right: 0; }
+
+/* Settings > signature toolbar */
+.settings-search { flex: 0 1 270px; }
+.settings-search.search-bar > img { left: 8px; width: 16px; height: 16px; }
+.settings-search.search-bar > .form-control { padding: 6px 12px 6px 32px; }
+
+/* ==========================================================================
+   SEARCH BAR 03. HEADER TOP SEARCH (mail header + calendar header)
+   ========================================================================== */
+.top-search-container { width: 100%; max-width: 480px; min-width: 480px; position: relative; margin: 0 auto; }
+.top-search { width: 100%; margin: 0 16px; }
+.top-search .btn.show { border-color: transparent; }
+.t-search-group { position: relative; }
+.t-search-group .feather-search { position: absolute; left: 15px; top: 11px; opacity: 0.6; width: 20px; height: 20px; }
+.mobile-search-btn { display: none !important; }
+.Settings-main .mobile-search-btn { display: none !important; }
+
+/* Input */
+.form-group.t-search-group .form-control { padding: 6px 6px 6px 45px; }
+.top-search .form-group.t-search-group .form-control { padding: 6px 6px 6px 33px; color: #212121; }
+.top-search .form-group.t-search-group .form-control::placeholder { font-size: 12px; color: #717d84; font-weight: 400; }
+.top-search:has(.input-icon-add) .t-search-group .form-control { padding: 6px 57px 6px 35px; }
+.top-search:has(.t-filter-btn--with-badge):not(:has(.clearSearchBtn-cm)) .t-search-group .form-control { padding-right: 72px; }
+.top-search:has(.clearSearchBtn-cm):not(:has(.t-filter-btn--with-badge)) .t-search-group .form-control { padding-right: 80px; }
+.top-search:has(.clearSearchBtn-cm):has(.t-filter-btn--with-badge) .t-search-group .form-control { padding-right: 104px; }
+.top-search:has(.btn.btnic.btn-grey.dropdown-toggle.t-filter-btn.show.active) .t-search-group .form-control { border-radius: 5px 5px 0 0; border-bottom-color: #d0d9de; }
+.top-search .input-icon-add { position: relative; min-height: 30px; }
+
+/* Clear button + loader */
+.clearSearchBtn-cm.btn-new { position: absolute; top: 50%; transform: translatey(-50%); right: 30px; min-width: unset; border: 0; display: block; padding: 6px; }
+.t-search-group .btn-loader { position: absolute; right: 55px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; z-index: 2; pointer-events: none; }
+.t-search-group .btn-loader [data-loader="circle-side"] { width: 20px; height: 20px; }
+.t-search-group .btn-loader .search-fade-loader { width: 16px; height: 16px; }
+.t-search-group .search-fade-loader--dropdown { width: 16px; height: 16px; }
+
+/* Results dropdown */
+.t-search-group .t-search-dropdown-menu { width: 100%; transform: translate(0px, 4px) !important; border-radius: 5px; padding: 0; border-color: #bbc0c4; box-shadow: 0px 1px 3px 0px #00000029; max-height: 512px; overflow: auto; border-top: 1px solid #bbc0c4; }
+.t-search-dropdown-menu-home-action { width: 100%; transform: translate(0px, 38px) !important; border-radius: 5px; padding: 0; border-color: #bbc0c4; box-shadow: 0px 1px 3px 0px #00000029; max-height: 512px !important; overflow: hidden !important; }
+.t-search-dropdown-menu-home-action ul { width: 100%; padding: 0; max-height: 472px; overflow: auto; margin: 0; }
+.t-search-group .dropdown-menu.more-list li .dropdown-item { display: flex; flex-direction: column; border-bottom: 1px solid #d0d9de !important; font-size: 15px; line-height: 20px; padding: 8px 16px; cursor: pointer; position: relative; }
+.t-search-group .dropdown-menu.more-list li.no-result .dropdown-item { cursor: default; padding: 8px 15px; }
+.t-search-group .dropdown-menu.more-list li .dropdown-item .feather.menu-item-icon { top: 15px; left: 12px; }
+.t-search-group .right-attachment-time img.me-2 { display: flex; align-items: center; justify-content: end; padding: 8px 0 0 0; margin: 8px 0 0 0; position: absolute; top: 17px; right: 8px; }
+.t-search-group .subject-search { display: flex; justify-content: space-between; }
+.t-search-group .no-result .subject-search { padding: 8px 15px; }
+.t-search-group .subject-search.subject-search--loading { justify-content: center; align-items: center; gap: 8px; }
+.t-search-group .subject-search.subject-search--loading .subject { width: auto; overflow: visible; }
+.t-search-group .subject-search .subject { overflow: hidden; width: 100%; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: #212121; }
+.t-search-group .subject-search .right-attachment-time { display: flex; align-items: center; padding-left: 10px; justify-content: end; }
+.t-search-group .subject-search .right-attachment-time .icon-feather { width: 20px; height: 20px; }
+.t-search-group .subject-search .right-attachment-time .attachment { padding-right: 10px; opacity: 0.7; }
+.t-search-group .subject-search .right-attachment-time .time { color: #717d84; font-size: 12px; font-weight: 400; }
+.t-search-group .to-email { overflow: hidden; width: 100%; text-overflow: ellipsis; white-space: nowrap; color: #212121; font-size: 13px; margin-top: 5px; font-weight: 500; padding-right: 80px; }
+.all-search-result-show { padding: 8px 15px; width: 100%; cursor: pointer !important; line-height: 21px; background-color: #fff; }
+.all-search-result-show img { position: unset; transform: unset; }
+.all-search-result-show .subject { color: #0073b6 !important; font-size: 13px !important; font-weight: 400 !important; }
+.all-search-result-show:hover { background-color: rgba(229, 232, 234, 1); }
+
+/* Filter button + advanced filter panel */
+.top-filter { width: 100%; }
+.top-filter__actions { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: row; align-items: center; gap: 2px; z-index: 2; }
+.top-filter__actions .clearSearchBtn-cm.btn-new { position: static; right: auto; top: auto; transform: none; padding: 4px; }
+.top-filter .t-filter-btn { position: static; border-radius: 50% !important; padding: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px; transform: none; }
+.top-filter .t-filter-btn--with-badge { border-radius: 14px !important; padding: 2px 6px 2px 4px; }
+.top-filter .t-filter-btn svg:hover { stroke: #212121; }
+.top-filter .dropdown-toggle::after { content: none; }
+.filter-applied-badge { position: static; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; line-height: 1; color: #b42318; border: 1px solid #fecdca; flex-shrink: 0; pointer-events: none; animation: filter-applied-badge-blink 1.2s ease-in-out infinite; }
+@keyframes filter-applied-badge-blink {
+  0%, 100% { background-color: #fee4e2; }
+  50% { background-color: #fda29b; }
+}
+.top-filter .dropdown-menu.more-list { transform: translate3d(-6px, 4px, 0px) !important; right: -6px !important; width: 100%; overflow: inherit; max-height: inherit; padding: 0; border: 1px solid #bbc0c4; box-shadow: 0px 1px 3px 0px #00000029; border-radius: 5px; }
+.top-filter .dropdown-menu.more-list.search-create-filter-cmt { transform: translate3d(-6px, 5px, 0px) !important; }
+.top-filter .filter-body { padding: 15px 15px 0 15px; overflow: auto; min-height: 200px; max-height: 360px; }
+.top-filter .filter-footer { display: flex; justify-content: space-between; align-items: center; border-top: 0; padding: 4px 16px 16px 16px; }
+.create-filter-check .label-span { min-width: 145px; }
+.create-filter-check .label-d { width: 50%; }
+.top-search .checkbox-custom label:after { background-image: url(../images/checkbox-check-box-blue.svg) !important; background-size: 10px 10px; }
+.top-search .checkbox-custom input[type="checkbox"]:checked + input[type="hidden"] + label:before, .top-search .checkbox-custom input[type="checkbox"]:checked + label:before, .top-search .checkbox-custom input[type="radio"]:checked + input[type="hidden"] + label:before, .top-search .checkbox-custom input[type="radio"]:checked + label:before { background-image: url(../images/chekbox-fram-icon-blue.svg); }
+.top-search .flatpickr-calendar { position: absolute !important; bottom: 100%; top: auto; z-index: 9999; margin-bottom: 0; }
+
+/* Calendar header */
+.Calendar-main #calendar-main .top-search { margin: 0 0 0 24px; }
+.Calendar-main .t-search-group .dropdown-menu.more-list li .dropdown-item { padding: 8px 12px 8px 42px; }
+.Calendar-main .top-search-calendar-img { position: absolute; left: 4px; top: 0px; }
+
+/* ==========================================================================
+   SEARCH BAR 04. RESPONSIVE
+   ========================================================================== */
+@media screen and (max-width: 1200px) {
+  /* Calendar header: let search shrink so profile icon stays visible */
+  .Calendar-main .top-search-container, .mail-details-header.is-calendar-header .top-search-container { min-width: 0; max-width: 100%; width: 100%; }
+}
+
+@media screen and (max-width: 992px) {
+  /* Admin list toolbar */
+  .admin-search, .admin-search-filter, .admin-page .admin-search-filter { flex: 1 1 220px; width: auto; max-width: none; }
+
+  /* Calendar: header search opens full screen */
+  .Calendar-main .top-search { width: 100%; position: fixed; background: #f5f5f5; left: 0; top: 0; height: 100%; border-bottom: 1px solid #d0d9de; z-index: 9999; margin: 0; opacity: 0; visibility: hidden; }
+  .Calendar-main .top-search .t-search-group .form-control { border-radius: 0 !important; height: 42px !important; box-shadow: none !important; border-width: 0 0 1px 0 !important; }
+  .Calendar-main .t-search-group .t-search-dropdown-menu { max-height: unset !important; height: calc(100dvh - 42px); }
+  .Calendar-main .t-search-group .no-result .subject-search { position: absolute; width: 100%; top: 50%; transform: translate(0, -50%); }
+  .Calendar-main .show-search { opacity: 1; visibility: visible; transform: scale(1) translateY(0); transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s; }
+  .Calendar-main .top-search-container { max-width: unset; }
+  .Calendar-main .top-search-form-control { border-radius: 0 !important; height: 42px !important; box-shadow: none !important; border-width: 0 0 1px 0 !important; }
+  .Calendar-main .t-search-group .t-search-dropdown-menu { border: 0; border-radius: 0; box-shadow: none; transform: translate(0px, 0px) !important; }
+  .Calendar-main .top-filter .dropdown-menu.more-list { border: 0; border-radius: 0; box-shadow: none; transform: translate3d(-6px, 0px, 0px) !important; height: calc(100dvh - 42px); }
+  .Calendar-main .top-filter .dropdown-menu.more-list.search-create-filter-cmt { transform: translate3d(-6px, 0px, 0px) !important; }
+  .Calendar-main .monile-back-btn { display: block; }
+  .Calendar-main .search-icon { display: none; }
+  .Calendar-main .top-filter .filter-footer { position: absolute; bottom: 0px; width: 100%; background-color: #ffff; }
+  .Calendar-main .t-search-dropdown-menu-home-action { max-height: unset !important; height: calc(100dvh - 42px); }
+  .Calendar-main .top-filter .filter-body { height: calc(100dvh - 100px) !important; max-height: none !important; }
+  .Calendar-main .all-search-result-show { position: absolute; width: 100%; bottom: 0; }
+  .Calendar-main .mobile-search-btn { display: flex !important; }
+  .Calendar-main .calendar-mobile-header__top-actions .mobile-search-btn { margin: 0 !important; width: 24px; height: 24px; padding: 0; display: flex !important; align-items: center; justify-content: center; }
+  .top-search-container { min-width: 320px; }
+}
+
+@media screen and (max-width: 768px) {
+  /* Mail: header search opens full screen */
+  .top-search { width: 100%; position: fixed; background: #f5f5f5; left: 0; top: 0; height: 100%; border-bottom: 1px solid #d0d9de; z-index: 25; margin: 0; opacity: 0; visibility: hidden; }
+  .show-search { opacity: 1; visibility: visible; transform: scale(1) translateY(0); transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s; }
+  .top-search-container { max-width: unset; }
+  .top-search-form-control { border-radius: 0 !important; height: 42px !important; box-shadow: none !important; border-width: 0 0 1px 0 !important; }
+  .t-search-group .t-search-dropdown-menu { border: 0; border-radius: 0; box-shadow: none; transform: translate(0px, 0px) !important; }
+  .top-filter .dropdown-menu.more-list { border: 0; border-radius: 0; box-shadow: none; transform: translate3d(-6px, 0px, 0px) !important; height: calc(100dvh - 42px); }
+  .top-filter .dropdown-menu.more-list.search-create-filter-cmt { transform: translate3d(-6px, 0px, 0px) !important; }
+  .monile-back-btn { display: block; }
+  .search-icon { display: none; }
+  .top-filter .filter-footer { position: absolute; bottom: 0px; width: 100%; background-color: #ffff; }
+  .t-search-dropdown-menu-home-action { max-height: unset !important; height: calc(100dvh - 42px); }
+  .top-filter .filter-body { height: calc(100dvh - 100px) !important; max-height: none !important; }
+  .all-search-result-show { position: absolute; width: 100%; bottom: 0; }
+  .mobile-search-btn { display: flex !important; }
+}
+
+/* Admin list toolbar: on a narrow toolbar (phone, or tablet with the sidebar) the search becomes an icon.
+   The "admin-toolbar" container is declared in admin.css. */
+@container admin-toolbar (max-width: 560px) {
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search { position: relative !important; flex: 0 0 30px !important; width: 30px !important; min-width: 30px !important; max-width: none !important; height: 30px; z-index: 20; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search > input { width: 100% !important; padding: 0 !important; color: transparent; cursor: pointer; pointer-events: auto !important; -webkit-user-select: text !important; user-select: text !important; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search > input::placeholder { color: transparent; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search .admin-filter-btn { visibility: hidden; opacity: 0; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:focus-within { position: absolute !important; top: 0; left: 0; right: 0; width: auto !important; background-color: #fff; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:focus-within > input { padding: 4px 34px !important; font-size: 16px /* stops iOS zoom */; color: #212121; cursor: text; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:focus-within > input::placeholder { color: #717d84; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:focus-within .admin-filter-btn { visibility: visible; opacity: 1; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:has(> input:not(:placeholder-shown)) { position: absolute !important; top: 0; left: 0; right: 0; width: auto !important; background-color: #fff; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:has(> input:not(:placeholder-shown)) > input { padding: 4px 34px !important; font-size: 16px /* stops iOS zoom */; color: #212121; cursor: text; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:has(> input:not(:placeholder-shown)) > input::placeholder { color: #717d84; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:has(> input:not(:placeholder-shown)) .admin-filter-btn { visibility: visible; opacity: 1; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:has(.admin-filter-menu.show) { position: absolute !important; top: 0; left: 0; right: 0; width: auto !important; background-color: #fff; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:has(.admin-filter-menu.show) > input { padding: 4px 34px !important; font-size: 16px /* stops iOS zoom */; color: #212121; cursor: text; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:has(.admin-filter-menu.show) > input::placeholder { color: #717d84; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:has(.admin-filter-menu.show) .admin-filter-btn { visibility: visible; opacity: 1; }
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search .admin-filter-menu.dropdown-menu { min-width: 0; width: 100%; }
+  /* Only after focus: a clip animation would block the tap itself. */
+  .admin-page .admin-toolbar .admin-toolbar-start .admin-search:focus-within { animation: admin-search-open 0.28s ease-out; }
+  /* While search is open, hide what sits behind it (buttons are a little taller). */
+  .admin-page .admin-toolbar .admin-toolbar-end, .admin-page .admin-toolbar .admin-tabs { transition: opacity 0.2s ease, visibility 0.2s; }
+  .admin-page .admin-toolbar:has(.admin-search:focus-within) .admin-toolbar-end, .admin-page .admin-toolbar:has(.admin-search:focus-within) .admin-tabs { opacity: 0; visibility: hidden; }
+  .admin-page .admin-toolbar:has(.admin-search > input:not(:placeholder-shown)) .admin-toolbar-end, .admin-page .admin-toolbar:has(.admin-search > input:not(:placeholder-shown)) .admin-tabs { opacity: 0; visibility: hidden; }
+  .admin-page .admin-toolbar:has(.admin-search .admin-filter-menu.show) .admin-toolbar-end, .admin-page .admin-toolbar:has(.admin-search .admin-filter-menu.show) .admin-tabs { opacity: 0; visibility: hidden; }
+}
+@keyframes admin-search-open {
+  from { clip-path: inset(-4px 70% -4px -4px); opacity: 0.4; }
+  to { clip-path: inset(-4px); opacity: 1; }
+}
+/* END:: SEARCH BAR */

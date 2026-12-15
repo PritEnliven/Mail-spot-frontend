@@ -1309,7 +1309,7 @@ const AdminRules = () => {
             <section className="admin-page-panel">
                 <div className="admin-toolbar">
                     <div className="admin-toolbar-start">
-                        <div className="admin-search admin-search-filter" ref={filterRef}>
+                        <div className="search-bar admin-search admin-search-filter" ref={filterRef}>
                             <img src={searchIcon} alt="" />
                             <input
                                 type="search"

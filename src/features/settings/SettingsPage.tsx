@@ -1243,9 +1243,12 @@ function SettingsPage() {
                                 <span className="settings-row-title">Recovery email</span>
                                 <span className="settings-row-desc">Add an email address for account recovery.</span>
                             </div>
-                            <div className="input-control settings-input" data-settings-nav-field>
-                                <Controller
-                                    name="recoveryEmail" control={control}
+                            <div className="input-control settings-input" data-settings-nav-field>                                
+                                 <div className="form-group form-row ">
+                                    <label className="control-label">Event Location</label>
+                                    <div className="input-control">
+                                        <Controller
+                                           name="recoveryEmail" control={control}
                                     render={({ field }) => (
                                         <input
                                             type="text"
@@ -1255,7 +1258,9 @@ function SettingsPage() {
                                             {...field}
                                         />
                                     )}
-                                />
+                                        />
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -1273,7 +1278,7 @@ function SettingsPage() {
                         </div>
                         <div className="settings-row settings-row-block">
                             <div className="settings-signature-toolbar">
-                                <div className="settings-search">
+                                <div className="search-bar settings-search">
                                     <img src={searchIcon} alt="" width={16} height={16} />
                                     <input
                                         type="text"

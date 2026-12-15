@@ -1630,7 +1630,7 @@ const RuleViolationsPage = () => {
                                 </button>
                             ))}
                         </div>
-                        <div className="admin-search admin-search-filter" ref={filterRef}>
+                        <div className="search-bar admin-search admin-search-filter" ref={filterRef}>
                             <img src={searchIcon} alt="" />
                             <input
                                 type="search"

@@ -288,17 +288,17 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
                         const kept = prev.filter((id) => allIds.includes(id))
                         const extra = (options?.ensureSelectedIds || []).filter((id) => allIds.includes(id))
                         next = [...new Set([...kept, ...extra])]
-                    }
+                    }                       
                     if (sameIdSet(prev, next)) return prev
                     selectedCalendarIdsRef.current = next
-                    return next
+                    return next                                 
                 }) 
                 calendarsLoadedRef.current = true
                 setCalendarsLoaded(true)
                 return list
-            }
-
-            return []
+            }                     
+                                   
+            return []              
         } catch (error) {
             if (requestId !== calendarsRequestIdRef.current) return []
             console.error('Failed to fetch calendars:', error)

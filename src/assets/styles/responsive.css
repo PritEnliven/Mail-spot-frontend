@@ -81,7 +81,6 @@
   /* Calendar header: let search shrink so profile icon stays visible */
   .Calendar-main .mail-details-header, .mail-details-header.is-calendar-header { grid-template-columns: auto minmax(0, 1fr) auto !important; }
   .Calendar-main .mail-details-header>.d-flex.align-items-center.justify-content-between.w-100, .mail-details-header.is-calendar-header>.d-flex.align-items-center.justify-content-between.w-100 { min-width: 0; overflow: hidden; }
-  .Calendar-main .top-search-container, .mail-details-header.is-calendar-header .top-search-container { min-width: 0; max-width: 100%; width: 100%; }
   .Calendar-main .mail-details-header>.two-sc-in.justify-content-end, .mail-details-header.is-calendar-header>.two-sc-in.justify-content-end { flex-shrink: 0; min-width: max-content; }
 
   /* ------- Contact page ------- */
@@ -99,25 +98,8 @@
    ========================================================================== */
 @media screen and (max-width: 992px) {
   
-  /* -------------------- Top Search -------------------- */
-  .Calendar-main .top-search { width: 100%; position: fixed; background: #f5f5f5; left: 0; top: 0; height: 100%; border-bottom: 1px solid #d0d9de; z-index: 9999; margin: 0; opacity: 0; visibility: hidden; }
-  .Calendar-main .top-search .t-search-group .form-control { border-radius: 0 !important; height: 42px !important; box-shadow: none !important; border-width: 0 0 1px 0 !important; }
-  .Calendar-main .t-search-group .t-search-dropdown-menu { max-height: unset !important; height: calc(100dvh - 42px); }
-  .Calendar-main .t-search-group .no-result .subject-search { position: absolute; width: 100%; top: 50%; transform: translate(0, -50%); }
-  .Calendar-main .show-search { opacity: 1; visibility: visible; transform: scale(1) translateY(0); transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s; }
-  .Calendar-main .top-search-container { max-width: unset; }
-  .Calendar-main .top-search-form-control { border-radius: 0 !important; height: 42px !important; box-shadow: none !important; border-width: 0 0 1px 0 !important; }
-  .Calendar-main .t-search-group .t-search-dropdown-menu { border: 0; border-radius: 0; box-shadow: none; transform: translate(0px, 0px) !important; }
-  .Calendar-main .top-filter .dropdown-menu.more-list { border: 0; border-radius: 0; box-shadow: none; transform: translate3d(-6px, 0px, 0px) !important; height: calc(100dvh - 42px); }
-  .Calendar-main .top-filter .dropdown-menu.more-list.search-create-filter-cmt { transform: translate3d(-6px, 0px, 0px) !important; }
-  .Calendar-main .monile-back-btn { display: block; }
-  .Calendar-main .search-icon { display: none; }
-  .Calendar-main .top-filter .filter-footer { position: absolute; bottom: 0px; width: 100%; background-color: #ffff; }
-  .Calendar-main .t-search-dropdown-menu-home-action { max-height: unset !important; height: calc(100dvh - 42px); }
-  .Calendar-main .top-filter .filter-body { height: calc(100dvh - 100px) !important; max-height: none !important; }
-  .Calendar-main .all-search-result-show { position: absolute; width: 100%; bottom: 0; }
+  /* Top search: see header-main-style.css */
   .Calendar-main .two-sc-in { max-width: 100%; }
-  .Calendar-main .mobile-search-btn { display: flex !important; }
   /* -------------------- Calendar mobile header (mock layout) -------------------- */
   .Calendar-main .mail-details-header.calendar-mobile-header-wrap { display: block !important; position: relative; padding: 0; background: #fff; overflow: visible; z-index: 5; }
   .Calendar-main .calendar-mobile-header { display: flex; flex-direction: column; width: 100%; }
@@ -127,7 +109,6 @@
   .Calendar-main .calendar-mobile-header__title { justify-content: flex-start; text-align: left; width: fit-content; min-width: 0 !important; flex: 0 0 auto; font-size: 16px; font-weight: 600; margin: 0; cursor: pointer; white-space: nowrap; }
   .Calendar-main .calendar-mobile-header__top-actions { display: flex; align-items: center; gap: 16px; justify-content: flex-end; margin-left: auto; flex-shrink: 0; }
   .Calendar-main .calendar-mobile-header__profile-spacer { width: 40px; height: 40px; flex-shrink: 0; }
-  .Calendar-main .calendar-mobile-header__top-actions .mobile-search-btn { margin: 0 !important; width: 24px; height: 24px; padding: 0; display: flex !important; align-items: center; justify-content: center; }
   .Calendar-main .calendar-mobile-header__controls { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
   .Calendar-main .calendar-mobile-header__controls .fc-today-button { flex-shrink: 0; margin: 0; }
   .Calendar-main .calendar-mobile-header__nav { display: flex; align-items: center; justify-content: flex-start; gap: 4px; flex: 0 0 auto; width: auto; }
@@ -143,7 +124,6 @@
   .Tool-bar-box { padding: 10px; height: 53px; }
   .more-actions-dropdown a { margin: 0; }
   /* .checkbox-group-2 { justify-content: space-between; } */
-  .top-search-container { min-width: 320px; }
   /* -------------------- Left Sidebar -------------------- */
   .single-navbar-collapse-sec { display: none !important; }
   .Tool-bar-box .pagination-cus { display: none; }
@@ -223,27 +203,13 @@
 @media screen and (max-width: 768px) {
   /* -------------------- Compose Attachments -------------------- */
   .compose-mail-attachments .compose-mail-attachments-list li, .compose-email-modal .modal-expand .compose-mail-attachments .compose-mail-attachments-list li { width: 50%; }
-  /* -------------------- Top Search -------------------- */
-  .top-search { width: 100%; position: fixed; background: #f5f5f5; left: 0; top: 0; height: 100%; border-bottom: 1px solid #d0d9de; z-index: 25; margin: 0; opacity: 0; visibility: hidden; }
-  .show-search { opacity: 1; visibility: visible; transform: scale(1) translateY(0); transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s; }
-  .top-search-container { max-width: unset; }
-  .top-search-form-control { border-radius: 0 !important; height: 42px !important; box-shadow: none !important; border-width: 0 0 1px 0 !important; }
-  .t-search-group .t-search-dropdown-menu { border: 0; border-radius: 0; box-shadow: none; transform: translate(0px, 0px) !important; }
-  .top-filter .dropdown-menu.more-list { border: 0; border-radius: 0; box-shadow: none; transform: translate3d(-6px, 0px, 0px) !important; height: calc(100dvh - 42px); }
-  .top-filter .dropdown-menu.more-list.search-create-filter-cmt { transform: translate3d(-6px, 0px, 0px) !important; }
-  .monile-back-btn { display: block; }
-  .search-icon { display: none; }
-  .top-filter .filter-footer { position: absolute; bottom: 0px; width: 100%; background-color: #ffff; }
-  .t-search-dropdown-menu-home-action { max-height: unset !important; height: calc(100dvh - 42px); }
-  .top-filter .filter-body { height: calc(100dvh - 100px) !important; max-height: none !important; }
+  /* Top search: see header-main-style.css */
   /* Email detail + thread: date/time below From/To */
   .mail-message-send--information-details-box-mobile .cc-bcc-to-info { flex-direction: column; align-items: flex-start !important; gap: 12px; }
   .mail-message-send--information-details-box-mobile .cc-bcc-to-info>.info-received-details { width: 100%; text-align: left; order: 2; }
   .thread-mail-date-meta--inline { display: none !important; }
   .thread-mail-date-meta--below { display: block; margin-top: 8px; width: 100%; }
-  .all-search-result-show { position: absolute; width: 100%; bottom: 0; }
   .two-sc-in { max-width: 100%; }
-  .mobile-search-btn { display: flex !important; }
   .thread-email .shot-message-info-thread { white-space: normal; }
   /* Calendar Search Results */
   .Calendar-main .search-results-event-active { flex-direction: column; align-items: flex-start !important; gap: 4px; }

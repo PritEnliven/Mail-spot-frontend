@@ -8,25 +8,6 @@
 
 
 /* ==========================================================================
-   2. Shared header (Edit Rule modal)
-   ========================================================================== */
-
-.single-header {
-    position: relative;
-    padding: 16px 16px 15px 16px;
-    border-bottom: 1px dashed #d0d9de;
-}
-
-.single-header .box-title {
-    line-height: 20px;
-}
-
-.single-header.blue-line-aft::after {
-    height: calc(100% - 19px);
-}
-
-
-/* ==========================================================================
    3. Shared tables (Contacts, Shortcut keys) + Default badge
    ========================================================================== */
 
@@ -240,42 +221,204 @@ span.shortcut-name-text {
     border-bottom: 0;
 }
 
-.setting-quill .ck.ck-editor__top .ck-sticky-panel .ck-sticky-panel__content{
-  padding:4px;
-  background: #212121;
-  border-radius: 0 !important;
-  margin: -2px 0 0 0;
-  width: 100%;
-}
-.setting-quill .ck.ck-icon.ck-icon_inherit-color :not([fill]){
-  fill: #fff;
-}
-.setting-quill .ck.ck-dropdown.ck-color-ui-dropdown button.ck-dropdown__button::before, .setting-quill .ck.ck-dropdown.ck-color-ui-dropdown button.ck-dropdown__button:focus::before, .setting-quill .ck.ck-dropdown.ck-color-ui-dropdown.ck-open button.ck-dropdown__button::before, .setting-quill .ck.ck-dropdown.ck-color-ui-dropdown.ck-button_active button.ck-dropdown__button::before{
-    background-color: var(--ck-color-font-color-marker) ;
-    filter: none !important;
-    opacity: 1 !important;
-    border: 2px solid #fff !important;
-}
+/* ---------- Signature editor toolbar ----------
+   Same white "Formatting options" bar as compose (see header-main-style.css
+   sections 25 / 26 / B8), docked on top of the editor:
+   | Font ▾ | AA ▾ | ● ▾ | B I U S | Align ▾ List ▾ | Quote | Table | Link | </> ▾ | — |  ...  | Undo Redo |
+   Bar: 30px, padding 0 5px, 4px gaps, 1 x 16 #D0D9DE separators (also at both ends),
+   20 x 20 stroke icons #212121, active = rgba(0,0,0,.06) + #0073B6 icon. */
 
-.setting-quill .ck.ck-button.ck-on.ck-button_with-text.ck-dropdown__button, .setting-quill .ck.ck-dropdown.ck-heading-dropdown button.ck.ck-button.ck-on.ck-button_with-text.ck-dropdown__button, .setting-quill .ck-on.ck-dropdown__button {
+.setting-quill .ck.ck-editor__top .ck-sticky-panel .ck-sticky-panel__content {
+    width: 100%;
+    margin: 0;
+    padding: 0 5px !important;
     background: #fff !important;
+    border: 0 !important;
+    border-bottom: 1px solid #d0d9de !important;
+    border-radius: 0 !important;
 }
 
-.setting-quill .ck.ck-button:not(.ck-disabled):hover, .setting-quill a.ck.ck-button:not(.ck-disabled):hover{
-  background: #fff;
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar {
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
 }
 
-.setting-quill .ck.ck-dropdown .ck-dropdown__panel.ck-dropdown__panel_ne, .setting-quill .ck.ck-dropdown .ck-dropdown__panel.ck-dropdown__panel_se{
-    left: 0;
-    right: unset;
-}
-.setting-quill .ck.ck-toolbar > .ck-toolbar__items {
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items {
+    display: flex !important;
     flex-wrap: wrap !important;
-    gap: 12px;
+    align-items: center;
+    gap: 4px !important;
+    width: 100%;
+    min-height: 30px;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
-.setting-quill .ck.ck-dropdown .ck-dropdown__panel{
-    max-width: 295px !important;
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > * {
+    margin: 0 !important;
+}
+
+/* Separators (+ one at each end) */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-toolbar__separator,
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items::before,
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items::after {
+    content: "";
+    display: block !important;
+    flex: 0 0 1px;
+    width: 1px !important;
+    height: 16px;
+    margin: 0 !important;
+    align-self: center;
+    background: #d0d9de;
+    border-radius: 0.5px;
+}
+
+/* Undo / Redo at the far right */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-toolbar__separator:has(+ .ck-button[data-cke-tooltip-text^="Undo"]) {
+    margin-left: auto !important;
+}
+
+/* Buttons: 20px tall icon boxes */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-button,
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button {
+    display: flex;
+    align-items: center;
+    min-width: 20px;
+    min-height: 20px;
+    height: 20px;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+}
+
+/* Dropdowns: 20 icon + 3 gap + 8 chevron + 3 = 34px */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button {
+    gap: 3px;
+    padding: 0 3px 0 0 !important;
+}
+
+/* Font family: 7 | label | 12 | chevron | 5 */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown.ck-font-family-dropdown > .ck-dropdown__button {
+    gap: 12px;
+    padding: 0 5px 0 7px !important;
+}
+
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown.ck-font-family-dropdown > .ck-dropdown__button .ck-button__label {
+    display: block;
+    width: auto !important;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0;
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px !important;
+    font-weight: 400;
+    line-height: 16px;
+    color: #212121 !important;
+}
+
+/* Text color: 2 | 16 circle | 3 | 8 chevron | 3 */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__button {
+    width: auto;
+    padding: 2px 3px 2px 2px !important;
+}
+
+/* Insert table: plain icon (no chevron) */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button[data-cke-tooltip-text^="Insert table"] {
+    padding: 0 !important;
+}
+
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button[data-cke-tooltip-text^="Insert table"] > .ck-dropdown__arrow {
+    display: none !important;
+}
+
+/* Icons: 20 x 20, #212121 (stroke icons follow `color`) */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-button > .ck-icon,
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button > .ck-icon.ck-button__icon {
+    flex: 0 0 20px;
+    width: 20px !important;
+    height: 20px !important;
+    margin: 0 !important;
+    color: #212121 !important;
+}
+
+/* Design chevron (stroke, 8 x 8 box) */
+.setting-quill [dir] .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button > .ck-dropdown__arrow {
+    position: static !important;
+    flex: 0 0 8px;
+    width: 8px !important;
+    height: 8px !important;
+    margin: 0 !important;
+    transform: none !important;
+    color: #717d84 !important;
+}
+
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button > .ck-dropdown__arrow * {
+    fill: none !important;
+    stroke: #717d84 !important;
+}
+
+/* Hover */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-button:not(.ck-disabled):hover,
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button:not(.ck-disabled):hover {
+    background: rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Active (bold on, menu open ...): grey bg + blue icon */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-button.ck-on,
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button.ck-on {
+    background: rgba(0, 0, 0, 0.06) !important;
+}
+
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-button.ck-on > .ck-icon,
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button.ck-on > .ck-icon.ck-button__icon {
+    color: #0073b6 !important;
+}
+
+/* Disabled */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items .ck-button.ck-disabled > .ck-icon {
+    opacity: 0.4;
+}
+
+/* Panels open downward, 4px below the button */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__panel {
+    top: calc(100% + 4px) !important;
+    bottom: auto !important;
+    left: 0 !important;
+    right: auto !important;
+    transform: none !important;
+    z-index: 30 !important;
+}
+
+/* Align / List / Code menus start 3px left of the button (icons line up) */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel {
+    left: -3px !important;
+}
+
+/* Text / Background color panel (#FAFAFA, two 6 x 2 grids), 8px below */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__panel {
+    top: calc(100% + 8px) !important;
+    width: max-content !important;
+    max-width: none !important;
+    padding: 8px !important;
+    overflow: visible !important;
+    background: #fafafa !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.16) !important;
+}
+
+/* Table picker: flat popup like compose */
+.setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown:has(.ck-insert-table-dropdown__grid) > .ck-dropdown__panel {
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.16) !important;
 }
 /* ==========================================================================
    6. Filter Blocked Box (rule / filter match info card)
@@ -1316,9 +1459,7 @@ span.shortcut-name-text {
     pointer-events: none;
 }
 
-.Settings-main .mobile-search-btn {
-    display: none !important;
-}
+/* .Settings-main .mobile-search-btn: see header-main-style.css */
 
 .settings-v2 {
     width: 100%;
@@ -1398,7 +1539,7 @@ span.shortcut-name-text {
     right: 16px;
     bottom: -1px;
     left: 16px;
-    height: 3px;
+    height: 2px;
     background: #0097ef;
 }
 
@@ -1555,15 +1696,8 @@ span.shortcut-name-text {
     width: 348px;
 }
 
-.settings-input .form-control,
-.settings-search .form-control,
-.settings-add-btn {
-    height: 30px;
-    font-size: 13px;
-    color: #212121;
-    border: 1px solid #bbc0c4;
-    border-radius: 5px;
-    
+.settings-input .form-control{
+    height: 30px;    
 }
 
 /* ---------- 9.7 Signature toolbar ---------- */
@@ -1575,23 +1709,7 @@ span.shortcut-name-text {
     margin-bottom: 16px;
 }
 
-.settings-search {
-    position: relative;
-    flex: 0 1 270px;
-}
 
-.settings-search img {
-    position: absolute;
-    top: 50%;
-    left: 8px;
-    transform: translateY(-50%);
-    pointer-events: none;
-}
-
-.settings-search .form-control {
-    width: 100%;
-    padding-left: 32px;
-}
 
 .settings-add-btn {
     display: inline-flex;

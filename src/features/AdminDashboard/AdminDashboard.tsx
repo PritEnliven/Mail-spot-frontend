@@ -394,7 +394,7 @@ const AdminDashboard = () => {
             <section className="admin-page-panel">
                 <div className="admin-toolbar">
                     <div className="admin-toolbar-start">
-                        <div className="admin-search">
+                        <div className="search-bar admin-search">
                             <img src={searchIcon} alt="" />
                             <input
                                 type="search"

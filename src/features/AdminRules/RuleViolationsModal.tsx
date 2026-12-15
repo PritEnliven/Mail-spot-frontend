@@ -120,7 +120,7 @@ const RuleViolationsModal = ({ ruleId, ruleName, onClose }: RuleViolationsModalP
                                 </button>
                             </div>
                             <div className="modal-body">
-                                <div className="admin-outside-mail__email-search admin-rule-violations-modal__search">
+                                <div className="search-bar admin-outside-mail__email-search admin-rule-violations-modal__search">
                                     <img src={searchIcon} alt="" />
                                     <input
                                         type="search"

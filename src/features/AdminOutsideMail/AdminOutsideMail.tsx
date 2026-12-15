@@ -2319,7 +2319,7 @@ const AdminOutsideMail = ({ variant = 'outside' }: { variant?: MailVariant }) =>
                                 </button>
                             ))}
                         </div>
-                        <div className="admin-search admin-search-filter" ref={mailFilterRef}>
+                        <div className="search-bar admin-search admin-search-filter" ref={mailFilterRef}>
                             <img src={searchIcon} alt="" />
                             <input
                                 type="search"
