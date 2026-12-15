@@ -283,7 +283,8 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
                     let next: string[]
                     if (options?.resetSelection || prev.length === 0) {
                         next = allIds
-                    } else {
+                    } 
+                    else {     
                         const kept = prev.filter((id) => allIds.includes(id))
                         const extra = (options?.ensureSelectedIds || []).filter((id) => allIds.includes(id))
                         next = [...new Set([...kept, ...extra])]
@@ -291,7 +292,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
                     if (sameIdSet(prev, next)) return prev
                     selectedCalendarIdsRef.current = next
                     return next
-                })
+                }) 
                 calendarsLoadedRef.current = true
                 setCalendarsLoaded(true)
                 return list

@@ -1502,7 +1502,7 @@ const displayDate = (value: string | null): string => {
 const rangeLabel = (page: number, limit: number, total: number): string => {
     const start = total === 0 ? 0 : (page - 1) * limit + 1;
     const end = Math.min(page * limit, total);
-    return `${start}–${end} of ${total}`;
+    return `Showing ${start} to ${end} of ${total} entries`;
 };
 
 const getVisiblePages = (current: number, totalPages: number): Array<number | 'ellipsis'> => {
@@ -1555,20 +1555,39 @@ type FilterChipGroup = {
     chips: FilterChip[];
 };
 
+const emailDomain = (address: string | undefined | null): string =>
+    (address || '').split('@')[1]?.trim().toLowerCase() || '';
+
+/**
+ * Whether an address is outside the organization: its domain differs from the member's
+ * on that row, or (when the member side is unknown) it is one of the email's outside domains.
+ */
+const isOutsideAddress = (address: string, memberDomain: string, outsideDomains: string[]): boolean => {
+    const domain = emailDomain(address);
+    if (!domain) return false;
+    if (memberDomain) return domain !== memberDomain;
+    return outsideDomains.some((item) => {
+        const outside = item.trim().toLowerCase();
+        return !!outside && (domain === outside || domain.endsWith(`.${outside}`));
+    });
+};
+
 const PartyCell = ({
     party,
     badge,
     extraRecipients = [],
+    outside = false,
 }: {
     party: OutsideMailParty;
     badge?: 'sent' | 'received' | '';
     extraRecipients?: OutsideMailParty[];
+    outside?: boolean;
 }) => {
     const name = partyDisplayName(party);
     const initial = (name || party.email || '?').charAt(0).toUpperCase();
     return (
         <div className="admin-party">
-            <span className="mail-profile-label admin-party-avatar">{initial}</span>
+            <span className={`mail-profile-label admin-party-avatar${outside ? ' is-outside' : ''}`}>{initial}</span>
             <span className="admin-party-text">
                 <span className="admin-party-name-row">
                     <span className="admin-party-name" >{name}</span>
@@ -1943,6 +1962,7 @@ const AdminOutsideMail = ({ variant = 'outside' }: { variant?: MailVariant }) =>
     const canGoToPage = Number.isInteger(goToPageNum)
         && goToPageNum >= 1
         && goToPageNum <= mailTotalPages
+        && goToPageNum !== mailPage
         && mailTotal > 0
         && !emailsLoading;
 
@@ -2508,6 +2528,13 @@ const AdminOutsideMail = ({ variant = 'outside' }: { variant?: MailVariant }) =>
                                     const rowNumber = (mailPage - 1) * pageSizeNum + index + 1;
                                     const isExpanded = expandedId === email.id;
                                     const directionBadge = email.direction || email.type;
+                                    const rowDirection = direction === 'all' ? directionBadge : direction;
+                                    const memberDomain = emailDomain(
+                                        rowDirection === 'sent' ? from.email : rowDirection === 'received' ? to.email : '',
+                                    );
+                                    const outsideList = email.outsideDomains.length
+                                        ? email.outsideDomains
+                                        : email.outsideDomain.split(',');
 
                                     const summaryRow = (
                                         <tr
@@ -2519,6 +2546,7 @@ const AdminOutsideMail = ({ variant = 'outside' }: { variant?: MailVariant }) =>
                                             <td className="admin-table-party">
                                                 <PartyCell
                                                     party={from}
+                                                    outside={isOutsideAddress(from.email, memberDomain, outsideList)}
                                                     badge={
                                                         direction === 'sent'
                                                         || (direction === 'all' && directionBadge === 'sent')
@@ -2530,6 +2558,7 @@ const AdminOutsideMail = ({ variant = 'outside' }: { variant?: MailVariant }) =>
                                             <td className="admin-table-party">
                                                 <PartyCell
                                                     party={to}
+                                                    outside={isOutsideAddress(to.email, memberDomain, outsideList)}
                                                     badge={
                                                         direction === 'received'
                                                         || (direction === 'all' && directionBadge === 'received')
@@ -2658,12 +2687,23 @@ const AdminOutsideMail = ({ variant = 'outside' }: { variant?: MailVariant }) =>
                     </div>
                     <div className="admin-pagination-goto">
                         <input
-                            type="number"
+                            // text (not number) so the caret can be placed with setSelectionRange
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
                             className="admin-pagination-goto-input"
                             placeholder={String(mailPage)}
-                            min={1}
-                            max={mailTotalPages}
                             value={goToPage}
+                            onFocus={(e) => {
+                                // Fill the current page in as the value and put the caret after it.
+                                const input = e.currentTarget;
+                                const next = goToPage || String(mailPage);
+                                if (!goToPage) setGoToPage(next);
+                                requestAnimationFrame(() => input.setSelectionRange(next.length, next.length));
+                            }}
+                            onBlur={() => {
+                                if (goToPage === String(mailPage)) setGoToPage('');
+                            }}
                             onChange={(e) => setGoToPage(e.target.value.replace(/\D/g, ''))}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter') {

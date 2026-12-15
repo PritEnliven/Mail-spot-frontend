@@ -24,10 +24,10 @@ const ActionsCell = ({
     showDelete = true,
 }: ActionsCellProps) => {
     return (
-        <div className="d-flex align-items-center">
+        <>
             <a
                 href="#"
-                className="hover-link d-flex align-items-center me-2"
+                className="hover-link d-flex align-items-center"
                 onClick={(e) => {
                     e.preventDefault();
                     onClickEditUser(id);
@@ -48,7 +48,7 @@ const ActionsCell = ({
             {showDelete && (
             <a
                 href="#"
-                className="hover-link d-flex align-items-center me-2"
+                className="hover-link d-flex align-items-center"
                 onClick={(e) => {
                     e.preventDefault();
                     onClickDeleteUser(id);
@@ -69,7 +69,7 @@ const ActionsCell = ({
 
             <a
                 href="#"
-                className="hover-link d-flex align-items-center me-2"
+                className="hover-link d-flex align-items-center"
                 onClick={(e) => {
                     e.preventDefault();
                     onClickLoginAsUser(id);
@@ -86,7 +86,7 @@ const ActionsCell = ({
                     tooltip="Login as user"
                 />
             </a>
-        </div>
+        </>
     );
 };
 

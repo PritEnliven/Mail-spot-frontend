@@ -21,7 +21,7 @@ export interface AdminPaginationProps {
 const rangeLabel = (page: number, limit: number, total: number): string => {
     const start = total === 0 ? 0 : (page - 1) * limit + 1;
     const end = Math.min(page * limit, total);
-    return `${start}–${end} of ${total}`;
+    return `Showing ${start} to ${end} of ${total} entries`;
 };
 
 const getVisiblePages = (current: number, totalPages: number): Array<number | 'ellipsis'> => {
@@ -38,7 +38,7 @@ const AdminPagination = ({ page, limit, total, totalPages, loading, onPage, aria
     const [goToPage, setGoToPage] = useState('');
     const visiblePages = useMemo(() => getVisiblePages(page, totalPages), [page, totalPages]);
     const goToPageNum = parseInt(goToPage, 10);
-    const canGoToPage = Number.isInteger(goToPageNum) && goToPageNum >= 1 && goToPageNum <= totalPages && total > 0 && !loading;
+    const canGoToPage = Number.isInteger(goToPageNum) && goToPageNum >= 1 && goToPageNum <= totalPages && goToPageNum !== page && total > 0 && !loading;
     const handleGoToPage = () => {
         if (!canGoToPage) return;
         onPage(goToPageNum);
@@ -107,12 +107,25 @@ const AdminPagination = ({ page, limit, total, totalPages, loading, onPage, aria
             </div>
             <div className="admin-pagination-goto">
                 <input
-                    type="number"
+                    // text (not number) so the caret can be placed with setSelectionRange
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     className="admin-pagination-goto-input"
                     placeholder={String(page)}
-                    min={1}
-                    max={totalPages}
                     value={goToPage}
+                    onFocus={(event) => {
+                        // The page number is only a placeholder, so the caret would sit
+                        // before it. Fill it in as the value and put the caret after it.
+                        const input = event.currentTarget;
+                        const next = goToPage || String(page);
+                        if (!goToPage) setGoToPage(next);
+                        requestAnimationFrame(() => input.setSelectionRange(next.length, next.length));
+                    }}
+                    onBlur={() => {
+                        // Back to the placeholder if the user left the current page untouched.
+                        if (goToPage === String(page)) setGoToPage('');
+                    }}
                     onChange={(event) => setGoToPage(event.target.value.replace(/\D/g, ''))}
                     onKeyDown={(event) => {
                         if (event.key === 'Enter') {

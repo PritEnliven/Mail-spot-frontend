@@ -812,8 +812,7 @@ import {
     type RuleSortBy,
     type RuleSortOrder,
 } from '@services/adminService/adminRuleService';
-import SimpleBar from 'simplebar-react';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import SimpleBar from 'simplebar-react';import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { clearRuleMembersCache, RuleIntentCell, RuleMembersCell, RuleNameCell } from './RuleCells';
 import RuleFormModal from './RuleFormModal';
@@ -1270,7 +1269,7 @@ const AdminRules = () => {
                 <td><RuleMembersCell rule={rule} /></td>
                 <td>{renderActor(rule.createdBy, rule.createdAt)}</td>
                 <td>{renderActor(rule.updatedBy, rule.updatedAt)}</td>
-                <td>
+                <td className="admin-rule-note-wrapper">
                     <span className="admin-rule-note" title={rule.note}>{rule.note || '–'}</span>
                 </td>
                 <td className="admin-rule-actions-cell">
@@ -1522,8 +1521,8 @@ const AdminRules = () => {
                         </colgroup>
                         <thead>
                             <tr>
-                                <th><span className="admin-table-head-label">No.</span></th>
-                                <th><span className="admin-table-head-label">Rule name</span></th>
+                                <th ><span className="admin-table-head-label">No.</span></th>
+                                <th style={{ minWidth: "150px" }}><span className="admin-table-head-label">Rule name</span></th>
                                 <th>
                                     <span className="admin-table-head-label">
                                         Rule <span className="table-th-text-separation-cross">|</span> Detected intent
@@ -1533,7 +1532,7 @@ const AdminRules = () => {
                                 <th><span className="admin-table-head-label">Created by</span></th>
                                 <th><span className="admin-table-head-label">Updated by</span></th>
                                 <th><span className="admin-table-head-label">Note</span></th>
-                                <th><span className="admin-table-head-label"> </span></th>
+                                <th style={{ minWidth: "70px" }}><span className="admin-table-head-label"> </span></th>
                             </tr>
                         </thead>
                         <tbody>{renderBody()}</tbody>

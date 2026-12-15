@@ -2427,7 +2427,7 @@ input::-webkit-search-cancel-button {
 }
 
 .modal-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: #212121;
 }
@@ -4431,6 +4431,7 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
 
 .btn-new:has(img) {
   padding: 5px 10px;
+  gap: 8px;
 }
 
 .btn-new-bg {

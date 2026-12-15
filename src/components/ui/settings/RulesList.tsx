@@ -136,14 +136,24 @@ const formatAction = (action: Action): string => {
             return `Move to ${folder ? formatFolderName(folder) : 'folder'}`;
         }
         case 'label':
-            return `Add label: ${value || ''}`;
+            return `Apply label : ${value || ''}`;
         case 'forwardTo':
         case 'forwardIt':
         case 'forward':
-            return `Forward to ${Array.isArray(value) ? value.join(', ') : (value || 'email')}`;
+            return `Forward to : ${Array.isArray(value) ? value.join(', ') : (value || 'email')}`;
         default:
             return type;
     }
+};
+
+// Operators that read naturally without words ("From  a@x.com") — others are spelled out.
+const implicitOperators = new Set(['equals', 'in']);
+
+const conditionChips = (condition: Condition): string[] => {
+    const { field, value } = condition;
+    if (value === null || value === undefined || value === '') return [];
+    if (Array.isArray(value)) return value.map(String).filter(Boolean);
+    return [formatConditionValue(field, value)];
 };
 
 const RulesList: React.FC<RulesListProps> = ({ rules = [], onEdit, onDelete }) => {
@@ -154,33 +164,50 @@ const RulesList: React.FC<RulesListProps> = ({ rules = [], onEdit, onDelete }) =
     }
 
     return (
-        <div id="rulesList">
-            <div className="form-group form-row">
-                <label className="control-label">The following rules are applied to all incoming mail:</label>
-            </div>
-
+        <div id="rulesList" className="settings-rule-list">
             {rules.map((rule) => {
-                const conditionText = rule.conditions?.length
-                    ? rule.conditions.map(c => formatCondition(c)).join(` ${rule.logic} `)
-                    : 'No conditions';
-
-                const actionsText = rule.actions?.length
-                    ? rule.actions.map(a => formatAction(a)).join(', ')
-                    : 'No actions';
+                const conditions = rule.conditions ?? [];
+                const actions = (rule.actions ?? []).map(formatAction).filter(Boolean);
 
                 return (
-                    <div key={rule._id} className="single-filter-blocked-box">
-                        <div className="d-flex align-items-center justify-content-between w-100">
-                            <div className="d-block">
-                                <p className="m-0">
-                                    <span className="fs-12-commom me-1">Matches:</span>
-                                    <span className="fs-12-commom"><strong>{conditionText}</strong></span>
-                                </p>
-                                <span className="fs-12-commom">Do this: {actionsText}</span>
+                    <div key={rule._id} className="settings-rule-card">
+                        <div className="settings-rule-body">
+                            <div className="settings-rule-label">Matches:</div>
+                            {conditions.length === 0 ? (
+                                <div className="settings-rule-line">
+                                    <span className="settings-rule-chip">No conditions</span>
+                                </div>
+                            ) : conditions.map((condition, i) => {
+                                const isRange = isRangeValue(condition.value);
+                                const operator = isRange || implicitOperators.has(condition.operator)
+                                    ? ''
+                                    : operatorMap[condition.operator] || condition.operator;
+                                return (
+                                    <div key={i} className="settings-rule-line">
+                                        {i > 0 && <span className="settings-rule-logic">{rule.logic ?? 'AND'}</span>}
+                                        <span className="settings-rule-field">
+                                            {fieldMap[condition.field] || condition.field}
+                                            {operator && <span className="settings-rule-operator"> {operator}</span>}
+                                        </span>
+                                        {conditionChips(condition).map((chip, ci) => (
+                                            <span key={ci} className="settings-rule-chip">{chip}</span>
+                                        ))}
+                                    </div>
+                                );
+                            })}
+
+                            <div className="settings-rule-label mt-2">Do this:</div>
+                            <div className="settings-rule-line">
+                                {actions.length === 0
+                                    ? <span className="settings-rule-chip">No actions</span>
+                                    : actions.map((text, ai) => (
+                                        <span key={ai} className="settings-rule-chip">{text}</span>
+                                    ))}
                             </div>
-                            <div className="d-flex align-items-center justify-content-end">
+                        </div>
+                        <div className="settings-row-actions align-self-start">
                                 <a
-                                    className="hover-link d-flex align-items-center me-2"
+                                    className="hover-link d-flex align-items-center"
                                     onClick={() => onEdit?.(rule)}
                                 >
                                     <InteractiveIcon
@@ -209,7 +236,6 @@ const RulesList: React.FC<RulesListProps> = ({ rules = [], onEdit, onDelete }) =
                                         tooltip="Delete"
                                     />
                                 </a>
-                            </div>
                         </div>
                     </div>
                 );

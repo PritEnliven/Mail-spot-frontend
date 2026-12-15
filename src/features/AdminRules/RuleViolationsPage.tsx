@@ -892,6 +892,7 @@
 import RecipientsTooltip from '@components/layout/RecipientsTooltip';
 import Select2Wrapper, { type SingleOption } from '@components/ui/form/Select2Wrapper';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
+import SearchFadeLoader from '@components/ui/SearchFadeLoader';
 import { showError } from '@components/ui/toast/toastNotification';
 import { useFlatpickrMonthDropdown } from '@components/ui/useFlatpickrMonthDropdown';
 import { ExpandedPanel } from '@features/AdminOutsideMail/AdminOutsideMail';
@@ -1026,6 +1027,9 @@ const toPreview = (email: RuleViolation): OutsideMailPreview => {
     };
 };
 
+const emailDomain = (address: string | undefined | null): string =>
+    (address || '').split('@')[1]?.trim().toLowerCase() || '';
+
 /** Same cell as the External emails table: avatar, name, email, optional badge and "+N". */
 const PartyCell = ({
     name,
@@ -1042,9 +1046,13 @@ const PartyCell = ({
 }) => {
     const displayName = name || address.split('@')[0] || address || '–';
     const initial = (displayName || address || '?').charAt(0).toUpperCase();
+    // Outside the organization: a domain other than the member's on this row.
+    const domain = emailDomain(address);
+    const memberDomain = emailDomain(email.member?.email);
+    const outside = !!domain && !!memberDomain && domain !== memberDomain;
     return (
         <div className="admin-party">
-            <span className="mail-profile-label admin-party-avatar">{initial}</span>
+            <span className={`mail-profile-label admin-party-avatar${outside ? ' is-outside' : ''}`}>{initial}</span>
             <span className="admin-party-text">
                 <span className="admin-party-name-row">
                     <span className="admin-party-name" title={displayName}>{displayName}</span>
@@ -1315,7 +1323,15 @@ const RuleViolationsPage = () => {
             setTotalPages(result.totalPages);
             setTotalViolations(result.totalViolations);
             setLoading(false);
-            if (page > result.totalPages && result.total > 0) updateParams({ page: result.totalPages });
+            if (page > result.totalPages && result.total > 0) {
+                updateParams({ page: result.totalPages });
+                return;
+            }
+            // Fetch every remaining email page of each group, so the whole list
+            // shows without a "Load more" button.
+            result.groups
+                .filter((group) => group.page < group.totalPages)
+                .forEach((group) => loadRemaining(group.rule.id, group.page, () => cancelled));
         };
         load();
         return () => {
@@ -1328,29 +1344,35 @@ const RuleViolationsPage = () => {
     const patchGroup = (ruleId: string, patch: (group: GroupState) => GroupState) =>
         setGroups((current) => current.map((group) => (group.rule.id === ruleId ? patch(group) : group)));
 
-    const loadMore = async (group: GroupState) => {
-        if (group.loadingMore) return;
-        const nextPage = group.page + 1;
-        patchGroup(group.rule.id, (g) => ({ ...g, loadingMore: true }));
-        const response = await adminGetRuleViolations(group.rule.id, { ...filters, page: nextPage, limit: EMAIL_LIMIT });
-        if (!isSuccess(response)) {
-            showError(apiErrorMessage(response, 'More emails could not be loaded.'));
-            patchGroup(group.rule.id, (g) => ({ ...g, loadingMore: false }));
-            return;
+    /** Fetch the group's email pages after `fromPage` one by one, appending each as it lands. */
+    async function loadRemaining(ruleId: string, fromPage: number, isCancelled: () => boolean) {
+        patchGroup(ruleId, (g) => ({ ...g, loadingMore: true }));
+        let nextPage = fromPage + 1;
+        let lastPage = Infinity;
+        while (nextPage <= lastPage) {
+            const response = await adminGetRuleViolations(ruleId, { ...filters, page: nextPage, limit: EMAIL_LIMIT });
+            if (isCancelled()) return;
+            if (!isSuccess(response)) {
+                showError(apiErrorMessage(response, 'More emails could not be loaded.'));
+                break;
+            }
+            const result = readViolationPage(response);
+            patchGroup(ruleId, (g) => {
+                const seen = new Set(g.emails.map((email) => email.id));
+                return {
+                    ...g,
+                    emails: [...g.emails, ...result.emails.filter((email) => !seen.has(email.id))],
+                    page: result.page,
+                    total: result.total,
+                    totalPages: result.totalPages,
+                };
+            });
+            if (!result.emails.length) break;
+            lastPage = result.totalPages;
+            nextPage = result.page + 1;
         }
-        const result = readViolationPage(response);
-        patchGroup(group.rule.id, (g) => {
-            const seen = new Set(g.emails.map((email) => email.id));
-            return {
-                ...g,
-                emails: [...g.emails, ...result.emails.filter((email) => !seen.has(email.id))],
-                page: result.page,
-                total: result.total,
-                totalPages: result.totalPages,
-                loadingMore: false,
-            };
-        });
-    };
+        patchGroup(ruleId, (g) => ({ ...g, loadingMore: false }));
+    }
 
     const loadDetail = async (ruleId: string, email: RuleViolation) => {
         if (email.detailLoaded) return;
@@ -1555,18 +1577,9 @@ const RuleViolationsPage = () => {
                                 {group.emails.map((email) => renderEmailRow(group, email))}
                             </tbody>
                         </table>
-                        {group.page < group.totalPages && (
-                            <div className="admin-rule-violation-more">
-                                <button
-                                    type="button"
-                                    className="btn-new"
-                                    disabled={group.loadingMore}
-                                    onClick={() => loadMore(group)}
-                                >
-                                    {group.loadingMore
-                                        ? 'Loading…'
-                                        : `Load more (${Math.max(0, group.total - group.emails.length)} more)`}
-                                </button>
+                        {group.loadingMore && (
+                            <div className="d-flex align-items-center justify-content-center py-2">
+                                <SearchFadeLoader className="search-fade-loader--sm" label="Loading" />
                             </div>
                         )}
                     </>

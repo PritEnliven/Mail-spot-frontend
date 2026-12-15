@@ -1,38 +1,4 @@
 /* ==========================================================================
-   Settings & Contacts Styles (cleaned)
-   --------------------------------------------------------------------------
-   Sections:
-    1.  Global
-    2.  Settings Page – Header & Layout
-    3.  Signature Table (+ shared table styles used by Contacts)
-    4.  Toggle Switch
-    5.  Shortcut Key Editor
-    6.  Signature Editor (CKEditor / Quill inside Settings)
-        6.1  Editor frame
-        6.2  Dark toolbar bar
-        6.3  Icon colors & hover / active chips
-        6.4  Overflow & stacking
-        6.5  Dropdown panels
-        6.6  Alignment / table panels & hidden items
-    7.  Filter Blocked Box
-    8.  Edit Rule Modal
-    9.  Contacts
-        9.1  Page layout
-        9.2  Table
-        9.3  Pagination
-        9.4  Toolbar (tabs, filters, buttons)
-        9.5  Mobile list
-        9.6  Add / edit form modal
-        9.7  Multi-value, note cell & hover popup
-
-   Notes
-   - Rule ORDER is intentional (equal-specificity rules rely on it).
-   - Palette: #212121 (text/dark), #717d84 (muted), #bbc0c4 / #d0d9de (borders),
-              #e5e8ea / #f5f5f5 (fills), #0097ef (primary), #51b848 (success)
-   ========================================================================== */
-
-
-/* ==========================================================================
    1. Global
    ========================================================================== */
 
@@ -42,14 +8,8 @@
 
 
 /* ==========================================================================
-   2. Settings Page – Header & Layout
+   2. Shared header (Edit Rule modal)
    ========================================================================== */
-
-.setting-main-section-left .box-title {
-    font-size: 16px;
-    font-weight: 500;
-    color: #212121;
-}
 
 .single-header {
     position: relative;
@@ -65,54 +25,9 @@
     height: calc(100% - 19px);
 }
 
-.setting-features {
-    padding: 20px 16px;
-    border-bottom: 1px solid #d0d9de;
-}
-
-.setting-features:last-child {
-    border-bottom: 0;
-}
-
-.no-search .select2-search {
-    display: none;
-}
-
-.Settings-main .setting-main-section-left {
-    height: calc(100dvh - 121px);
-    margin-left: -1px;
-    padding-left: 1px;
-    overflow: auto;
-}
-
-.setting-footer-btn{
-    width: 100%;
-    background: #fff;
-    padding: 16px;
-}
-
-/* .settings-container.setting-main-section-left{
-     height: calc(100vh - 128px);
-      overflow: auto;
-} */
-.Settings-main .mobile-search-btn {
-    display: none !important;
-}
-
-.sub-signatur-setting {
-    margin: 28px 0 0 0;
-}
-
-.fs-12-commom {
-    color: #212121;
-}
-
 
 /* ==========================================================================
-   3. Signature Table
-   --------------------------------------------------------------------------
-   Rules that list both .signature-table-new and .contacts-table are shared
-   styles; Contacts-only rules live in section 9.2.
+   3. Shared tables (Contacts, Shortcut keys) + Default badge
    ========================================================================== */
 
 .signature-table-new {
@@ -229,15 +144,6 @@
     background-color: #e5e8ea !important;
 }
 
-/* Column sizes */
-.signature-table-new .name-size {
-    min-width: 279px;
-}
-
-.Default-size {
-    min-width: 200px;
-}
-
 /* "Default" badge */
 .Default-label {
     display: inline-flex;
@@ -261,66 +167,8 @@ span.Default-label-dot {
     border-radius: 50px;
 }
 
-.setting-signature-box .setting-features .btn-new {
-    padding: 5px 12px 5px 5px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #212121;
-    box-shadow: 0 1px 3px 0 #0000001f;
-}
-
-
 /* ==========================================================================
-   4. Toggle Switch
-   ========================================================================== */
-
-.switch-toggale input[type="checkbox"] {
-    width: 0;
-    height: 0;
-    visibility: hidden;
-}
-
-.switch-toggale label {
-    display: block;
-    position: relative;
-    width: 34px;
-    height: 20px;
-    background: #e5e8ea;
-    border: 1px solid #bbc0c4;
-    border-radius: 25px;
-    text-indent: -9999px;
-    cursor: pointer;
-}
-
-.switch-toggale label:after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 3px;
-    width: 14px;
-    height: 14px;
-    background: #88979f;
-    border: 1px solid #717d84;
-    border-radius: 12px;
-    box-shadow: 0 1px 3px 0 #0000001f;
-    transform: translate(0, -50%);
-    transition: 0.3s;
-}
-
-.switch-toggale input:checked + label:after {
-    left: calc(100% - 17px);
-    background-color: #51b848;
-    border-color: #36992e;
-}
-
-.switch-toggale label:active:after {
-    width: 14px;
-    height: 14px;
-}
-
-
-/* ==========================================================================
-   5. Shortcut Key Editor
+   4. Shortcut Key Editor
    ========================================================================== */
 
 .shortcut-key-change-box {
@@ -358,11 +206,11 @@ span.shortcut-name-text {
 
 
 /* ==========================================================================
-   6. Signature Editor (CKEditor / Quill inside Settings)
+   5. Signature Editor (CKEditor / Quill inside Settings)
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   6.1 Editor frame
+   5.1 Editor frame
    -------------------------------------------------------------------------- */
 
 .setting-features-sub-box {
@@ -430,7 +278,7 @@ span.shortcut-name-text {
     max-width: 295px !important;
 }
 /* ==========================================================================
-   7. Filter Blocked Box (rule / filter match info card)
+   6. Filter Blocked Box (rule / filter match info card)
    ========================================================================== */
 
 .single-filter-blocked-box {
@@ -470,7 +318,7 @@ span.shortcut-name-text {
 
 
 /* ==========================================================================
-   8. Edit Rule Modal
+   7. Edit Rule Modal
    ========================================================================== */
 
 #editRuleModal .single-header {
@@ -498,11 +346,11 @@ span.shortcut-name-text {
 
 
 /* ==========================================================================
-   9. Contacts
+   8. Contacts
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   9.1 Page layout
+   8.1 Page layout
    -------------------------------------------------------------------------- */
 
 .contacts-page {
@@ -563,7 +411,7 @@ span.shortcut-name-text {
 
 
 /* --------------------------------------------------------------------------
-   9.2 Table (Contacts-only; shared table styles are in section 3)
+   8.2 Table (Contacts-only; shared table styles are in section 3)
    -------------------------------------------------------------------------- */
 
 .contacts-table {
@@ -650,7 +498,7 @@ span.shortcut-name-text {
 
 
 /* --------------------------------------------------------------------------
-   9.3 Pagination
+   8.3 Pagination
    -------------------------------------------------------------------------- */
 
 .contacts-page-pagination {
@@ -745,7 +593,7 @@ span.shortcut-name-text {
 
 
 /* --------------------------------------------------------------------------
-   9.4 Toolbar (tabs, filters, buttons)
+   8.4 Toolbar (tabs, filters, buttons)
    -------------------------------------------------------------------------- */
 
 /* ---------- Desktop (default): tabs | search | ........ actions ---------- */
@@ -979,7 +827,7 @@ span.shortcut-name-text {
 
 
 /* --------------------------------------------------------------------------
-   9.5 Mobile list
+   8.5 Mobile list
    -------------------------------------------------------------------------- */
 
 .contacts-mobile-list {
@@ -1161,7 +1009,7 @@ span.shortcut-name-text {
 
 
 /* --------------------------------------------------------------------------
-   9.6 Add / edit form modal
+   8.6 Add / edit form modal
    -------------------------------------------------------------------------- */
 
 .contact-form-modal-content {
@@ -1279,7 +1127,7 @@ span.shortcut-name-text {
 
 
 /* --------------------------------------------------------------------------
-   9.7 Multi-value, note cell & hover popup
+   8.7 Multi-value, note cell & hover popup
    -------------------------------------------------------------------------- */
 
 .contact-multi-value {
@@ -1443,6 +1291,529 @@ span.shortcut-name-text {
     word-break: break-word;
 }
 
+/* ==========================================================================
+   9. Settings Page
+   ========================================================================== */
+
+/* ---------- 9.1 Layout ---------- */
+.Settings-main .setting-main-section-left {
+    height: calc(100dvh - 121px);
+    overflow: auto;
+}
+
+/* Blue bar left border ke upar aaye: border ko andar draw karte hain */
+.right-side-bar-main:has(.settings-v2) {
+    position: relative;
+    border-left: 0;
+}
+
+.right-side-bar-main:has(.settings-v2)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-left: 1px solid #bbc0c4;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.Settings-main .mobile-search-btn {
+    display: none !important;
+}
+
+.settings-v2 {
+    width: 100%;
+    max-width: 769px;
+    background: #fff;
+}
+
+.settings-footer {
+    width: 100%;
+    padding: 16px;
+    background: #fff;
+}
+
+/* ---------- 9.2 Section + header ---------- */
+.settings-section {
+    border-bottom: 1px solid #d0d9de;
+}
+
+.settings-section:last-child {
+    border-bottom: 0;
+}
+
+.settings-section-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 41px;
+    padding: 0 16px;
+    background: linear-gradient(90deg, #d0d9de 2px, transparent 2px) left bottom / 6px 1px repeat-x;
+}
+
+.settings-section-header::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 4px;
+    height: 24px;
+    background: #0097ef;
+    border-radius: 0 3px 3px 0;
+    box-shadow: inset 1px 0 0 #007fc8;
+    transform: translateY(-50%);
+}
+
+.settings-section-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    color: #212121;
+}
+
+/* ---------- 9.3 Row ---------- */
+.settings-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 63px;
+    padding: 8px 16px;
+}
+
+.settings-row:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    right: 16px;
+    bottom: 0;
+    left: 16px;
+    height: 1px;
+    background: linear-gradient(90deg, #d0d9de 2px, transparent 2px) left center / 6px 1px repeat-x;
+}
+
+.settings-row-focus:has([data-settings-nav-field]:focus-within)::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    bottom: -1px;
+    left: 16px;
+    height: 3px;
+    background: #0097ef;
+}
+
+.settings-row-block {
+    display: block;
+    padding: 15px 16px 16px;
+}
+
+.settings-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.settings-row-title {
+    font-size: 13px;
+    line-height: 18px;
+    color: #212121;
+    font-weight: 500;
+}
+
+.settings-row-desc {
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    color: #717d84;
+}
+
+/* ---------- 9.4 Dropdown ---------- */
+.settings-select {
+    flex-shrink: 0;
+}
+
+.settings-select-sm {
+    width: 80px;
+}
+
+.settings-select-md {
+    width: 160px;
+}
+
+.settings-select .react-select__control {
+    flex-wrap: nowrap;
+    min-height: 30px;
+    height: 30px;
+    font-size: 13px;
+    border: 1px solid #bbc0c4;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px 0 #0000001f;
+}
+
+.settings-select .react-select__value-container {
+    height: 28px;
+    padding: 0 8px;
+}
+
+.settings-select .react-select__input-container {
+    margin: 0;
+    padding: 0;
+}
+
+.settings-select .react-select__indicators {
+    height: 28px;
+}
+
+.settings-select .react-select__indicator {
+    padding: 0 8px;
+}
+
+.settings-select .react-select__indicator svg {
+    width: 14px;
+    height: 14px;
+}
+
+
+
+/* ---------- 9.5 Toggle (48x30, sirf CSS) ---------- */
+.settings-switch {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+.settings-switch input {
+    width: 0;
+    height: 0;
+    visibility: hidden;
+}
+
+/* Track */
+.settings-switch label {
+    display: block;
+    position: relative;
+    width: 48px;
+    height: 30px;
+    margin: 0;
+    overflow: hidden;
+    text-indent: -9999px;
+    background: #d0d9de;
+    border-radius: 5px;
+    box-shadow: inset 0 1px 1px 0 #0000001f;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+/* Thumb */
+.settings-switch label::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 26px;
+    background: #fff;
+    border-radius: 3px;
+    box-shadow: 0 1px 3px 0 #0000001f;
+    transition: left 0.3s;
+}
+
+/* Thumb ke upar ki do grip shapes */
+.settings-switch label::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 4px;
+    left: 4px;
+    width: 18px;
+    height: 22px;
+    background: linear-gradient(90deg, #fff 1px, #e9ebeb 7px, #e9ebeb 11px, #fff 17px);
+    clip-path: polygon(
+        0 0, 5.2px 2.2px, 6.5px 3.4px, 7px 5px, 7px 17px, 6.5px 18.6px, 5.2px 19.8px, 0 22px, 0 0,
+        18px 0, 12.8px 2.2px, 11.5px 3.4px, 11px 5px, 11px 17px, 11.5px 18.6px, 12.8px 19.8px, 18px 22px, 18px 0
+    );
+    transition: left 0.3s;
+}
+
+/* ON state */
+.settings-switch input:checked + label {
+    background: #0073b6;
+}
+
+.settings-switch input:checked + label::after {
+    left: 24px;
+}
+
+.settings-switch input:checked + label::before {
+    left: 26px;
+}
+
+/* ---------- 9.6 Inputs + button ---------- */
+.settings-input {
+    flex: 0 1 348px;
+    width: 348px;
+}
+
+.settings-input .form-control,
+.settings-search .form-control,
+.settings-add-btn {
+    height: 30px;
+    font-size: 13px;
+    color: #212121;
+    border: 1px solid #bbc0c4;
+    border-radius: 5px;
+    
+}
+
+/* ---------- 9.7 Signature toolbar ---------- */
+.settings-signature-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.settings-search {
+    position: relative;
+    flex: 0 1 270px;
+}
+
+.settings-search img {
+    position: absolute;
+    top: 50%;
+    left: 8px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.settings-search .form-control {
+    width: 100%;
+    padding-left: 32px;
+}
+
+.settings-add-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 132px;
+    padding: 0 12px 0 8px;
+    font-weight: 600;
+    background: #fff;
+}
+
+.settings-add-btn .interactive-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* ---------- 9.8 Signature table ---------- */
+.settings-signature-table {
+    width: 100%;
+    max-height: 200px;
+    overflow: auto;
+}
+
+.settings-signature-table .settings-table {
+    table-layout: fixed;
+    margin: 0;
+}
+
+.settings-signature-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #fff;
+}
+
+.settings-signature-table th {
+    padding: 0 10px 12px;
+    border: 0;
+}
+
+.settings-th-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #212121;
+    background: #f5f5f5;
+    border-radius: 5px;
+}
+
+.settings-signature-table tbody td {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+    color: #212121;
+    vertical-align: middle;
+    background: #f5f5f5;
+    border: 0;
+}
+
+.settings-signature-table tbody tr:nth-child(even) td {
+    background: transparent;
+}
+
+.settings-signature-table tbody tr:hover td {
+    cursor: pointer;
+    background: #e5e8ea;
+}
+
+.settings-signature-table tbody td:first-child {
+    border-radius: 5px 0 0 5px;
+}
+
+.settings-signature-table tbody td:last-child {
+    border-radius: 0 5px 5px 0;
+}
+
+.settings-signature-table tbody tr.blue-line-aft {
+    position: relative;
+}
+
+.settings-signature-table tbody tr.blue-line-aft:not(.active)::after {
+    display: none;
+}
+
+.settings-signature-table th:first-child {
+    padding-left: 0;
+}
+
+.settings-signature-table .signature-col-no {
+    width: 56px;
+}
+
+.settings-signature-table th.signature-col-title {
+    width: 286px;
+    padding-left: 0;
+}
+
+.settings-signature-table tbody td:nth-child(2) {
+    padding-left: 0;
+}
+
+.settings-signature-table .signature-col-action {
+    width: 100px;
+    white-space: nowrap;
+}
+
+.settings-signature-table tbody tr.signature-empty-row td {
+    color: #717d84;
+    cursor: default;
+    background: transparent;
+}
+
+.settings-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.settings-row-actions .interactive-icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* ---------- 9.9 Signature editor ---------- */
+.settings-signature-editor {
+    margin-top: 12px;
+}
+
+.settings-signature-editor.setting-quill .ck.ck-reset.ck-editor.ck-rounded-corners {
+    height: 300px;
+    border-right: 1px solid #d0d9de;
+    border-bottom: 1px solid #d0d9de;
+}
+
+/* ---------- 9.10 Filters ---------- */
+.settings-filters-list {
+    margin-top: 12px;
+}
+
+/* Filter (rule) cards */
+.settings-rule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.settings-rule-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px 12px;
+    background: #fff;
+    border: 1px solid #bbc0c4;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px 0 #0000001f;
+}
+
+.settings-rule-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.settings-rule-label {
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: #717d84;
+}
+
+.settings-rule-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    margin-bottom: 4px;
+}
+
+.settings-rule-field {
+    margin-right: 2px;
+    font-size: 13px;
+    color: #212121;
+}
+
+.settings-rule-operator,
+.settings-rule-logic {
+    font-size: 11px;
+    color: #717d84;
+}
+
+.settings-rule-chip {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 1px 6px;
+    font-size: 12px;
+    min-height: 22px;
+    line-height: 18px;
+    color: #212121;
+    background: #fff;
+    border: 1px solid #bbc0c4;
+    border-radius: 3px;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- 9.11 Mobile ---------- */
+@media (max-width: 575px) {
+    .settings-row:not(.settings-row-block) {
+        flex-wrap: wrap;
+    }
+
+    .settings-input {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+}
+
+
 /* Contact groups */
 .contacts-group-row {
     cursor: pointer;
@@ -1499,5 +1870,3 @@ button.contact-mobile-item__name.contacts-group-open-btn {
     color: #516068;
     word-break: break-word;
 }
-
-

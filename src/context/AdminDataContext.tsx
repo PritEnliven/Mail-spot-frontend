@@ -1,15 +1,15 @@
 import userManagementIconHover from "@images/add-pesion-icon-active.svg";
 import userManagementIcon from "@images/add-pesion-icon.svg";
-import clockIconHover from "@images/clock-icon-active.svg";
-import clockIcon from "@images/clock-icon.svg";
-import outsideMailIconHover from "@images/mail-icon-active.svg";
-import outsideMailIcon from "@images/mail-icon.svg";
+import outHoursEmailsIconActive from "@images/out-hours-emails-icon-active.svg";
+import outHoursEmailsIcon from "@images/out-hours-emails-icon.svg";
+import outsideMailIconHover from "@images/external-emails-icon-active.svg";
+import outsideMailIcon from "@images/external-emails-icon.svg";
 import settingsIconHover from "@images/setting-icon-active.svg";
 import settingsIcon from "@images/setting-icon.svg";
-import ruleViolationIconActive from "@images/rule-violation-icon-active.svg";
-import ruleViolationIcon from "@images/rule-violation-icon.svg";
-import ruleIcon from "@images/list-up-icon.svg";
-import ruleIconActive from "@images/list-up-icon-hover.svg";
+import ruleViolationIconActive from "@images/rule-violations-icon-active.svg";
+import ruleViolationIcon from "@images/rule-violations-icon.svg";
+import ruleIcon from "@images/rules-icon.svg";
+import ruleIconActive from "@images/rules-icon-active.svg";
 import { setAdminApiMode } from "@utils/adminScope";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
@@ -28,19 +28,19 @@ const sidebarOptions = [
         boxKey: 'userManagement'
     },
     {
+        id: 'outOfHoursMail',
+        label: 'Out of Hours Emails',
+        icon: outHoursEmailsIcon,
+        activeIcon: outHoursEmailsIconActive,
+        boxKey: 'outOfHoursMail'
+    },
+    {
         id: 'outsideMail',
         label: 'External emails',
         icon: outsideMailIcon,
         activeIcon: outsideMailIconHover,
         boxKey: 'outsideMail'
-    },
-    {
-        id: 'outOfHoursMail',
-        label: 'Out of Hours Emails',
-        icon: clockIcon,
-        activeIcon: clockIconHover,
-        boxKey: 'outOfHoursMail'
-    },
+    },    
     {
         id: 'aiRuleMail',
         label: 'Rule Violations',

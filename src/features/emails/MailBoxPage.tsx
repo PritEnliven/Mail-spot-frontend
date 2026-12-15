@@ -83,7 +83,7 @@ const MailBoxPage = () => {
     } = useMailUI();
     const { settings } = useSettings();
     const { markAsRead, markAsUnread, deleteEmail } = useEmailAction();
-    const { setStarred } = useFlagAction();
+    const { setStarred, setImportant } = useFlagAction();
     const { isDesktop } = useScreen();
     const currentActiveBox = boxName || '';
     const isDraftBox = boxName ? verifyBoxName(boxName, 'draft') : false;
@@ -483,6 +483,9 @@ const MailBoxPage = () => {
     const handleToggleStar = useCallback((messageId: string, starred: boolean) => {
         void setStarred([messageId], starred);
     }, [setStarred]);
+    const handleToggleImportant = useCallback((messageId: string, important: boolean) => {
+        void setImportant([messageId], important);
+    }, [setImportant]);
 
     useEffect(() => {
         if (isSchedule && readUnreadFilter !== MAIL_ACTION.ALL) {
@@ -986,6 +989,7 @@ const MailBoxPage = () => {
                                                                     boxName={''}
                                                                     onToggleSelection={() => undefined}
                                                                     onToggleStar={canStarRows && !email.isLocalOnly ? handleToggleStar : undefined}
+                                                                    onToggleImportant={canStarRows && !email.isLocalOnly ? handleToggleImportant : undefined}
                                                                 />
                                                             )}
                                                         </Fragment>

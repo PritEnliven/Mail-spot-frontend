@@ -81,7 +81,7 @@ const RuleViolationsModal = ({ ruleId, ruleName, onClose }: RuleViolationsModalP
         };
         load();
         return () => {
-            cancelled = true;
+            cancelled = true;  
         };
     }, [ruleId, page, query]);
 

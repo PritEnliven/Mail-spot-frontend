@@ -11,7 +11,10 @@ import aiLabelsIcon from "@images/ai-labels-icon.svg";
 import starOutlineIcon from "@images/Starred-icon.svg";
 import starOutlineIconHover from "@images/Starred-icon-hover.svg";
 import starFilledIcon from "@images/star-filled-icon.svg";
-import { isEmailStarred } from "@utils/flagUtil";
+import importantIcon from "@images/important-icon.svg";
+import importantIconHover from "@images/important-icon-hover.svg";
+import importantFilledIcon from "@images/important-filled-icon.svg";
+import { isEmailImportant, isEmailStarred } from "@utils/flagUtil";
 import AttachmentList from "@components/ui/email/AttachmentList";
 import EmailSummaryPopover from "@components/ui/email/EmailSummaryPopover";
 import InteractiveIcon from "@components/ui/InteractiveIcon";
@@ -39,6 +42,8 @@ interface EmailRowProps {
     onToggleSelection: (messageId: string) => void;
     /** Omit to hide the star (Scheduled, local folders). */
     onToggleStar?: (messageId: string, starred: boolean) => void;
+    /** Omit to hide the Important toggle (Scheduled, local folders). */
+    onToggleImportant?: (messageId: string, important: boolean) => void;
 }
 
 /** List payloads may be legacy string[] or `{ email, name }[]`. */
@@ -66,6 +71,7 @@ export interface EmailDetail {
     calendarInvite?: CalendarInvite | null;
     /** AI-applied label names from the backend labeling pipeline. */
     aiLabels?: Array<string | { name?: string }>;
+    isImportant?: boolean;
 }
 
 const EmailRow = memo(({
@@ -83,8 +89,11 @@ const EmailRow = memo(({
     onDelete,
     onToggleSelection: _onToggleSelection,
     onToggleStar,
+    onToggleImportant,
 }: EmailRowProps) => {
     const isStarred = isEmailStarred(email);
+    const isImportant = isEmailImportant(email);
+    const showFlagButtons = !isScheduled && Boolean(onToggleStar || onToggleImportant);
     const { boxName, userPermissions, activeEmailMessageId } = useMailData();
     const { settings } = useSettings();
     let emailNameOrEmail = getSenderLabel(email.from) || "Unknown";
@@ -274,34 +283,63 @@ const EmailRow = memo(({
                         </div>
                     )}
 
-                    {onToggleStar && !isScheduled && (
-                        <button
-                            type="button"
-                            className={`mail-row-star-btn${isStarred ? " is-starred" : ""}`}
-                            aria-label={isStarred ? "Unstar" : "Star"}
-                            aria-pressed={isStarred}
-                            title={isStarred ? "Starred" : "Not starred"}
-                            // Never open the email, tick the checkbox or start the summary long-press.
-                            onMouseDown={(e) => e.stopPropagation()}
-                            onTouchStart={(e) => e.stopPropagation()}
-                            onTouchEnd={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                onToggleStar(email.messageId, !isStarred);
-                            }}
-                        >
-                            <img className="mail-row-star-btn__icon" src={isStarred ? starFilledIcon : starOutlineIcon} alt="" width={16} height={16} />
-                            {!isStarred && (
-                                <img className="mail-row-star-btn__icon mail-row-star-btn__icon--hover" src={starOutlineIconHover} alt="" width={16} height={16} />
-                            )}
-                        </button>
-                    )}
-
                     {/* Hover buttons */}
-                    <div className="mail-received-hover-btn justify-content-end">
+                    <div className={`mail-received-hover-btn justify-content-end${showFlagButtons ? " mail-received-hover-btn--with-flags" : ""}`}>
                         <div className="mail-received-hover-btn-sub">
-                            <div className="d-flex" onClick={(e) => e.stopPropagation()}>
+                            <div
+                                className="d-flex"
+                                onClick={(e) => e.stopPropagation()}
+                                // Never tick the checkbox or start the summary long-press.
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onTouchStart={(e) => e.stopPropagation()}
+                                onTouchEnd={(e) => e.stopPropagation()}
+                            >
+                                {/* Star */}
+                                {onToggleStar && !isScheduled && (
+                                    <a
+                                        className="hover-link align-items-center mail-received-hover-btn-link"
+                                        role="button"
+                                        aria-label={isStarred ? "Unstar" : "Star"}
+                                        aria-pressed={isStarred}
+                                        onClick={() => onToggleStar(email.messageId, !isStarred)}
+                                    >
+                                        <InteractiveIcon
+                                            key={isStarred ? "starred" : "not-starred"}
+                                            defaultIcon={isStarred ? starFilledIcon : starOutlineIcon}
+                                            hoverIcon={isStarred ? starFilledIcon : starOutlineIconHover}
+                                            activeIcon={isStarred ? starFilledIcon : starOutlineIcon}
+                                            isActive={false}
+                                            alt=""
+                                            className="interactive-icon hover-image"
+                                            renderAs="img"
+                                            tooltip={isStarred ? "Unstar" : "Star"}
+                                        />
+                                    </a>
+                                )}
+
+                                {/* Important */}
+                                {onToggleImportant && !isScheduled && (
+                                    <a
+                                        className="hover-link align-items-center mail-received-hover-btn-link"
+                                        role="button"
+                                        aria-label={isImportant ? "Mark as not important" : "Mark as important"}
+                                        aria-pressed={isImportant}
+                                        onClick={() => onToggleImportant(email.messageId, !isImportant)}
+                                    >
+                                        <InteractiveIcon
+                                            key={isImportant ? "important" : "not-important"}
+                                            defaultIcon={isImportant ? importantFilledIcon : importantIcon}
+                                            hoverIcon={isImportant ? importantFilledIcon : importantIconHover}
+                                            activeIcon={isImportant ? importantFilledIcon : importantIcon}
+                                            isActive={false}
+                                            alt=""
+                                            className="interactive-icon hover-image"
+                                            renderAs="img"
+                                            tooltip={isImportant ? "Mark as not important" : "Mark as important"}
+                                        />
+                                    </a>
+                                )}
+
                                 {/* Mark Read/Unread - Single element to prevent tooltip traveling */}
                                 <a
                                     className="hover-link align-items-center mail-received-hover-btn-link"

@@ -16,6 +16,8 @@ import { appendArrangedPage, mergeIntoArrangedList } from '@utils/arrangeEmailUt
 import { buildParentFolderOptions, ensureContactInOtherMenu, resolveAllSidebarItems, verifyBoxName } from '@utils/emailUtil';
 import { withEmailFlag, type FlagBoxCounts, type FlagRole } from '@utils/flagUtil';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useAccount } from '@context/AccountContext';
+import { readMailSessionCache, writeMailSessionCache } from '@utils/mailSessionCache';
 
 export interface BoxCount {
     isTotal: boolean;
@@ -181,7 +183,24 @@ const getInitialBoxName = (): string => {
     return 'INBOX';
 };
 
+type CachedSidebar = {
+    sidebarState: SidebarStateProps;
+    sidebarItems: SidebarItemType[];
+};
+
+type CachedPermissions = {
+    userPermissions: AdminSettingsPermissions | null;
+    userId: string;
+};
+
 export const MailDataProvider = ({ children }: { children: ReactNode }) => {
+    const { activeAccountId } = useAccount();
+    // Last data seen in this tab (e.g. before opening the admin panel). Lets the
+    // sidebar render immediately on remount; APIs still refresh it afterwards.
+    const [initialCache] = useState(() => ({
+        sidebar: readMailSessionCache<CachedSidebar>('sidebar', activeAccountId),
+        permissions: readMailSessionCache<CachedPermissions>('permissions', activeAccountId),
+    }));
     const [boxName, setBoxName] = useState(getInitialBoxName());
     const [boxTitle, setBoxTitle] = useState('');
     const [totalEmailBadge, setTotalEmailBadge] = useState(0);
@@ -200,8 +219,10 @@ export const MailDataProvider = ({ children }: { children: ReactNode }) => {
     const [headerSearchResults, setHeaderSearchResults] = useState<Email[]>([]);
     const [mailSearchResetKey, setMailSearchResetKey] = useState(0);
     const [socketId, setSocketId] = useState<string | null>(null);
-    const [userPermissions, setUserPermissions] = useState<AdminSettingsPermissions | null>(null);
-    const [permissionsLoaded, setPermissionsLoaded] = useState(false);
+    const [userPermissions, setUserPermissions] = useState<AdminSettingsPermissions | null>(
+        () => initialCache.permissions?.userPermissions ?? null
+    );
+    const [permissionsLoaded, setPermissionsLoaded] = useState(() => Boolean(initialCache.permissions));
     const [readUnreadFilter, setReadUnreadFilter] = useState<string>('all');
     const [arrangeBy, setArrangeByState] = useState<ArrangeBy | null>(null);
     const [sortOrder, setSortOrderState] = useState<SortOrder | null>(null);
@@ -210,9 +231,9 @@ export const MailDataProvider = ({ children }: { children: ReactNode }) => {
     const [isTotalCountLoading, setIsTotalCountLoading] = useState<boolean>(false);
     const [isLoadingMoreEmails, setIsLoadingMoreEmails] = useState(false);
     const isLoadingMoreEmailsRef = useRef(false);
-    const [userId, setUserId] = useState<string>('guest');
+    const [userId, setUserId] = useState<string>(() => initialCache.permissions?.userId ?? 'guest');
 
-    const [sidebarState, setSidebarState] = useState<SidebarStateProps>({
+    const [sidebarState, setSidebarState] = useState<SidebarStateProps>(() => initialCache.sidebar?.sidebarState ?? {
         boxes: [],
         customBoxes: [],
         localFolders: [],
@@ -223,8 +244,19 @@ export const MailDataProvider = ({ children }: { children: ReactNode }) => {
         folderMapping: null,
     });
 
-    const [sidebarItems, setSidebarItems] = useState<SidebarItemType[]>([]);
-    const [isSidebarDataReady, setIsSidebarDataReady] = useState(false);
+    const [sidebarItems, setSidebarItems] = useState<SidebarItemType[]>(() => initialCache.sidebar?.sidebarItems ?? []);
+    const [isSidebarDataReady, setIsSidebarDataReady] = useState(() => Boolean(initialCache.sidebar));
+
+    // Keep the session cache in step with the latest loaded sidebar/permissions.
+    useEffect(() => {
+        if (!isSidebarDataReady || sidebarState.boxes.length === 0) return;
+        writeMailSessionCache<CachedSidebar>('sidebar', activeAccountId, { sidebarState, sidebarItems });
+    }, [activeAccountId, isSidebarDataReady, sidebarState, sidebarItems]);
+
+    useEffect(() => {
+        if (!permissionsLoaded) return;
+        writeMailSessionCache<CachedPermissions>('permissions', activeAccountId, { userPermissions, userId });
+    }, [activeAccountId, permissionsLoaded, userPermissions, userId]);
 
     emailsRef.current = emails;
     boxNameRef.current = boxName;

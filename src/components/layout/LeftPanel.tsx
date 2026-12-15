@@ -28,6 +28,7 @@ import { deleteLocalFolder } from '@services/localFolder/localFolderService';
 import { deleteAiLabel, listAiLabels, type AiLabel } from '@services/aiService/aiLabelService';
 import { showError, showSuccess } from '@components/ui/toast/toastNotification';
 import { useSidebarFadeScrollbar } from '@hooks/useScrollFade';
+import { readMailSessionCache, writeMailSessionCache } from '@utils/mailSessionCache';
 import eventIcon from '@images/calendar-event-icon-white.svg';
 import { useScreen } from '@context/ScreenContext';
 import { writableCalendars } from '@utils/calendarPermissionUtil';
@@ -151,7 +152,13 @@ const LeftPanel = () => {
     const { isMobile } = useScreen();
     const { activeAccountId } = useAccount();
     const [isRefreshingFolders, setIsRefreshingFolders] = useState(false);
-    const [aiLabels, setAiLabels] = useState<AiLabel[]>([]);
+    const [aiLabels, setAiLabelsState] = useState<AiLabel[]>(
+        () => readMailSessionCache<AiLabel[]>('aiLabels', activeAccountId) ?? []
+    );
+    const setAiLabels = useCallback((list: AiLabel[]) => {
+        setAiLabelsState(list);
+        writeMailSessionCache('aiLabels', activeAccountId, list);
+    }, [activeAccountId]);
     /** Arrow/Page travel highlight — no mailbox fetch until Enter. */
     const keyboardFocusId = sidebarKeyboardFocusId;
     const setKeyboardFocusId = setSidebarKeyboardFocusId;
@@ -198,7 +205,7 @@ const LeftPanel = () => {
         } catch (error: any) {
             showError(error?.message || 'Failed to load labels');
         }
-    }, [aiFeaturesEnabled, activeAccountId]);
+    }, [aiFeaturesEnabled, setAiLabels]);
 
     useEffect(() => {
         void refreshAiLabels();

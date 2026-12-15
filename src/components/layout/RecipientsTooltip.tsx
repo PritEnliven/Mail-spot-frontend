@@ -51,8 +51,7 @@ const Tooltip = ({
     const panelRef = useRef<HTMLDivElement | null>(null);
     const closeTimerRef = useRef<number | null>(null);
     const [open, setOpen] = useState(false);
-    // const [isOpen, setOpen] = useState(false);
-   
+    // const [isOpen, setOpen] = useState(false);   
     // const KEEP_OPEN = true;
     // const open = KEEP_OPEN || isOpen;
     const [pos, setPos] = useState<Position | null>(null);

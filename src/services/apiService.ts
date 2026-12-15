@@ -3,6 +3,7 @@ import { toOrgAdminApiUrl } from '@utils/adminScope';
 import { getTenant, isPersonalHost } from '@utils/tenantUtil';
 import axios from 'axios';
 import { clearUserSession, userStorage } from '@utils/userStorage';
+import { clearMailSessionCache } from '@utils/mailSessionCache';
 
 // Network error notification throttling
 let lastNetworkErrorTime = 0;
@@ -131,6 +132,7 @@ const ApiInterceptor = {
     this.token = null;
     // Token, profile and org workspace keys of this tab's session only
     clearUserSession();
+    clearMailSessionCache();
     sessionStorage.removeItem('activeAccountId');
     sessionStorage.removeItem('activeAccountEmail');
   },
