@@ -1,4 +1,7 @@
+import AppLoader from '@components/layout/AppLoader';
 import BaseModal from '@components/ui/BaseModal';
+import { useAdmin } from '@context/AdminDataContext';
+import LoadingButton from '@components/ui/form/LoadingButton';
 import Select2Wrapper, { type SingleOption } from '@components/ui/form/Select2Wrapper';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
 import { showError, showSuccess } from '@components/ui/toast/toastNotification';
@@ -69,6 +72,7 @@ const formatRequestDate = (value: string | null): string => {
 };
 
 const AdminForwardApprovals = () => {
+    const { isOrgPanel } = useAdmin();
     const [searchParams, setSearchParams] = useSearchParams();
 
     const statusTab = readStatusTab(searchParams.get('status'));
@@ -204,6 +208,8 @@ const AdminForwardApprovals = () => {
 
     const renderBody = () => {
         if (loading) {
+            // Org admin panel: full-window loader instead of skeleton rows.
+            if (isOrgPanel) return <AppLoader portal />;
             return Array.from({ length: Math.min(limit, 5) }, (_, index) => (
                 <tr key={`skeleton-${index}`} className="admin-forward-skeleton-row" aria-hidden="true">
                     {Array.from({ length: COLUMN_COUNT }, (__, cell) => (
@@ -295,14 +301,13 @@ const AdminForwardApprovals = () => {
                     <td className="admin-forward-actions-cell">
                         <div className="admin-forward-actions">
                             {item.status !== 'approved' && (
-                                <button
-                                    type="button"
-                                    className="btn-new btn-new-bg admin-forward-btn"
-                                    disabled={isBusy}
+                                <LoadingButton
+                                    className="admin-forward-btn"
+                                    loading={isBusy}
                                     onClick={() => handleApprove(item)}
                                 >
-                                    {isBusy ? 'Saving...' : 'Approve'}
-                                </button>
+                                    Approve
+                                </LoadingButton>
                             )}
                             {item.status !== 'rejected' && (
                                 <button
@@ -474,14 +479,14 @@ const AdminForwardApprovals = () => {
                                 >
                                     Cancel
                                 </button>
-                                <button
-                                    type="button"
-                                    className="btn-new admin-forward-btn--reject"
-                                    disabled={Boolean(busyKey)}
+                                <LoadingButton
+                                    primary={false}
+                                    className="admin-forward-btn--reject"
+                                    loading={Boolean(busyKey)}
                                     onClick={handleRejectConfirm}
                                 >
-                                    {busyKey ? 'Rejecting...' : 'Reject'}
-                                </button>
+                                    Reject
+                                </LoadingButton>
                             </div>
                         </div>
                     </div>

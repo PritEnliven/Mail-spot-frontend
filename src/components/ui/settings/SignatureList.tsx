@@ -1,7 +1,7 @@
 import type { Signature } from "@features/settings/settings.schema"
 import InteractiveIcon from "@components/ui/InteractiveIcon"
-import viewIcon from "@images/view-icon.svg"
-import viewIconHover from "@images/view-icon-hover.svg"
+// import viewIcon from "@images/view-icon.svg"
+// import viewIconHover from "@images/view-icon-hover.svg"
 import editIcon from "@images/edit2-icon.svg"
 import editIconHover from "@images/edit2-icon-hover.svg"
 import deleteIcon from "@images/trash-icon.svg"
@@ -52,21 +52,6 @@ function SignatureList({
                     </td>
                     <td className="signature-col-action">
                         <div className="settings-row-actions">
-                            <a
-                                onClick={() => onSelect(signature.id)}
-                                className="hover-link d-flex align-items-center"
-                            >
-                                <InteractiveIcon
-                                    defaultIcon={viewIcon}
-                                    hoverIcon={viewIconHover}
-                                    activeIcon=""
-                                    isActive={false}
-                                    alt=""
-                                    className="interactive-icon hover-image"
-                                    renderAs="img"
-                                    tooltip="View"
-                                />
-                            </a>
                             <a
                                 onClick={() => onEdit(signature.id)}
                                 className="hover-link d-flex align-items-center"

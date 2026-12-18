@@ -211,6 +211,8 @@ import { useEffect, useState } from 'react';
 import { apiErrorMessage, isSuccess, readRule, type AdminRule, type RuleMembers } from './ruleModel';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
 import ruleStarIcon from "@images/rule-star-icon.svg";
+import ruleStarBlueIcon from "@images/rule-star-blue-icon.svg";
+
 
 /**
  * Cells shared by the Rule table and the Rule violations group headers,
@@ -354,7 +356,7 @@ const FailedIntent = ({ onRetry, retrying }: { onRetry?: () => void; retrying?: 
     <span className="admin-rule-cell-intent admin-rule-cell-intent-failed">
         <span className="admin-rule-sparkle" aria-hidden="true">
             <InteractiveIcon
-                defaultIcon={ruleStarIcon}                            
+                defaultIcon={ruleStarBlueIcon}                            
                 activeIcon=""
                 isActive={false}
                 alt=""
@@ -392,7 +394,7 @@ export const RuleIntentCell = ({
                 <span className="admin-rule-cell-intent">
                     <span className="admin-rule-sparkle" aria-hidden="true">
                         <InteractiveIcon
-                            defaultIcon={ruleStarIcon}                            
+                            defaultIcon={ruleStarBlueIcon}                            
                             activeIcon=""
                             isActive={false}
                             alt=""
@@ -439,7 +441,7 @@ export const RuleIntentOnlyCell = ({ rule }: { rule: AdminRule }) => {
                 <span className="admin-rule-cell-intent">
                     <span className="admin-rule-sparkle" aria-hidden="true">
                         <InteractiveIcon
-                            defaultIcon={ruleStarIcon}                            
+                            defaultIcon={ruleStarBlueIcon}                            
                             activeIcon=""
                             isActive={false}
                             alt=""

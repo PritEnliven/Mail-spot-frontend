@@ -150,6 +150,44 @@ const EditRuleConditionsFields = ({
             </div>
 
             <div className="form-group form-row">
+                <label className="control-label">Has the words</label>
+                <Controller
+                    name="hasWord"
+                    control={control}
+                    render={({ field }) => (
+                        <input
+                            type="text"
+                            className="form-control"
+                            value={field.value || ''}
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            name={field.name}
+                            ref={field.ref}
+                        />
+                    )}
+                />
+            </div>
+
+            <div className="form-group form-row">
+                <label className="control-label">Doesn't have</label>
+                <Controller
+                    name="doesNotHave"
+                    control={control}
+                    render={({ field }) => (
+                        <input
+                            type="text"
+                            className="form-control"
+                            value={field.value || ''}
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            name={field.name}
+                            ref={field.ref}
+                        />
+                    )}
+                />
+            </div>
+
+            <div className="form-group form-row">
                 <label className="control-label">Attachment Size</label>
                 <div className="input-control">
                     <Controller

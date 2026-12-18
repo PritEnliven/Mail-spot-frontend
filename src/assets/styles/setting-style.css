@@ -8,46 +8,16 @@
 
 
 /* ==========================================================================
-   3. Shared tables (Contacts, Shortcut keys) + Default badge
+   2. Contacts shared table styles
    ========================================================================== */
 
-.signature-table-new {
-    width: 100%;
-    height: 171px;
-    margin: 0 0 8px 0;
-    overflow: auto;
-}
-
-.signature-table-new.key-table-new {
-    width: 75%;
-    max-height: unset;
-    overflow: unset;
-}
-
-.signature-table-new .table {
-    margin: 0 0 8px;
-}
-
-.setting-features .table > thead {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    vertical-align: bottom;
-}
-
 /* Header cell */
-.signature-table-new table th,
 .contacts-table table th {
     padding: 8px 10px;
     border: 0;
 }
 
-.signature-table-new table thead th:first-child {
-    padding-left: 0;
-}
-
 /* Header chip (e.g. "Name", "Size") */
-.setting-th-head,
 .contacts-th-head {
     display: inline-flex;
     align-items: center;
@@ -62,7 +32,6 @@
 }
 
 /* Body cell */
-.signature-table-new td,
 .contacts-table td {
     padding: 5px 10px;
     font-size: 13px;
@@ -72,54 +41,40 @@
     border: 0;
 }
 
-.signature-table-new.key-table-new td {
-    height: 30px;
-    padding: 0 10px;
-    vertical-align: middle;
-}
-
 /* Rows: zebra striping + rounded row ends */
-.signature-table-new tbody tr,
 .contacts-table tbody tr {
     position: relative;
     border-radius: 5px !important;
     overflow: hidden;
 }
 
-.signature-table-new tbody tr td,
 .contacts-table tbody tr td {
     background-color: #f5f5f5;
 }
 
-.signature-table-new tbody tr:nth-child(even) td,
 .contacts-table tbody tr:nth-child(even) td {
     background-color: transparent;
 }
 
-.signature-table-new tr td:first-child,
 .contacts-table tr td:first-child {
     border-top-left-radius: 5px;
     border-bottom-left-radius: 5px;
 }
 
-.signature-table-new tr td:last-child,
 .contacts-table tr td:last-child {
     border-top-right-radius: 5px;
     border-bottom-right-radius: 5px;
 }
 
 /* Active-row blue line */
-.signature-table-new tr.blue-line-aft::after,
 .contacts-table tr.blue-line-aft::after {
     display: none;
 }
 
-.signature-table-new tr.blue-line-aft.active::after,
 .contacts-table tr.blue-line-aft.active::after {
     display: block;
 }
 
-.signature-table-new tr:hover td,
 .contacts-table tr:hover td {
     cursor: pointer;
     background-color: #e5e8ea !important;
@@ -149,58 +104,12 @@ span.Default-label-dot {
 }
 
 /* ==========================================================================
-   4. Shortcut Key Editor
-   ========================================================================== */
-
-.shortcut-key-change-box {
-    position: relative;
-}
-
-.shortcut-name-input {
-    display: none;
-    width: 150px;
-    height: 24px;
-    padding: 4px;
-    border: 1px solid #bbc0c4;
-    border-radius: 5px;
-}
-
-.shortcut-name-input:focus {
-    border-color: #0097ef !important;
-    box-shadow: 0 0 0 3px #e3f2fb !important;
-}
-
-.edit-btn-shortcut,
-.save-btn-shortcut {
-    cursor: pointer;
-}
-
-.save-btn-shortcut {
-    display: none;
-}
-
-span.shortcut-name-text {
-    padding: 1px 6px;
-    border: 1px solid #b0bcc3;
-    border-radius: 5px;
-}
-
-
-/* ==========================================================================
    5. Signature Editor (CKEditor / Quill inside Settings)
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
    5.1 Editor frame
    -------------------------------------------------------------------------- */
-
-.setting-features-sub-box {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 24px;
-    width: 100%;
-}
 
 .setting-quill {
     flex: 1;
@@ -210,7 +119,7 @@ span.shortcut-name-text {
 .setting-quill .ck-rounded-corners .ck.ck-editor__main > .ck-editor__editable,
 .setting-quill .ck.ck-editor__main > .ck-editor__editable.ck-rounded-corners {
     border: 0;
-    border-radius: 0;
+    border-radius: 0 0 4px 4px;
     box-shadow: none;
 }
 
@@ -235,7 +144,7 @@ span.shortcut-name-text {
     background: #fff !important;
     border: 0 !important;
     border-bottom: 1px solid #d0d9de !important;
-    border-radius: 0 !important;
+    border-radius: 4px 4px 0 0 !important;
 }
 
 .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar {
@@ -316,7 +225,7 @@ span.shortcut-name-text {
     padding: 0;
     font-family: "DM Sans", sans-serif;
     font-size: 12px !important;
-    font-weight: 400;
+    font-weight: 500;
     line-height: 16px;
     color: #212121 !important;
 }
@@ -346,12 +255,24 @@ span.shortcut-name-text {
     color: #212121 !important;
 }
 
+/* Icon children follow the same colour (beats the global grey rule) */
+body .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-button > .ck-icon.ck-button__icon,
+body .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-button > .ck-icon.ck-button__icon *,
+body .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button > .ck-icon.ck-button__icon,
+body .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button > .ck-icon.ck-button__icon * {
+    color: #212121 !important;
+}
+
+body .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items .ck-button > .ck-icon.ck-button__icon :not([fill]) {
+    fill: #212121 !important;
+}
+
 /* Design chevron (stroke, 8 x 8 box) */
 .setting-quill [dir] .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button > .ck-dropdown__arrow {
     position: static !important;
-    flex: 0 0 8px;
-    width: 8px !important;
-    height: 8px !important;
+    flex: 0 0 10px;
+    width: 10px !important;
+    height: 10px !important;
     margin: 0 !important;
     transform: none !important;
     color: #717d84 !important;
@@ -379,6 +300,11 @@ span.shortcut-name-text {
     color: #0073b6 !important;
 }
 
+body .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-button.ck-on > .ck-icon.ck-button__icon *,
+body .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button.ck-on > .ck-icon.ck-button__icon * {
+    color: #0073b6 !important;
+}
+
 /* Disabled */
 .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items .ck-button.ck-disabled > .ck-icon {
     opacity: 0.4;
@@ -386,7 +312,7 @@ span.shortcut-name-text {
 
 /* Panels open downward, 4px below the button */
 .setting-quill .ck-sticky-panel__content > .ck.ck-toolbar > .ck-toolbar__items > .ck-dropdown > .ck-dropdown__panel {
-    top: calc(100% + 4px) !important;
+    top: calc(100% + 10px) !important;
     bottom: auto !important;
     left: 0 !important;
     right: auto !important;
@@ -420,6 +346,12 @@ span.shortcut-name-text {
     border-radius: 4px !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.16) !important;
 }
+.setting-quill .ck.ck-dropdown.ck-text-colors-dropdown > .ck-dropdown__button::before{
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+}
+
 /* ==========================================================================
    6. Filter Blocked Box (rule / filter match info card)
    ========================================================================== */
@@ -458,6 +390,7 @@ span.shortcut-name-text {
     min-width: 20px;
     min-height: 20px;
 }
+
 
 
 /* ==========================================================================
@@ -1607,7 +1540,7 @@ span.shortcut-name-text {
 }
 
 .settings-select .react-select__indicator {
-    padding: 0 8px;
+    padding: 0 5px;
 }
 
 .settings-select .react-select__indicator svg {
@@ -1617,78 +1550,6 @@ span.shortcut-name-text {
 
 
 
-/* ---------- 9.5 Toggle (48x30, sirf CSS) ---------- */
-.settings-switch {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-}
-
-.settings-switch input {
-    width: 0;
-    height: 0;
-    visibility: hidden;
-}
-
-/* Track */
-.settings-switch label {
-    display: block;
-    position: relative;
-    width: 48px;
-    height: 30px;
-    margin: 0;
-    overflow: hidden;
-    text-indent: -9999px;
-    background: #d0d9de;
-    border-radius: 5px;
-    box-shadow: inset 0 1px 1px 0 #0000001f;
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-/* Thumb */
-.settings-switch label::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 22px;
-    height: 26px;
-    background: #fff;
-    border-radius: 3px;
-    box-shadow: 0 1px 3px 0 #0000001f;
-    transition: left 0.3s;
-}
-
-/* Thumb ke upar ki do grip shapes */
-.settings-switch label::before {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    top: 4px;
-    left: 4px;
-    width: 18px;
-    height: 22px;
-    background: linear-gradient(90deg, #fff 1px, #e9ebeb 7px, #e9ebeb 11px, #fff 17px);
-    clip-path: polygon(
-        0 0, 5.2px 2.2px, 6.5px 3.4px, 7px 5px, 7px 17px, 6.5px 18.6px, 5.2px 19.8px, 0 22px, 0 0,
-        18px 0, 12.8px 2.2px, 11.5px 3.4px, 11px 5px, 11px 17px, 11.5px 18.6px, 12.8px 19.8px, 18px 22px, 18px 0
-    );
-    transition: left 0.3s;
-}
-
-/* ON state */
-.settings-switch input:checked + label {
-    background: #0073b6;
-}
-
-.settings-switch input:checked + label::after {
-    left: 24px;
-}
-
-.settings-switch input:checked + label::before {
-    left: 26px;
-}
 
 /* ---------- 9.6 Inputs + button ---------- */
 .settings-input {
@@ -1838,37 +1699,66 @@ span.shortcut-name-text {
     height: 18px;
 }
 
-/* ---------- 9.9 Signature editor ---------- */
-.settings-signature-editor {
-    margin-top: 12px;
+/* ---------- 9.9 Signature modal editor ---------- */
+.signature-modal-editor.setting-quill .ck.ck-reset.ck-editor.ck-rounded-corners {
+    height: auto;
+    border: 1px solid #bbc0c4;
+    border-radius: 5px;
 }
 
-.settings-signature-editor.setting-quill .ck.ck-reset.ck-editor.ck-rounded-corners {
-    height: 300px;
-    border-right: 1px solid #d0d9de;
-    border-bottom: 1px solid #d0d9de;
+.signature-modal-editor.setting-quill .ck.ck-editor__main > .ck-editor__editable {
+    height: 220px !important;
+    overflow: auto;
 }
 
 /* ---------- 9.10 Filters ---------- */
-.settings-filters-list {
-    margin-top: 12px;
+/* Section ke andar hi rahe (legacy .filter-blocked-sec ke float/absolute/height override) */
+.settings-filters-section {
+    display: flow-root;
 }
 
-/* Filter (rule) cards */
+.settings-filters-section .settings-row-block {
+    display: block;
+    height: auto;
+    min-height: 0;
+}
+
+.settings-filters-list,
+.settings-filters-section .filter-blocked-sec {
+    position: static;
+    float: none;
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 12px 0 0;
+    padding: 0;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+/* Filter (rule) cards — design: 736px card, 12px side padding, 21.4px chips */
 .settings-rule-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    width: 100%;
 }
 
-.settings-rule-card {
+.settings-rule-card,
+.settings-filters-list .single-filter-blocked-box {
+    position: relative;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
     padding: 8px 12px 12px;
     background: #fff;
-    border: 1px solid #bbc0c4;
+    border: 0.6px solid #bbc0c4;
     border-radius: 5px;
     box-shadow: 0 1px 3px 0 #0000001f;
 }
@@ -1878,9 +1768,28 @@ span.shortcut-name-text {
     min-width: 0;
 }
 
+/* Edit / delete icons: top-right, 20px boxes, 10px apart */
+.settings-rule-card > :not(.settings-rule-body) {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.settings-rule-card .interactive-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+}
+
+/* "Matches:" / "Do this:" */
 .settings-rule-label {
-    margin-bottom: 4px;
+    margin: 0 0 5px;
     font-size: 13px;
+    line-height: 18px;
     color: #717d84;
 }
 
@@ -1888,35 +1797,112 @@ span.shortcut-name-text {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 6px;
-    margin-bottom: 4px;
+    gap: 3.6px 4px;
+    margin-bottom: 3.6px;
 }
 
-.settings-rule-field {
-    margin-right: 2px;
-    font-size: 13px;
-    color: #212121;
+.settings-rule-line:last-child {
+    margin-bottom: 0;
 }
 
+.settings-rule-line + .settings-rule-label {
+    margin-top: 4px;
+    margin-bottom: 6px;
+}
+
+.settings-rule-field,
 .settings-rule-operator,
 .settings-rule-logic {
-    font-size: 11px;
-    color: #717d84;
+    margin-right: 2px;
+    font-size: 13px;
+    line-height: 18px;
+    color: #212121;
 }
 
 .settings-rule-chip {
     display: inline-flex;
     align-items: center;
+    gap: 5px;
+    box-sizing: border-box;
     max-width: 100%;
-    padding: 1px 6px;
-    font-size: 12px;
     min-height: 22px;
-    line-height: 18px;
+    padding: 0 7px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 19px;
     color: #212121;
     background: #fff;
     border: 1px solid #bbc0c4;
     border-radius: 3px;
     overflow-wrap: anywhere;
+}
+
+/* Rule card — items, avatar, grey chip, forward chip, notes */
+.settings-rule-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 100%;
+}
+
+.settings-rule-sep {
+    font-size: 13px;
+    line-height: 18px;
+    color: #212121;
+}
+
+/* Hover: chip grey ho jaye (design: #f5f5f5 + #bbc0c4 border) */
+.settings-rule-chip {
+    transition: background-color 0.15s ease;
+}
+
+.settings-rule-chip:hover {
+    background: #f5f5f5;
+}
+
+.settings-rule-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 16px;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin-left: -4px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    color: #0097ef;
+    background: #d4ebf9;
+    border: 0.6px solid #00000029;
+    border-radius: 2px;
+}
+
+.settings-rule-chip--forward {
+    flex-wrap: wrap;
+    gap: 3px 5px;
+}
+
+.settings-rule-forward-entry {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+/* Forward chip: avatar sits inline (no edge offset), comma hugs the recipient */
+.settings-rule-forward-entry .settings-rule-avatar {
+    margin-left: 0;
+}
+.settings-rule-forward-sep {
+    margin-left: -4px;
+}
+
+.settings-rule-note {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #717d84;
 }
 
 /* ---------- 9.11 Mobile ---------- */
@@ -1987,4 +1973,328 @@ button.contact-mobile-item__name.contacts-group-open-btn {
     font-size: 12px;
     color: #516068;
     word-break: break-word;
+}
+
+/* ==========================================================================
+   10. Contacts: same design as Admin (Rule page)
+   ========================================================================== */
+
+/* ---------- Page + toolbar ---------- */
+.contacts-page-toolbar,
+.contacts-page-error {
+    padding: 7px 16px !important;
+}
+
+.contacts-page-main {
+    height: auto;
+    min-height: 0;
+    padding: 0 !important;
+}
+
+.contacts-page .contacts-toolbar-row,
+.contacts-page .contacts-toolbar-row > .contacts-toolbar-left,
+.contacts-page .contacts-toolbar-row > .contacts-toolbar-actions {
+    gap: 8px;
+}
+
+/* ---------- Tabs ---------- */
+.contacts-page .contacts-view-tabs {
+    gap: 0;
+    height: 30px;
+    padding: 2px;
+}
+
+.contacts-page .contacts-view-tab {
+    height: 24px;
+    min-width: 0;
+    padding: 4px 10px;
+    line-height: 14px;
+    border-radius: 3px;
+}
+
+.contacts-page .contacts-view-tab:focus-visible {
+    outline: none;
+}
+
+/* ---------- Search ---------- */
+@media (min-width: 993px) {
+    .contacts-page .contacts-toolbar-row .contacts-filters-row {
+        flex: 0 1 380px;
+        width: 380px;
+    }
+}
+
+.contacts-page .contacts-filter-field .form-control {
+    height: 30px;
+    font-size: 13px;
+    color: #212121;
+    border: 1px solid #bbc0c4;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px 0 #0000001f inset;
+}
+
+.contacts-page .contacts-filter-field .input-icon-add .form-control {
+    padding-left: 32px;
+}
+
+.contacts-page .contacts-filter-field .form-control:focus {
+    border-color: #0097ef;
+    box-shadow: 0 0 0 3px #e3f2fb;
+}
+
+/* ---------- Buttons + page size ---------- */
+.contacts-page .contacts-add-contact-btn,
+.contacts-page .contacts-delete-selected-btn,
+.contacts-page .contacts-export-btn.dropdown-toggle,
+.contacts-page .contacts-export-dropdown {
+    height: 30px;
+}
+
+.contacts-page .contacts-add-contact-btn,
+.contacts-page .contacts-delete-selected-btn,
+.contacts-page .contacts-export-btn.dropdown-toggle {
+    padding: 0 10px !important;
+    font-size: 13px;
+    line-height: 16px;
+}
+
+.contacts-page .contacts-add-contact-icon-btn,
+.contacts-page .contacts-export-btn--compact.dropdown-toggle {
+    width: 30px;
+    padding: 0 !important;
+}
+
+.contacts-page .contacts-page-limit-field .react-select__control {
+    flex-wrap: nowrap;
+    min-height: 30px;
+    height: 30px;
+    font-size: 13px;
+    border: 1px solid #bbc0c4;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px 0 #0000001f;
+}
+
+.contacts-page .contacts-page-limit-field .react-select__value-container {
+    padding: 2px 0 2px 8px;
+}
+
+/* ---------- Table ---------- */
+.contacts-page .contacts-table {
+    margin-top: 8px;
+    padding: 0 16px;
+}
+
+.contacts-page .contacts-table table {
+    border-spacing: 0 4px;
+}
+
+.contacts-page .contacts-table table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    padding: 4px 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    text-align: left;
+    vertical-align: middle;
+    background: #fff;
+    border: 0;
+    box-shadow: none;
+}
+
+.contacts-page .contacts-th-head {
+    line-height: 18px;
+}
+
+.contacts-page .contacts-table tbody td {
+    height: 36px;
+    padding: 4px 8px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+    vertical-align: middle;
+    border: 0;
+    box-shadow: none;
+}
+
+.contacts-page .contacts-table tbody tr:nth-child(even) td {
+    background-color: #fff;
+}
+
+.contacts-page .contacts-table tbody tr td:first-child {
+    padding-left: 16px;
+    border-radius: 8px 0 0 8px;
+}
+
+.contacts-page .contacts-table tbody tr td:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.contacts-page .contacts-table th.contacts-table__select,
+.contacts-page .contacts-table td.contacts-table__select {
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    padding-left: 16px;
+}
+
+.contacts-page .contact-note-preview {
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* ---------- Action column: separate box, pinned right ---------- */
+.contacts-page .contacts-table table thead th:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 4;
+}
+
+.contacts-page .contacts-table tbody tr:not(.contacts-table-status-row):not(.contacts-table-empty-row) td:nth-last-child(2) {
+    border-radius: 0 8px 8px 0;
+}
+
+.contacts-page .contacts-table tbody tr:not(.contacts-table-status-row):not(.contacts-table-empty-row) td:last-child {
+    --action-bg: #f5f5f5;
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    width: 1%;
+    padding: 4px 12px 4px 20px;
+    white-space: nowrap;
+    background-color: #fff !important;
+    border-radius: 0;
+}
+
+.contacts-page .contacts-table tbody tr:not(.contacts-table-status-row):not(.contacts-table-empty-row):nth-child(even) td:last-child {
+    --action-bg: #fff;
+}
+
+.contacts-page .contacts-table tbody tr:not(.contacts-table-status-row):not(.contacts-table-empty-row):hover td:last-child {
+    --action-bg: #e5e8ea;
+}
+
+.contacts-page .contacts-table tbody tr:not(.contacts-table-status-row):not(.contacts-table-empty-row) td:last-child::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 8px;
+    z-index: -1;
+    background: var(--action-bg);
+    border-radius: 8px;
+}
+
+/* ---------- Pagination ---------- */
+.contacts-page .contacts-page-pagination {
+    margin: 8px 16px 0;
+    padding: 12px 8px;
+}
+
+.contacts-page .contacts-pagination-summary,
+.contacts-page .contacts-pagination-summary strong {
+    font-weight: 500;
+}
+
+.contacts-page .contacts-pagination-summary strong {
+    color: #717d84;
+}
+
+.contacts-page .contacts-pagination-controls {
+    gap: 6px;
+}
+
+.contacts-page .contacts-pagination-arrow {
+    width: 24px;
+    height: 24px;
+}
+
+.contacts-page .contacts-pagination-arrow:not(:disabled):hover,
+.contacts-page .contacts-pagination-page:hover:not(.is-active):not(:disabled) {
+    background: #f5f5f5;
+}
+
+.contacts-page .contacts-pagination-page {
+    min-width: 30px;
+    height: 30px;
+    font-weight: 400;
+}
+
+.contacts-page .contacts-pagination-page.is-active {
+    font-weight: 500;
+    color: #fff;
+    background: #212121;
+}
+
+/* ---------- Cells (ContactList.tsx markup) ---------- */
+.contacts-page .contacts-table .contact-actions {
+    gap: 10px;
+}
+
+.contacts-page .contacts-table .contact-actions .hover-link {
+    width: 20px;
+    height: 20px;
+    margin: 0 !important;
+}
+
+.contacts-page .contacts-table .contact-actions .interactive-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.contacts-page .contacts-table .contact-multi-value__primary {
+    font-size: 13px;
+}
+
+.contacts-page .contacts-table .contact-multi-value__more {
+    padding: 0;
+    font-size: 12px;
+    color: #0073b6;
+    text-decoration: underline;
+    background: transparent;
+    border: 0;
+}
+
+.contacts-page .contacts-table .contact-multi-value__more:focus-visible {
+    outline: 2px solid #0097ef;
+}
+
+.contacts-page .contacts-table .contact-note-cell {
+    display: flex;
+}
+
+/* ---------- Footer: full height + Admin "go to page" pagination ---------- */
+.contacts-page {
+    height: calc(100dvh - 53px);
+    overflow: hidden;
+}
+
+.contacts-page .contacts-page-pagination {
+    flex-shrink: 0;
+    margin: 8px 16px 7px;
+    padding: 12px 8px 4px;
+}
+
+.contacts-page .admin-pagination { border-top: 1px solid #d0d9de; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px; padding: 12px 8px 4px; background: #fff; position: relative; }
+.contacts-page .admin-pagination-summary { justify-self: start; font-size: 13px; font-weight: 500; line-height: 20px; color: #717D84; white-space: nowrap; }
+.contacts-page .admin-pagination-controls { display: inline-flex; align-items: center; justify-self: center; gap: 6px; position: absolute; transform: translate(0, -50%); top: 28px; }
+.contacts-page .admin-pagination-spacer { justify-self: end; }
+.contacts-page .admin-pagination-goto { justify-self: end; display: inline-flex; align-items: center; height: 30px; border: 1px solid #BBC0C4; border-radius: 5px; background: #fff; overflow: hidden; box-shadow: 0px 1px 3px 0px #0000001F inset; padding: 4px 3px 4px 11px; }
+.contacts-page .admin-pagination-goto:focus-within { border-color: #0097ef; box-shadow: 0 0 0 3px #e3f2fb; }
+.contacts-page .admin-pagination-goto-input { width: 25px; height: 100%; padding: 0; border: 0; outline: none; background: transparent; font-size: 13px; font-weight: 500; color: #212121; -moz-appearance: textfield; appearance: textfield; }
+.contacts-page .admin-pagination-goto-input::placeholder { color: #212121; }
+.contacts-page .admin-pagination-goto-input::-webkit-outer-spin-button, .contacts-page .admin-pagination-goto-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.contacts-page .admin-pagination-goto-btn { display: inline-flex; align-items: center; justify-content: center; width: 20px; max-width: 20px; height: 20px; padding: 0; border: 0; background: transparent; color: #212121; cursor: pointer; }
+.contacts-page .admin-pagination-goto-btn:not(:disabled):hover { background: transparent; }
+.contacts-page .admin-pagination-goto-btn:disabled { cursor: default; opacity: 0.6; }
+.contacts-page .admin-pagination-arrow { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; background: transparent; border: 0; border-radius: 6px; }
+.contacts-page .admin-pagination-arrow:disabled { opacity: 0.4; cursor: default; }
+.contacts-page .admin-pagination-arrow:not(:disabled):hover { background: #f5f5f5; }
+.contacts-page .admin-pagination-page { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px; font-size: 13px; font-weight: 400; line-height: 1; color: #717d84; background: transparent; border: 0; border-radius: 6px; }
+.contacts-page .admin-pagination-page:hover:not(.is-active):not(:disabled) { color: #212121; background: #F5F5F5; }
+.contacts-page .admin-pagination-page.is-active { color: #fff; background: #212121; font-weight: 500; }
+.contacts-page .admin-pagination-ellipsis { min-width: 20px; font-size: 13px; line-height: 28px; text-align: center; color: #717d84; }
+
+.contacts-page .admin-pagination {
+    flex-shrink: 0;
+    margin: 8px 16px 7px;
 }

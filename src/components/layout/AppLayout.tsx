@@ -12,10 +12,8 @@ import { SettingsProvider } from "@context/SettingsContext";
 import { useAiFeaturesSocket, useLinkedAccountRevoked, useLinkedAccountSignedOut, useMailSocket, useOutboundSendSocket } from "@hooks/useSocket";
 import { useCalendarSocket } from "@hooks/useCalendarSocket";
 import { usePageStylesheet, pageStyles } from "@hooks/usePageStyleSheet";
-import AppLoader from "@components/layout/AppLoader";
 import { useGlobalShortcuts } from "@hooks/useGlobalShortcuts";
 import { useScreen } from "@context/ScreenContext";
-import { useAccount } from "@context/AccountContext";
 import { useSyncActiveAccountProfile } from "@hooks/useSyncActiveAccountProfile";
 
 const AiChatPanel = lazy(() => import('@components/ui/AiChat/AiChatPanel'));
@@ -33,15 +31,14 @@ const AppContent = () => {
     const cssLoaded = usePageStylesheet([pageStyles.customCss, pageStyles.inboxCss, pageStyles.scheduleCss, pageStyles.headerCss, pageStyles.settingsCss, pageStyles.responsiveCss]);
     const { isSidebarOpen, isSidebarExpandedMobile, setIsSidebarExpandedMobile } = useMailUI();
     const { isMobile } = useScreen();
-    const { isSwitchingAccount } = useAccount();
-
+    // No full-window loader here: once the stylesheets are in, the layout renders
+    // and the sidebar / email list show their own skeletons while data loads.
     if (!cssLoaded) {
-        return <AppLoader />;
+        return null;
     }
 
     return (
         <>
-            {isSwitchingAccount && <AppLoader />}
             <main className="d-flex">
             {/* START: Left Side  */}
             <div className={`left-side-bar-main position-relative mainNav p-0 ${isMobile

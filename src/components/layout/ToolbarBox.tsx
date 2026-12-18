@@ -37,11 +37,15 @@ import exportFolderIcon from "@images/export-folder-icon.svg";
 import uploadFileIconHover from "@images/upload-file-icon-hover.svg";
 import uploadFileIcon from "@images/upload-file-icon.svg";
 import starOutlineIcon from "@images/Starred-icon.svg";
-import starOutlineIconHover from "@images/Starred-icon-hover.svg";
+// Used by the toolbar star / important buttons (currently commented out below).
+// import starOutlineIconHover from "@images/Starred-icon-hover.svg";
 import starFilledIcon from "@images/star-filled-icon.svg";
 import importantIcon from "@images/important-icon.svg";
-import importantIconHover from "@images/important-icon-hover.svg";
+// import importantIconHover from "@images/important-icon-hover.svg";
 import importantFilledIcon from "@images/important-filled-icon.svg";
+import addFolderIcon from "@images/add-folder-icon.svg";
+import folderGrayIcon from "@images/folder-gray-icon.svg";
+import { getDefaultFolderIcon } from "@utils/folderIcons";
 import { useFlagAction } from "@hooks/useFlagAction";
 import {
     getFlagBoxRole,
@@ -870,6 +874,14 @@ const ToolbarBox = () => {
         });
     }
 
+    /** Icon + text for the More menu items. */
+    const menuLabel = (icon: string, text: string) => (
+        <span className="d-flex align-items-center gap-2">
+            <img src={icon} alt="" width={20} height={20} aria-hidden="true" />
+            {text}
+        </span>
+    );
+
     // Bulk Star / Important: shown once a row is ticked; not for Scheduled or local folders.
     const selectedRows = selectedEmails.size > 0
         ? emails.filter((email) => selectedEmails.has(email.messageId) && !email.isLocalOnly)
@@ -878,11 +890,23 @@ const ToolbarBox = () => {
     const allSelectedStarred = selectedRows.length > 0 && selectedRows.every(isEmailStarred);
     const allSelectedImportant = selectedRows.length > 0 && selectedRows.every(isEmailImportant);
 
+    // More menu: offer each action only if at least one selected email would change.
+    const anySelectedStarred = selectedRows.some(isEmailStarred);
+    const anySelectedImportant = selectedRows.some(isEmailImportant);
+    const canAddStar = showFlagActions && !allSelectedStarred;
+    const canRemoveStar = showFlagActions && anySelectedStarred;
+    const canMarkImportant = showFlagActions && !allSelectedImportant;
+    const canMarkNotImportant = showFlagActions && anySelectedImportant;
+
     // If every selected email already has the state, remove it; otherwise add it to all.
-    const toggleSelectedFlag = async (role: FlagRole) => {
+    // Used by the toolbar star / important buttons (currently commented out below).
+    // const toggleSelectedFlag = (role: FlagRole) =>
+    //     setSelectedFlag(role, role === 'starred' ? !allSelectedStarred : !allSelectedImportant);
+
+    // Set (or clear) starred / important on every selected email.
+    const setSelectedFlag = async (role: FlagRole, value: boolean) => {
         const ids = selectedRows.map((email) => email.messageId);
         if (ids.length === 0) return;
-        const value = role === 'starred' ? !allSelectedStarred : !allSelectedImportant;
         const removesRows = !value && getFlagBoxRole(boxName) === role;
 
         const done = role === 'starred' ? setStarred(ids, value) : setImportant(ids, value);
@@ -1110,7 +1134,7 @@ const ToolbarBox = () => {
                                     />
                                 </a>
 
-                                {showFlagActions && (
+                                {/* {showFlagActions && (
                                     <>
                                         <a
                                             href="#"
@@ -1159,7 +1183,7 @@ const ToolbarBox = () => {
                                             />
                                         </a>
                                     </>
-                                )}
+                                )} */}
 
                                 <a
                                     href="#"
@@ -1205,7 +1229,7 @@ const ToolbarBox = () => {
                                                 className="d-flex justify-content-between align-items-center"
                                                 onClick={openMoveToFolderSheet}
                                             >
-                                                Move to
+                                                {menuLabel(folderGrayIcon, "Move to")}
                                             </Dropdown.Item>
                                         ) : (
                                             <Dropdown drop="end">
@@ -1213,7 +1237,7 @@ const ToolbarBox = () => {
                                                     as="div"
                                                     className="dropdown-item react-subdropdown-menu  d-flex justify-content-between align-items-center"
                                                 >
-                                                    Move to
+                                                    {menuLabel(folderGrayIcon, "Move to")}
                                                 </Dropdown.Toggle>
 
                                                 <Dropdown.Menu className="react-subdropdown">
@@ -1225,7 +1249,7 @@ const ToolbarBox = () => {
                                                     >
                                                         {moveToFolderOptions.boxes && moveToFolderOptions.boxes.map((box: any) => (
                                                             <Dropdown.Item key={box.value} onClick={() => moveToFolderHandler(box.value)}>
-                                                                {box.key}
+                                                                {menuLabel(getDefaultFolderIcon(box.key || box.value), box.key)}
                                                             </Dropdown.Item>
                                                         ))}
 
@@ -1238,7 +1262,7 @@ const ToolbarBox = () => {
                                                                         key={box.value.value}
                                                                         onClick={() => moveToFolderHandler(box.value.value)}
                                                                     >
-                                                                        {box.key}
+                                                                        {menuLabel(folderGrayIcon, box.key)}
                                                                     </Dropdown.Item>
                                                                 ))}
                                                             </>
@@ -1253,7 +1277,7 @@ const ToolbarBox = () => {
                                                                         key={folder.folderId || folder.value || folder.key}
                                                                         onClick={() => moveToFolderHandler(folder.value || folder.key)}
                                                                     >
-                                                                        {folder.displayName || folder.key}
+                                                                        {menuLabel(folderGrayIcon, folder.displayName || folder.key)}
                                                                     </Dropdown.Item>
                                                                 ))}
                                                             </>
@@ -1263,15 +1287,41 @@ const ToolbarBox = () => {
 
                                                         {!isLocalFolderView && (
                                                             <Dropdown.Item onClick={() => createFolderHandler()}>
-                                                                Create folder
+                                                                {menuLabel(addFolderIcon, "Create folder")}
                                                             </Dropdown.Item>
                                                         )}
                                                         <Dropdown.Item onClick={() => createLocalFolderHandler()}>
-                                                            Create archive folder
+                                                            {menuLabel(addFolderIcon, "Create archive folder")}
                                                         </Dropdown.Item>
                                                     </SimpleBar>
                                                 </Dropdown.Menu>
                                             </Dropdown>
+                                        )}
+
+                                        {showFlagActions && (
+                                            <>
+                                                <Dropdown.Divider />
+                                                {canMarkImportant && (
+                                                    <Dropdown.Item onClick={() => void setSelectedFlag('important', true)}>
+                                                        {menuLabel(importantFilledIcon, "Mark as important")}
+                                                    </Dropdown.Item>
+                                                )}
+                                                {canMarkNotImportant && (
+                                                    <Dropdown.Item onClick={() => void setSelectedFlag('important', false)}>
+                                                        {menuLabel(importantIcon, "Mark as not important")}
+                                                    </Dropdown.Item>
+                                                )}
+                                                {canAddStar && (
+                                                    <Dropdown.Item onClick={() => void setSelectedFlag('starred', true)}>
+                                                        {menuLabel(starFilledIcon, "Add star")}
+                                                    </Dropdown.Item>
+                                                )}
+                                                {canRemoveStar && (
+                                                    <Dropdown.Item onClick={() => void setSelectedFlag('starred', false)}>
+                                                        {menuLabel(starOutlineIcon, "Remove star")}
+                                                    </Dropdown.Item>
+                                                )}
+                                            </>
                                         )}
 
                                         {/* {isLocalFolderView && (

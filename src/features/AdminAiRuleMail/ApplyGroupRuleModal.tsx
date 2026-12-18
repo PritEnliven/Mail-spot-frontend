@@ -1,4 +1,5 @@
 import BaseModal from '@components/ui/BaseModal';
+import LoadingButton from '@components/ui/form/LoadingButton';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
 import arrowPointingOutIcon from '@images/arrows-pointing-out-icon.svg';
 import arrowPointingOutIconHover from '@images/arrows-pointing-out-icon-hover.svg';
@@ -84,14 +85,13 @@ const ApplyGroupRuleModal = ({ groupName, initialPrompt, applying, onClose, onAp
                                 </div>
                                 <div className="admin-group-rule-form__actions">
                                     <button type="button" className="btn-new" onClick={onClose} disabled={applying}>Cancel</button>
-                                    <button
-                                        type="button"
-                                        className="btn-new btn-new-bg"
+                                    <LoadingButton
                                         onClick={() => onApply(prompt.trim())}
-                                        disabled={applying || !prompt.trim()}
+                                        loading={applying}
+                                        disabled={!applying && !prompt.trim()}
                                     >
-                                        {applying ? 'Applying…' : 'Apply rule'}
-                                    </button>
+                                        Apply rule
+                                    </LoadingButton>
                                 </div>
                             </div>
                         </div>

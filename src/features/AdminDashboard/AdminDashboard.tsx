@@ -337,6 +337,8 @@ const AdminDashboard = () => {
 
     const renderBody = () => {
         if (isLoading) {
+            // Org admin panel: full-window loader instead of skeleton rows.
+            if (isOrgPanel) return <AppLoader portal />;
             return Array.from({ length: Math.min(pageSizeNum, 5) }, (_, index) => (
                 <tr key={`skeleton-${index}`} className="admin-rule-skeleton-row" aria-hidden="true">
                     {COLUMNS.map((column) => (

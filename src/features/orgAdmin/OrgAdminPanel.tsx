@@ -927,6 +927,7 @@
 
 import AppLoader from "@components/layout/AppLoader";
 import BaseModal from "@components/ui/BaseModal";
+import LoadingButton from "@components/ui/form/LoadingButton";
 import Select2Wrapper from "@components/ui/form/Select2Wrapper";
 import InteractiveIcon from "@components/ui/InteractiveIcon";
 import { showError, showSuccess } from "@components/ui/toast/toastNotification";
@@ -1320,7 +1321,7 @@ export const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) 
                       />
                       <Select2Wrapper
                         value={imap.imapSecureType || null}
-                        onChange={(value: string) => setImap((p) => ({ ...p, imapSecureType: value }))}
+                        onChange={(value: string | null) => setImap((p) => ({ ...p, imapSecureType: value ?? '' }))}
                         options={SECURE_OPTIONS}
                         isMulti={false}
                         isModal={true}
@@ -1440,7 +1441,7 @@ export const AddUserModal = ({ isOpen, onClose, onSuccess }: AddUserModalProps) 
                       />
                       <Select2Wrapper
                         value={smtp.smtpSecureType || null}
-                        onChange={(value: string) => setSmtp((p) => ({ ...p, smtpSecureType: value }))}
+                        onChange={(value: string | null) => setSmtp((p) => ({ ...p, smtpSecureType: value ?? '' }))}
                         options={SECURE_OPTIONS}
                         isMulti={false}
                         isModal={true}
@@ -1684,7 +1685,7 @@ export const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) =>
                           />
                           <Select2Wrapper
                             value={shared.imapSecureType || null}
-                            onChange={(value: string) => setShared((p) => ({ ...p, imapSecureType: value }))}
+                            onChange={(value: string | null) => setShared((p) => ({ ...p, imapSecureType: value ?? '' }))}
                             options={SECURE_OPTIONS}
                             isMulti={false}
                             isModal={true}
@@ -1760,7 +1761,7 @@ export const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) =>
                           />
                           <Select2Wrapper
                             value={shared.smtpSecureType || null}
-                            onChange={(value: string) => setShared((p) => ({ ...p, smtpSecureType: value }))}
+                            onChange={(value: string | null) => setShared((p) => ({ ...p, smtpSecureType: value ?? '' }))}
                             options={SECURE_OPTIONS}
                             isMulti={false}
                             isModal={true}
@@ -1854,15 +1855,13 @@ export const CsvImportModal = ({ isOpen, onClose, onSuccess }: CsvModalProps) =>
                   </button>
                   <div className="admin-rule-form-footer-end">
                     {!result && (
-                      <button
-                        type="button"
-                        className="btn-new btn-new-bg"
-
+                      <LoadingButton
                         onClick={handleUpload}
-                        disabled={loading || !file}
+                        loading={loading}
+                        disabled={!loading && !file}
                       >
-                        {loading ? "Uploading…" : "Upload & Import"}
-                      </button>
+                        Upload &amp; Import
+                      </LoadingButton>
                     )}
                   </div>
                 </div>

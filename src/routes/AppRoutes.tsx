@@ -117,7 +117,10 @@ const AppRoutes = () => {
           <ProtectedRoute>
             <AccountProvider>
               <ProfileProvider>
-                <AppLayout />
+                {/* No full-window spinner for the mail app: it shows its own skeletons once mounted */}
+                <Suspense fallback={null}>
+                  <AppLayout />
+                </Suspense>
               </ProfileProvider>
             </AccountProvider>
           </ProtectedRoute>

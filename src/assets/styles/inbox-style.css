@@ -203,7 +203,9 @@
   border-right: 1px solid #d0d9de;
   border-radius: 0 0 0 11px;
   opacity: 1;
-  overflow: hidden;
+   overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 1px;
 }
 .mail-message-box::after {
   content: "";
@@ -274,12 +276,23 @@
 
 /* --- Individual mail list row --- */
 .mail-message-list {
-  padding: 10px 9px 15px 9px;
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 10px 12px 12px;
   position: relative;
   border-bottom: 1px solid #d0d9de;
   background-color: #fff;
   width: 100%; /* overflow-y: hidden; */
   cursor: pointer;
+}
+.mail-message-list:hover,
+.mail-message-list.is-keyboard-focus {
+  background: linear-gradient(90deg, #f4f9fd 0%, #e3f2fb 100%);
+}
+/* Selected (checkbox / multiselect) */
+.mail-message-list.mail-message-selected {
+  background: #e3f2fb;
+  border-bottom-color: #bbc0c4;
 }
 .mail-message-list::before {
   content: "";
@@ -306,6 +319,7 @@
   transform: translate(0, -50%);
   border-left: 1px solid #007fc8;
 }
+
 .mail-message-list:hover::before,
 .mail-message-list.is-keyboard-focus::before {
   display: block;
@@ -380,15 +394,14 @@ tr:has(+ tr .mail-message-list.mail-message-active) .mail-message-list {
   font-weight: 400;
 }
 .mail-message-read .mail-received-subject {
-  font-weight: 400;
   color: #717d84;
 }
 
 /* --- Row text: name / subject / date --- */
 .mail-received-name {
   font-size: 14px;
-  font-weight: 600;
-  line-height: 18px;
+  font-weight: 500;
+  line-height: 20px;
   color: #212121;
   -webkit-line-clamp: 1;
   display: -webkit-box;
@@ -410,8 +423,8 @@ tr:has(+ tr .mail-message-list.mail-message-active) .mail-message-list {
 }
 .mail-received-subject {
   font-size: 13px;
-  font-weight: 500;
-  line-height: 15px;
+  font-weight: 400;
+  line-height: 18px;
   color: #212121;
   -webkit-line-clamp: 1;
   display: -webkit-box;
@@ -510,7 +523,9 @@ tr:has(+ tr .mail-message-list.mail-message-active) .mail-message-list {
   max-width: 160px;
 }
 .mail-received-info-details-box {
-  padding: 0 5px 0 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0 0 10px;
   word-break: break-all;
 }
 .mail-received-info-details-box .d-flex.align-items-center.mb-3 {
@@ -528,14 +543,15 @@ tr:has(+ tr .mail-message-list.mail-message-active) .mail-message-list {
 }
 .mail-received-date {
   font-size: 12px;
-  font-weight: 500;
-  color: #212121;
+  font-weight: 400;
+  color: #717d84;
   line-height: 100%;
+  white-space: nowrap;
 }
 
 /* --- Row attachment chip --- */
-.mail-received-attachment-box {
-  padding: 0 0 0 23px;
+.mail-message-list .mail-received-attachment-box {
+  margin: 8px 0 0 0;
 }
 .mail-received-attachment-list {
   display: flex;
@@ -568,57 +584,157 @@ tr:has(+ tr .mail-message-list.mail-message-active) .mail-message-list {
   border: 0;
 }
 
-/* --- Row hover action buttons (archive/delete etc.) --- */
-.mail-received-hover-btn {
-  position: absolute;
-  inset: 0;
+/* --- Row layout: sender/time, subject, attachments, icon row --- */
+/* Checkbox sits centred on the 20px sender line */
+.mail-message-list .mail-received-check-btn {
+  flex-shrink: 0;
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-  z-index: 0;
+  height: 20px;
 }
-.mail-received-hover-btn::after {
-  content: "";
-  background: linear-gradient(90deg, rgba(227, 242, 251, 0) 0%, #e3f2fb 100%);
-  width: calc(100% - 132px);
-  height: 100%;
+.mail-row-top,
+.mail-row-subject,
+.mail-row-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.mail-row-top {
+  min-height: 20px;
+}
+.mail-row-sender {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.mail-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.mail-row-event-icon {
+  width: 20px;
+  height: 20px;
+}
+.mail-row-subject {
+  margin-top: 6px;
+}
+.mail-row-attach-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+.mail-row-bottom {
+  margin-top: 6px;
+}
+.mail-message-list .mail-received-attachment-box + .mail-row-bottom {
+  margin-top: 10px;
+}
+.mail-row-flags {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mail-row-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mail-row-icon-btn img,
+.mail-row-summary img {
   display: block;
-  position: absolute;
-  left: 0;
-  top: 0;
+  width: 20px;
+  height: 20px;
 }
-.mail-received-hover-btn-sub {
-  padding: 25px 10px 25px 12px;
-  background-color: #e3f2fb;
-  height: 100%;
-  min-width: 132px;
+.mail-row-summary {
   display: flex;
-  justify-content: end;
-  align-items: center;
-}
-.mail-received-hover-btn .mail-received-hover-btn-link {
-  margin: 0 13px 0 0;
-}
-.mail-received-hover-btn .mail-received-hover-btn-link:last-child {
-  margin: 0;
-}
-.mail-message-list:hover .mail-received-hover-btn,
-.mail-message-list.is-keyboard-focus .mail-received-hover-btn {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+  margin: 0 6px 0 auto;
 }
 
-/* Star + Important sit before Read/Unread and Delete — widen the bar to fit 4 icons. */
-.mail-received-hover-btn--with-flags::after {
-  width: calc(100% - 196px);
+/* Hover / keyboard focus: time hides, read/unread + delete show (16px from the edge) */
+.mail-row-actions {
+  display: none;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  margin-right: 6px;
 }
-.mail-received-hover-btn--with-flags .mail-received-hover-btn-sub {
-  min-width: 196px;
+.mail-message-list:hover .mail-row-meta,
+.mail-message-list.is-keyboard-focus .mail-row-meta {
+  display: none;
+}
+.mail-message-list:hover .mail-row-actions,
+.mail-message-list.is-keyboard-focus .mail-row-actions {
+  display: flex;
+}
+
+/* --- AI summary tooltip (shared admin tooltip, see header-main-style.css) --- */
+.mail-summary-tip-trigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.mail-summary-tip-trigger:focus-visible {
+  outline: 2px solid #0097ef;
+  outline-offset: 2px;
+}
+/* Width / position come from the mail row (anchorSelector); it sits flush against the row. */
+.detail-tip-recipients.mail-summary-tip-box {
+  min-width: 0;
+  padding: 12px 0 14px;
+}
+.detail-tip-recipients-bottom.mail-summary-tip-box {
+  border-radius: 0 0 4px 4px;
+}
+.detail-tip-recipients-top.mail-summary-tip-box {
+  border-radius: 4px 4px 0 0;
+}
+.mail-summary-tip-box .detail-tip-scroll {
+  padding: 0 14px;
+}
+.mail-summary-tip-box .detail-tip-scroll {
+  max-height: 260px;
+}
+.mail-summary-tip-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #fff;
+}
+.mail-summary-tip-title img {
+  filter: brightness(0) invert(1);
+}
+.mail-summary-tip-list {
+  margin: 0;
+  padding: 0 0 0 20px;
+  list-style: decimal;
+  font-size: 13px;
+  line-height: 18px;
+  color: #fff;
+}
+.mail-summary-tip-list li {
+  margin: 0;
+  word-break: break-word;
+}
+.mail-summary-tip-empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: #c5ced4;
+}
+.mail-summary-tip-loader {
+  justify-content: center;
+  margin: 4px 0;
 }
 
 /* ============================================================
@@ -663,7 +779,6 @@ tr:has(+ tr .mail-message-list.mail-message-active) .mail-message-list {
   margin: 0 0 10px 0;
 }
 .mail-details-information-details-box .mail-profile-name {
-  margin: 0 0 4px 0;
   max-width: 230px;
 }
 .mail-details-information-details-box .mail-profile-id {

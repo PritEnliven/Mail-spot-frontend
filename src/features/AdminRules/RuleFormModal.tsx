@@ -3260,6 +3260,7 @@
 
 
 import BaseModal from '@components/ui/BaseModal';
+import LoadingButton from '@components/ui/form/LoadingButton';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
 import { showError, showSuccess } from '@components/ui/toast/toastNotification';
 import arrowPointingOutIcon from '@images/arrows-pointing-out-icon.svg';
@@ -3893,9 +3894,9 @@ const RuleFormModal = ({ ruleId, onClose, onSaved }: RuleFormModalProps) => {
                                                 />
                                                 {historyOpen ? 'Hide history' : 'History'}
                                             </button>
-                                            <button type="button" className="btn-new btn-new-bg" onClick={() => save()} disabled={saving}>
-                                                {saving ? 'Saving…' : 'Save'}
-                                            </button>
+                                            <LoadingButton onClick={() => save()} loading={saving}>
+                                                Save
+                                            </LoadingButton>
                                         </div>
                                     </div>
                                 </>

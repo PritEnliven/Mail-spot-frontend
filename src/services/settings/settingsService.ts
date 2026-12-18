@@ -15,8 +15,10 @@ interface saveSettingsPayload {
 
 interface createSignatureNamePayload {
     isEdit: boolean;
+    signatureId?: string;
     signatureName: string;
     setDefaultSignature: boolean;
+    signatureBody?: string;
 }
 
 interface deleteSignaturePayload {

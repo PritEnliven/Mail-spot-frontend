@@ -7,6 +7,7 @@ import navCollapseIconHover from "@images/nav-collepse-icon-hover-2.svg";
 import menuIcon from "@images/menu-icon.svg";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SidebarItem from '../../features/emails/SidebarItem';
+import SidebarSkeletonLoader from '@components/ui/SidebarSkeletonLoader';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useMailData, useMailUI, useContacts, useCalendar } from '../../context/index';
 import { useAccount } from '@context/AccountContext';
@@ -146,6 +147,7 @@ const LeftPanel = () => {
         setSidebarStateFromAPI,
         refreshSidebarFolders,
         clearMailSearch,
+        isSidebarDataReady,
         userPermissions } = useMailData();
     const { setToolbarState, openModal, closeModal, activeModals, isMailListOpen, setIsMailListOpen, isSidebarOpen, setIsSidebarOpen, isSidebarExpandedMobile, setIsSidebarExpandedMobile, activeBoxId, setActiveBoxId, isAiChatOpen, emailListKeyboardFocusId, setEmailListKeyboardFocusId, isEmailListKeyboardActive, setIsEmailListKeyboardActive, sidebarKeyboardFocusId, setSidebarKeyboardFocusId, returnKeyboardFocusToSidebar, setSidebarHomeBoxId, collapsedGroups } = useMailUI();
     const { fetchContacts } = useContacts();
@@ -188,6 +190,10 @@ const LeftPanel = () => {
     );
 
     const sidebarActiveBoxId = allSearchResult ? '' : activeBoxId;
+
+    // First load only (no cached folders yet): show the folder skeleton.
+    // Later refreshes keep the real list on screen.
+    const showSidebarSkeleton = !isSidebarDataReady && sidebarState.boxes.length === 0;
 
     const refreshAiLabels = useCallback(async () => {
         if (!aiFeaturesEnabled) {
@@ -1165,6 +1171,7 @@ const LeftPanel = () => {
                 <div className="nav-custom-scroll-content" ref={scrollRef}>
                     <div ref={fadeTopRef} className="nav-custom-scroll-fade-top" style={{ opacity: 0 }} />
                     <ul id="sidebarMainMenu" className="left-side-manu-link-list">
+                        {showSidebarSkeleton && <SidebarSkeletonLoader count={7} />}
                         {sidebarState.boxes.length > 0 && (
                             <SidebarItem
                                 items={sidebarItems.filter(item => item.category === 'boxes')}
@@ -1176,6 +1183,7 @@ const LeftPanel = () => {
                         )}
                     </ul>
 
+                    {!showSidebarSkeleton && (
                     <div className="sidebar-folder-sections">
                         <CustomFolderSection
                             folders={customFolders.map(item => ({
@@ -1253,8 +1261,14 @@ const LeftPanel = () => {
                             onCreateFolder={openCreateLocalFolderModal}
                         />
                     </div>
+                    )}
 
                     {/* Other Menu Items */}
+                    {showSidebarSkeleton && (
+                        <ul className="left-side-manu-link-list left-side-manu-link-list-last-ul">
+                            <SidebarSkeletonLoader count={3} />
+                        </ul>
+                    )}
                     {sidebarState.otherMenu.length > 0 && (
                         <ul id="sidebarOtherMenu" className="left-side-manu-link-list left-side-manu-link-list-last-ul">
                             <SidebarItem

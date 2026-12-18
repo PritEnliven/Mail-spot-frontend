@@ -3,6 +3,7 @@ import InteractiveIcon from "@components/ui/InteractiveIcon";
 import { showError, showSuccess } from '@components/ui/toast/toastNotification';
 import { useAdmin } from '@context/AdminDataContext';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { pageStyles, usePageStylesheet } from '@hooks/usePageStyleSheet';
 import { default as closeIcon, default as closeIconHover } from "@images/close-icon.svg";
 import passwordHideIcon from "@images/password-hide-icon-16.svg";
 import passwordShowIcon from "@images/password-show-icon-16.svg";
@@ -26,6 +27,7 @@ import { adminSettingsSchema, type AdminSettingsFormValues } from './adminSettin
 const AI_RULE_PROMPT_MAX = 2000;
 
 const AdminSettings = () => {
+    usePageStylesheet([pageStyles.settingsCss]);
     const navigate = useNavigate();
     const { settingPayLoad, setSettingPayLoad, setAdminBoxTitle, adminBasePath } = useAdmin();
     const {
@@ -333,14 +335,21 @@ const AdminSettings = () => {
 
     return (
         <div className="admin-setting-box" id="adminSettingBox">
-            <div className="admin-setting-box__scroll">
-                <div className="row m-0 row-p">
-                    <div className={`col-lg-4 col-md-4 col-p ${settingPayLoad?.isAdmin ? 'd-none' : ''}`}>
-                        <div className="form-group form-row ">
-                            <label className="control-label" htmlFor="Name">
-                                Name
-                            </label>
-                            <div className="input-control">
+            <div className="admin-setting-box__scroll admin-setting-box__scroll--settings p-0 settings-container setting-main-section-left">
+                <div className="settings-v2">
+                    {/* ─── General ─── */}
+                    <section className="settings-section">
+                        <div className="settings-section-header">
+                            <h2 className="settings-section-title">General</h2>
+                        </div>
+                        <div className={`settings-row ${settingPayLoad?.isAdmin ? 'd-none' : ''}`}>
+                            <div className="settings-row-text">
+                                <label className="settings-row-title" htmlFor="name">Name</label>
+                                <span className="settings-row-desc">Name of the user these settings belong to.</span>
+                            </div>
+                            <div className="settings-input">
+                                <div className="form-group form-row m-0">
+                                    <div className="input-control">
                                 <Controller
                                     disabled
                                     name="name"
@@ -355,15 +364,19 @@ const AdminSettings = () => {
                                         />
                                     )}
                                 />
+                                </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div className={`col-lg-4 col-md-4 col-p ${settingPayLoad?.isAdmin ? 'd-none' : ''}`}>
-                        <div className="form-group form-row ">
-                            <label className="control-label" htmlFor="Email">
-                                Email
-                            </label>
-                            <div className="input-control">
+                        <div className={`settings-row ${settingPayLoad?.isAdmin ? 'd-none' : ''}`}>
+                            <div className="settings-row-text">
+                                <label className="settings-row-title" htmlFor="email">Email</label>
+                                <span className="settings-row-desc">Email address of the user.</span>
+                            </div>
+                            <div className="settings-input">
+                                
+                                <div className="form-group form-row m-0">
+                                    <div className="input-control">
                                 <Controller
                                     disabled
                                     name="email"
@@ -378,16 +391,21 @@ const AdminSettings = () => {
                                         />
                                     )}
                                 />
+                                </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div className="col-lg-4 col-md-4 col-p">
-                        <div className="form-group form-row ">
-                            <label className="control-label" htmlFor="file-size">
-                                File size (in MB)
-                            </label>
-                            <div className="input-control">
-                                <Controller
+                        <div className="settings-row settings-row-focus">
+                            <div className="settings-row-text">
+                                <label className="settings-row-title" htmlFor="file-size">File size (in MB)</label>
+                                <span className="settings-row-desc">Maximum size allowed for each attachment.</span>
+                            </div>
+                            <div className="input-control settings-input" data-settings-nav-field>
+                                
+
+                                 <div className="form-group form-row m-0">                                    
+                                    <div className="input-control">
+                                        <Controller
                                     name="fileSize"
                                     control={control}
                                     render={({ field: { onChange, value, ...field } }) => (
@@ -402,21 +420,24 @@ const AdminSettings = () => {
                                         />
                                     )}
                                 />
+                                    </div>
+                                </div>
+                                {errors.fileSize &&
+                                    <span className="invalid-feedback" style={{ display: 'block' }}>
+                                        {errors.fileSize.message}
+                                    </span>
+                                }
                             </div>
-                            {errors.fileSize &&
-                                <span className="invalid-feedback" style={{ display: 'block' }}>
-                                    {errors.fileSize.message}
-                                </span>
-                            }
                         </div>
-                    </div>
-                    <div className="col-12 col-p">
-                        <div className="form-group form-row mb-2">
-                            <label className="control-label" htmlFor="fileExtensionInput">
-                                Allowed file extensions
-                            </label>         
-                            <div className="input-control">
+                        <div className="settings-row settings-row-block settings-row-focus">
+                            <div className="settings-row-text">
+                                <label className="settings-row-title" htmlFor="fileExtensionInput">Allowed file extensions</label>
+                                <span className="settings-row-desc">Only attachments with these extensions can be sent.</span>
+                            </div>
+                            <div className="input-control admin-settings-block-control mt-2" data-settings-nav-field>
                                 <div className="admin-file-extension-combo" ref={fileExtensionComboRef}>
+                                    <div className="form-group form-row ">
+                                        <div className="input-control">
                                     <input                          
                                         type="text"
                                         className="form-control"
@@ -441,6 +462,8 @@ const AdminSettings = () => {
                                             setExtensionMenuOpen(false);
                                         }}
                                     />
+                                    </div>
+                                    </div>
                                     {extensionMenuOpen && (
                                         <div
                                             className="admin-file-extension-combo__menu"
@@ -483,259 +506,297 @@ const AdminSettings = () => {
                                     )}
                                 </div>
                             </div>
+                            <div className="tags-input-container mt-2 d-flex flex-wrap gap-2">
+                                {fileExtensions.map((extension) => (
+                                    <span key={extension} className="input-tag d-flex align-items-center">
+                                        <div className="file-icon-sprite">.{extension}</div>
+                                        <button
+                                            type="button"
+                                            className="ms-2 hover-link btn p-0 bg-transparent border-0"
+                                            onClick={() => removeExtension(extension)}
+                                        >
+                                            <InteractiveIcon
+                                                defaultIcon={closeIcon}
+                                                hoverIcon={closeIconHover}
+                                                activeIcon=""
+                                                isActive={false}
+                                                alt="Remove"
+                                                className="interactive-icon hover-image"
+                                                renderAs="img"
+                                                tooltip="Remove"
+                                            />
+                                        </button>
+                                    </span>
+                                ))}
+                            </div>
                         </div>
-                        <div className="tags-input-container mb-4 d-flex flex-wrap gap-2">
-                            {fileExtensions.map((extension) => (
-                                <span key={extension} className="input-tag d-flex align-items-center">
-                                    <div className="file-icon-sprite">.{extension}</div>
-                                    <button
-                                        type="button"
-                                        className="ms-2 hover-link btn p-0 bg-transparent border-0"
-                                        onClick={() => removeExtension(extension)}
-                                    >
-                                        <InteractiveIcon
-                                            defaultIcon={closeIcon}
-                                            hoverIcon={closeIconHover}
-                                            activeIcon=""
-                                            isActive={false}
-                                            alt="Remove"
-                                            className="interactive-icon hover-image"
-                                            renderAs="img"
-                                            tooltip="Remove"
+                    </section>
+
+                    {/* ─── Permissions ─── */}
+                    <section className="settings-section">
+                        <div className="settings-section-header">
+                            <h2 className="settings-section-title">Permissions</h2>
+                        </div>
+                        <div className="settings-row">
+                            <div className="settings-row-text">
+                                <span className="settings-row-title">Send to outside domains</span>
+                                <span className="settings-row-desc">Allow sending emails to addresses outside your organization.</span>
+                            </div>
+                            <div className="square-switch">
+                                <Controller
+                                    name="send"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <input
+                                            type="checkbox"
+                                            checked={field.value}
+                                            onChange={(e) => handleSendToggle(e.target.checked, field.onChange)}
+                                            ref={field.ref}
+                                            name={field.name}
+                                            id="send"
                                         />
-                                    </button>
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-                <div className="admin-options-hours-row">
-                    <div className="admin-options-hours-row__left">
-                        <div className="switch-settings">
-                            <div className="d-flex align-items-center justify-content-between mb-3">
-                                <span className="fs-12-commom">Send to outside domains</span>
-                                <div className="switch-toggale d-flex align-items-center justify-content-center">
-                                    <Controller
-                                        name="send"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <input
-                                                type="checkbox"
-                                                checked={field.value}
-                                                onChange={(e) => handleSendToggle(e.target.checked, field.onChange)}
-                                                ref={field.ref}
-                                                name={field.name}
-                                                id="send"
-                                            />
-                                        )}
-                                    />
-                                    <label htmlFor="send">Toggle</label>
-                                </div>
-                            </div>
-                            <div className="d-flex align-items-center justify-content-between mb-3">
-                                <span className="fs-12-commom">Receive from outside domains</span>
-                                <div className="switch-toggale d-flex align-items-center justify-content-center">
-                                    <Controller
-                                        name="receive"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <input
-                                                type="checkbox"
-                                                checked={field.value}
-                                                onChange={(e) => handleReceiveToggle(e.target.checked, field.onChange)}
-                                                ref={field.ref}
-                                                name={field.name}
-                                                id="receive"
-                                            />
-                                        )}
-                                    />
-                                    <label htmlFor="receive">Toggle</label>
-                                </div>
-                            </div>
-                            <div className="d-flex align-items-center justify-content-between mb-3">
-                                <span className="fs-12-commom">Both</span>
-                                <div className="switch-toggale d-flex align-items-center justify-content-center">
-                                    <Controller
-                                        name="both"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <input
-                                                type="checkbox"
-                                                checked={field.value}
-                                                onChange={(e) => handleBothToggle(e.target.checked, field.onChange)}
-                                                ref={field.ref}
-                                                name={field.name}
-                                                id="both"
-                                            />
-                                        )}
-                                    />
-                                    <label htmlFor="both">Toggle</label>
-                                </div>
-                            </div>
-                            <div className="d-flex align-items-center justify-content-between mb-3">
-                                <span className="fs-12-commom">Enable AI-powered features</span>
-                                <div className="switch-toggale d-flex align-items-center justify-content-center">
-                                    <Controller
-                                        name="aiFeatures"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <input
-                                                type="checkbox"
-                                                checked={field.value}           
-                                                onChange={(e) => field.onChange(e.target.checked)}
-                                                ref={field.ref}
-                                                name={field.name}
-                                                id="aiFeatures"
-                                            />
-                                        )}
-                                    />
-                                    <label htmlFor="aiFeatures">Toggle</label>
-                                </div>
-                            </div>
-                            <div className={`d-flex align-items-center justify-content-between mb-3 ${settingPayLoad?.isAdmin ? 'd-none' : ''}`}>
-                                <span className="fs-12-commom">Status (Active/Inactive)</span>
-                                <div className="switch-toggale d-flex align-items-center justify-content-center">
-                                    <Controller
-                                        name="status"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <input
-                                                type="checkbox"
-                                                checked={field.value}
-                                                onChange={(e) => field.onChange(e.target.checked)}
-                                                ref={field.ref}
-                                                name={field.name}
-                                                id="status"
-                                            />
-                                        )}
-                                    />
-                                    <label htmlFor="status">Toggle</label>
-                                </div>
+                                    )}
+                                />
+                                <label htmlFor="send" className="switch-label">Toggle</label>
                             </div>
                         </div>
-                        {isDefaultSettings && (
-                            <div className="admin-setting-section">
-                                <h6 className="admin-setting-section-title">Default rule</h6>
-                                <p className="admin-standard-hours-modal__hint" id="ai-rule-prompt-hint">
-                                    One rule for everyone. Apply it to a group from Rule Violations. Clear this field and save to remove the rule.
-                                </p>
-                                <div className="form-group form-row">
-                                    <label className="control-label" htmlFor="ai-rule-prompt">Rule</label>
-                                    <div className="input-control">
-                                        <textarea
-                                            id="ai-rule-prompt"
-                                            className="form-control admin-ai-rule-prompt"
-                                            rows={4}
-                                            maxLength={AI_RULE_PROMPT_MAX}
-                                            placeholder="Example: Do not send customer account numbers or passwords."
-                                            aria-describedby="ai-rule-prompt-hint ai-rule-prompt-count"
-                                            value={aiRulePrompt}
-                                            onChange={(event) => setAiRulePrompt(event.target.value.slice(0, AI_RULE_PROMPT_MAX))}
+                        <div className="settings-row">
+                            <div className="settings-row-text">
+                                <span className="settings-row-title">Receive from outside domains</span>
+                                <span className="settings-row-desc">Allow receiving emails from addresses outside your organization.</span>
+                            </div>
+                            <div className="square-switch">
+                                <Controller
+                                    name="receive"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <input
+                                            type="checkbox"
+                                            checked={field.value}
+                                            onChange={(e) => handleReceiveToggle(e.target.checked, field.onChange)}
+                                            ref={field.ref}
+                                            name={field.name}
+                                            id="receive"
                                         />
-                                        <span className="admin-ai-rule-count" id="ai-rule-prompt-count">
-                                            {aiRulePrompt.length}/{AI_RULE_PROMPT_MAX}
-                                        </span>
-                                    </div>
+                                    )}
+                                />
+                                <label htmlFor="receive" className="switch-label">Toggle</label>
+                            </div>
+                        </div>
+                        <div className="settings-row">
+                            <div className="settings-row-text">
+                                <span className="settings-row-title">Both</span>
+                                <span className="settings-row-desc">Turn sending and receiving for outside domains on or off together.</span>
+                            </div>
+                            <div className="square-switch">
+                                <Controller
+                                    name="both"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <input
+                                            type="checkbox"
+                                            checked={field.value}
+                                            onChange={(e) => handleBothToggle(e.target.checked, field.onChange)}
+                                            ref={field.ref}
+                                            name={field.name}
+                                            id="both"
+                                        />
+                                    )}
+                                />
+                                <label htmlFor="both" className="switch-label">Toggle</label>
+                            </div>
+                        </div>
+                        <div className="settings-row ">
+                            <div className="settings-row-text">
+                                <span className="settings-row-title">Enable AI-powered features</span>
+                                <span className="settings-row-desc">Turn AI-powered features on or off.</span>
+                            </div>
+                            <div className="square-switch">
+                                <Controller
+                                    name="aiFeatures"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <input
+                                            type="checkbox"
+                                            checked={field.value}
+                                            onChange={(e) => field.onChange(e.target.checked)}
+                                            ref={field.ref}
+                                            name={field.name}
+                                            id="aiFeatures"
+                                        />
+                                    )}
+                                />
+                                <label htmlFor="aiFeatures" className="switch-label">Toggle</label>
+                            </div>
+                        </div>
+                        <div className={`settings-row ${settingPayLoad?.isAdmin ? 'd-none' : ''}`}>
+                            <div className="settings-row-text">
+                                <span className="settings-row-title">Status (Active/Inactive)</span>
+                                <span className="settings-row-desc">Set whether this account is active.</span>
+                            </div>
+                            <div className="square-switch">
+                                <Controller
+                                    name="status"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <input
+                                            type="checkbox"
+                                            checked={field.value}
+                                            onChange={(e) => field.onChange(e.target.checked)}
+                                            ref={field.ref}
+                                            name={field.name}
+                                            id="status"
+                                        />
+                                    )}
+                                />
+                                <label htmlFor="status" className="switch-label">Toggle</label>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* {isDefaultSettings && (
+                        <section className="settings-section">
+                            <div className="settings-section-header">
+                                <h2 className="settings-section-title">Default rule</h2>
+                            </div>
+                            <div className="settings-row settings-row-block">
+                                <div className="settings-row-text">
+                                    <label className="settings-row-title" htmlFor="ai-rule-prompt">Rule</label>
+                                    <span className="settings-row-desc" id="ai-rule-prompt-hint">
+                                        One rule for everyone. Apply it to a group from Rule Violations. Clear this field and save to remove the rule.
+                                    </span>
+                                </div>
+                                <div className="input-control admin-settings-block-control">
+                                    <textarea
+                                        id="ai-rule-prompt"
+                                        className="form-control admin-ai-rule-prompt"
+                                        rows={4}
+                                        maxLength={AI_RULE_PROMPT_MAX}
+                                        placeholder="Example: Do not send customer account numbers or passwords."
+                                        aria-describedby="ai-rule-prompt-hint ai-rule-prompt-count"
+                                        value={aiRulePrompt}
+                                        onChange={(event) => setAiRulePrompt(event.target.value.slice(0, AI_RULE_PROMPT_MAX))}
+                                    />
+                                    <span className="admin-ai-rule-count" id="ai-rule-prompt-count">
+                                        {aiRulePrompt.length}/{AI_RULE_PROMPT_MAX}
+                                    </span>
                                 </div>
                             </div>
-                        )}
-                        {isUserSettings && (
-                            <div className="admin-setting-section">
-                                <h6 className="admin-setting-section-title">Change password</h6>
-                                <p className="admin-standard-hours-modal__hint">
-                                    Leave both fields blank to keep the current password.
-                                </p>
-                                <div className="form-group form-row">
-                                    <label className="control-label" htmlFor="new-password">
-                                        New password
-                                    </label>
-                                    <div className="input-control">
-                                        <div className="input-icon-add">
-                                            <Controller
-                                                name="password"
-                                                control={control}
-                                                render={({ field }) => (
-                                                    <input
-                                                        {...field}
-                                                        type={showPassword ? 'text' : 'password'}
-                                                        className="form-control"
-                                                        id="new-password"
-                                                        placeholder="New password"
-                                                        autoComplete="new-password"
-                                                    />
-                                                )}
-                                            />
-                                            <img
-                                                src={showPassword ? passwordShowIcon : passwordHideIcon}
-                                                alt={showPassword ? 'Hide password' : 'Show password'}
-                                                className="input-icon-3"
-                                                onClick={() => setShowPassword((current) => !current)}
-                                                style={{ cursor: 'pointer' }}
-                                            />
+                        </section>
+                    )} */}
+
+                    {isUserSettings && (
+                        <section className="settings-section">
+                            <div className="settings-section-header">
+                                <h2 className="settings-section-title">Change password</h2>
+                            </div>
+                            <div className="settings-row settings-row-focus">
+                                <div className="settings-row-text">
+                                    <label className="settings-row-title" htmlFor="new-password">New password</label>
+                                    <span className="settings-row-desc">Leave both fields blank to keep the current password.</span>
+                                </div>
+                                <div className="input-control settings-input" data-settings-nav-field>
+                                    <div className="form-group form-row m-0">
+                                        <div className="input-control">
+                                            <div className="input-icon-add">
+                                                <Controller
+                                                    name="password"
+                                                    control={control}
+                                                    render={({ field }) => (
+                                                        <input
+                                                            {...field}
+                                                            type={showPassword ? 'text' : 'password'}
+                                                            className="form-control"
+                                                            id="new-password"
+                                                            placeholder="New password"
+                                                            autoComplete="new-password"
+                                                        />
+                                                    )}
+                                                />
+                                                <img
+                                                    src={showPassword ? passwordShowIcon : passwordHideIcon}
+                                                    alt={showPassword ? 'Hide password' : 'Show password'}
+                                                    className="input-icon-3"
+                                                    onClick={() => setShowPassword((current) => !current)}
+                                                    style={{ cursor: 'pointer' }}
+                                                />
+                                            </div>
+                                            {errors.password && (
+                                                <span className="invalid-feedback" style={{ display: 'block' }}>
+                                                    {errors.password.message}
+                                                </span>
+                                            )}
                                         </div>
                                     </div>
-                                    {errors.password && (
-                                        <span className="invalid-feedback" style={{ display: 'block' }}>
-                                            {errors.password.message}
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="form-group form-row">
-                                    <label className="control-label" htmlFor="confirm-password">
-                                        Confirm password
-                                    </label>
-                                    <div className="input-control">
-                                        <div className="input-icon-add">
-                                            <Controller
-                                                name="confirmPassword"
-                                                control={control}
-                                                render={({ field }) => (
-                                                    <input
-                                                        {...field}
-                                                        type={showConfirmPassword ? 'text' : 'password'}
-                                                        className="form-control"
-                                                        id="confirm-password"
-                                                        placeholder="Confirm password"
-                                                        autoComplete="new-password"
-                                                    />
-                                                )}
-                                            />
-                                            <img
-                                                src={showConfirmPassword ? passwordShowIcon : passwordHideIcon}
-                                                alt={showConfirmPassword ? 'Hide password' : 'Show password'}
-                                                className="input-icon-3"
-                                                onClick={() => setShowConfirmPassword((current) => !current)}
-                                                style={{ cursor: 'pointer' }}
-                                            />
-                                        </div>
-                                    </div>
-                                    {errors.confirmPassword && (
-                                        <span className="invalid-feedback" style={{ display: 'block' }}>
-                                            {errors.confirmPassword.message}
-                                        </span>
-                                    )}
                                 </div>
                             </div>
-                        )}
-                    </div>
-                    <UserStandardHoursFields
-                        enabled={hoursEnabled}
-                        timeZone={timeZone}
-                        days={standardDays}
-                        onEnabledChange={setHoursEnabled}
-                        onTimeZoneChange={setTimeZone}
-                        onDayChange={updateStandardDay}
-                        hint={
-                            isUserSettings
-                                ? 'Emails outside these hours appear in Out of Hours Emails for this user.'
-                                : 'Default hours for users. Emails outside these hours appear in Out of Hours Emails.'
-                        }
-                    />
+                            <div className="settings-row settings-row-focus">
+                                <div className="settings-row-text">
+                                    <label className="settings-row-title" htmlFor="confirm-password">Confirm password</label>
+                                    <span className="settings-row-desc">Re-enter the new password to confirm it.</span>
+                                </div>
+                                <div className="input-control settings-input" data-settings-nav-field>
+                                    <div className="form-group form-row m-0">
+                                        <div className="input-control">
+                                            <div className="input-icon-add">
+                                                <Controller
+                                                    name="confirmPassword"
+                                                    control={control}
+                                                    render={({ field }) => (
+                                                        <input
+                                                            {...field}
+                                                            type={showConfirmPassword ? 'text' : 'password'}
+                                                            className="form-control"
+                                                            id="confirm-password"
+                                                            placeholder="Confirm password"
+                                                            autoComplete="new-password"
+                                                        />
+                                                    )}
+                                                />
+                                                <img
+                                                    src={showConfirmPassword ? passwordShowIcon : passwordHideIcon}
+                                                    alt={showConfirmPassword ? 'Hide password' : 'Show password'}
+                                                    className="input-icon-3"
+                                                    onClick={() => setShowConfirmPassword((current) => !current)}
+                                                    style={{ cursor: 'pointer' }}
+                                                />
+                                            </div>
+                                            {errors.confirmPassword && (
+                                                <span className="invalid-feedback" style={{ display: 'block' }}>
+                                                    {errors.confirmPassword.message}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    {/* ─── Standard hours ─── */}
+                    <section className="settings-section">
+                        <div className="settings-section-header">
+                            <h2 className="settings-section-title">Standard hours</h2>
+                        </div>
+                        <UserStandardHoursFields
+                            enabled={hoursEnabled}
+                            timeZone={timeZone}
+                            days={standardDays}
+                            onEnabledChange={setHoursEnabled}
+                            onTimeZoneChange={setTimeZone}
+                            onDayChange={updateStandardDay}
+                            hint={
+                                isUserSettings
+                                    ? 'Emails outside these hours appear in Out of Hours Emails for this user.'
+                                    : 'Default hours for users. Emails outside these hours appear in Out of Hours Emails.'
+                            }
+                        />
+                    </section>
                 </div>
             </div>
-            <div className="admin-setting-box__footer">
+            <div className="settings-footer d-flex gap-2">
                 <SubmitButton
-                    className="btn-new mb-0 send-btn d-flex align-items-center loading-spinner"            
+                    className="btn-new btn-new-bg mb-0 send-btn d-flex align-items-center loading-spinner"            
                     onClick={handleSubmit(onSubmit, (errors: any) => {
                         console.log('SUBMIT BLOCKED BY ERRORS:', errors);
                         showError("Please fix the validation errors before submitting");

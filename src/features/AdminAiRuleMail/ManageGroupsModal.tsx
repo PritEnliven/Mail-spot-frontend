@@ -1,4 +1,5 @@
 import BaseModal from '@components/ui/BaseModal';
+import LoadingButton from '@components/ui/form/LoadingButton';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
 import Select2Wrapper, { type MultiOption } from '@components/ui/form/Select2Wrapper';
 import { showError, showSuccess } from '@components/ui/toast/toastNotification';
@@ -317,9 +318,9 @@ const ManageGroupsModal = ({ onClose, onChanged, startCreating = false, initialG
                                     <div className="admin-group-rule-form__actions">
                                         <div className="admin-group-rule-form__actions-end">
                                             <button type="button" className="btn-new" onClick={onClose} disabled={saving}>Cancel</button>
-                                            <button type="button" className="btn-new btn-new-bg" onClick={saveGroup} disabled={saving}>
-                                                {saving ? 'Saving…' : editingId ? 'Save' : 'Create group rule'}
-                                            </button>
+                                            <LoadingButton onClick={saveGroup} loading={saving}>
+                                                {editingId ? 'Save' : 'Create group rule'}
+                                            </LoadingButton>
                                         </div>
                                     </div>
                             </div>

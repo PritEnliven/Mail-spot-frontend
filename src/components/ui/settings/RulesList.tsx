@@ -1,12 +1,10 @@
 import React from 'react';
-import { useAuth } from '@context/AuthContext';
 import editIcon from "@images/edit2-icon.svg"
 import editIconHover from "@images/edit2-icon-hover.svg"
 import deleteIcon from "@images/trash-icon.svg"
 import deleteIconHover from "@images/trash-icon-hover.svg"
 import { formatDate, TimeFormat } from '@utils/dateUtil';
 import {
-    formatForwardStatusLabel,
     forwardEntriesFromActions,
     isForwardActionType,
     type ForwardRecipientEntry,
@@ -61,10 +59,15 @@ const fieldMap: Record<string, string> = {
     from: 'From',
     to: 'To',
     subject: 'Subject',
+    hasWord: 'Has the words',
+    doesNotHave: "Doesn't have",
     size: 'Size',
     receivedAt: 'Received',
     hasAttachments: 'Attachments',
 };
+
+// The label already says what the match is, so the operator is not shown.
+const selfDescribingFields = new Set(['hasWord', 'doesNotHave']);
 
 const operatorMap: Record<string, string> = {
     equals: 'equals',
@@ -126,7 +129,7 @@ export const formatCondition = (condition: Condition): string => {
 
     const label = fieldMap[field] || field;
     const displayValue = formatConditionValue(field, value);
-    const operatorLabel = operatorMap[operator] || operator;
+    const operatorLabel = selfDescribingFields.has(field) ? '' : (operatorMap[operator] || operator);
 
     return `${label} ${operatorLabel} ${displayValue}`.replace(/\s+/g, ' ').trim();
 };
@@ -152,6 +155,11 @@ const formatAction = (action: Action): string => {
             const entries = forwardEntriesFromActions([action]);
             return `Forward to ${entries.length ? entries.map((e) => e.email).join(', ') : 'email'}`;
         }
+        case 'neverSpam':
+        case 'neverSendToSpam':
+        case 'neverMarkAsSpam':
+        case 'notSpam':
+            return 'Never send it to spam';
         default:
             return type;
     }
@@ -167,14 +175,55 @@ const conditionChips = (condition: Condition): string[] => {
     return [formatConditionValue(field, value)];
 };
 
+const NAME_EMAIL_RE = /^(.*?)\s*\(([^()\s]+@[^()\s]+)\)\s*$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+$/;
+
+/** One value chip. "Name (a@b.com)" gets an avatar, a bare email gets the grey chip. */
+const ValueChip: React.FC<{ text: string }> = ({ text }) => {
+    const named = text.match(NAME_EMAIL_RE);
+    if (named && named[1]) {
+        return (
+            <span className="settings-rule-chip">
+                <span className="settings-rule-avatar">{named[1].trim().charAt(0).toUpperCase()}</span>
+                <span>{text}</span>
+            </span>
+        );
+    }
+    const isEmail = EMAIL_RE.test(text);
+    return (
+        <span className={`settings-rule-chip${isEmail ? ' settings-rule-chip--plain' : ''}`}>
+            {text}
+        </span>
+    );
+};
+
+/** Recipient inside the Forward chip: "Name (a@b.com)" gets the avatar, a bare email is plain text. */
+const RecipientText: React.FC<{ text: string }> = ({ text }) => {
+    const named = text.match(NAME_EMAIL_RE);
+    if (named && named[1]) {
+        return (
+            <>
+                <span className="settings-rule-avatar">{named[1].trim().charAt(0).toUpperCase()}</span>
+                <span>{text}</span>
+            </>
+        );
+    }
+    return <span>{text}</span>;
+};
+
+/** chip + trailing comma (kept together so the comma never wraps alone) */
+const Item: React.FC<{ last: boolean; children: React.ReactNode }> = ({ last, children }) => (
+    <span className="settings-rule-item">
+        {children}
+        {!last && <span className="settings-rule-sep">,</span>}
+    </span>
+);
+
 const RulesList: React.FC<RulesListProps> = ({
     rules = [],
     onEdit,
     onDelete,
-    onReRequestForward,
-    reRequestingKey = null,
 }) => {
-    const { isOrgWorkspace } = useAuth();
 
     if (!rules || rules.length === 0) {
         return (
@@ -185,122 +234,120 @@ const RulesList: React.FC<RulesListProps> = ({
     return (
         <div id="rulesList" className="settings-rule-list">
             {rules.map((rule) => {
-                const conditionText = rule.conditions?.length
-                    ? rule.conditions.map(c => formatCondition(c)).join(` ${rule.logic} `)
-                    : 'No conditions';
+                const conditions = rule.conditions || [];
+                const actions = rule.actions || [];
 
-                const forwardEntries = forwardEntriesFromActions(rule.actions);
-                const showForwardApproval = isOrgWorkspace && forwardEntries.length > 0;
-                const nonForwardActions = showForwardApproval
-                    ? (rule.actions || []).filter((a) => !isForwardActionType(a?.type))
-                    : (rule.actions || []);
-                const actionsText = nonForwardActions.length
-                    ? nonForwardActions.map(a => formatAction(a)).join(', ')
-                    : (showForwardApproval ? '' : 'No actions');
-                const hasPendingForward = showForwardApproval && forwardEntries.some((entry) => entry.status === 'pending');
+                const forwardEntries = forwardEntriesFromActions(actions);
+
+                // Keep original action order; all forward actions collapse into one "Forward to" chip.
+                let forwardRendered = false;
+                const actionNodes: React.ReactNode[] = [];
+                actions.forEach((action, index) => {
+                    if (forwardEntries.length > 0 && isForwardActionType(action?.type)) {
+                        if (forwardRendered) return;
+                        forwardRendered = true;
+                        actionNodes.push(
+                            <span key={`fwd-${index}`} className="settings-rule-chip settings-rule-chip--forward">
+                                <span>Forward to :</span>
+                                {forwardEntries.map((entry, entryIndex) => (
+                                    <span key={entry.email} className="settings-rule-forward-entry">
+                                        <RecipientText text={entry.email} />
+                                        {entryIndex < forwardEntries.length - 1 && <span className="settings-rule-forward-sep">,</span>}
+                                    </span>
+                                ))}
+                            </span>
+                        );
+                        return;
+                    }
+                    const label = formatAction(action);
+                    if (label) {
+                        actionNodes.push(
+                            <span key={`act-${index}`} className="settings-rule-chip">{label}</span>
+                        );
+                    }
+                });
 
                 return (
-                    <div key={rule._id} className="single-filter-blocked-box">
-                        <div className="d-flex align-items-center justify-content-between w-100">
-                            <div className="d-block">
-                                <p className="m-0">
-                                    <span className="fs-12-commom me-1">Matches:</span>
-                                    <span className="fs-12-commom"><strong>{conditionText}</strong></span>
-                                </p>
-                                {actionsText && (
-                                    <span className="fs-12-commom d-block">Do this: {actionsText}</span>
-                                )}
-                                {showForwardApproval && (
-                                    <div className="rule-forward-summary mt-1">
-                                        <span className="fs-12-commom me-1">
-                                            {actionsText ? 'Forward to:' : 'Do this: Forward to'}
-                                        </span>
-                                        <div className="rule-forward-entry-list">
-                                            {forwardEntries.map((entry) => {
-                                                const requestKey = `${rule._id}:${entry.email}`;
-                                                const isReRequesting = reRequestingKey === requestKey;
-                                                return (
-                                                    <span
-                                                        key={entry.email}
-                                                        className="rule-forward-entry-chip"
-                                                        title={
-                                                            entry.status === 'rejected' && entry.rejectionReason
-                                                                ? `Rejected: ${entry.rejectionReason}`
-                                                                : undefined
-                                                        }
-                                                    >
-                                                        <span className="rule-forward-entry-email">{entry.email}</span>
-                                                        <span
-                                                            className={`rule-forward-status-badge rule-forward-status-badge--${entry.status}`}
-                                                        >
-                                                            {formatForwardStatusLabel(entry.status)}
-                                                        </span>
-                                                        {entry.status === 'rejected' && onReRequestForward && (
-                                                            <button
-                                                                type="button"
-                                                                className="rule-forward-rerequest-btn"
-                                                                disabled={isReRequesting}
-                                                                onClick={(e) => {
-                                                                    e.preventDefault();
-                                                                    e.stopPropagation();
-                                                                    void onReRequestForward(rule, entry.email);
-                                                                }}
-                                                            >
-                                                                {isReRequesting ? 'Requesting...' : 'Re-request'}
-                                                            </button>
-                                                        )}
-                                                    </span>
-                                                );
-                                            })}
+                    <div key={rule._id} className="settings-rule-card">
+                        <div className="settings-rule-body">
+                            <div className="settings-rule-label">Matches:</div>
+                            {conditions.length === 0 && (
+                                <div className="settings-rule-line">
+                                    <span className="settings-rule-chip">No conditions</span>
+                                </div>
+                            )}
+                            {conditions.map((condition, conditionIndex) => {
+                                const chips = conditionChips(condition);
+                                return (
+                                    <React.Fragment key={conditionIndex}>
+                                        {conditionIndex > 0 && (
+                                            <div className="settings-rule-line">
+                                                <span className="settings-rule-logic">{rule.logic || 'AND'}</span>
+                                            </div>
+                                        )}
+                                        <div className="settings-rule-line">
+                                            <span className="settings-rule-field">
+                                                {fieldMap[condition.field] || condition.field}
+                                            </span>
+                                            {!implicitOperators.has(condition.operator) && !selfDescribingFields.has(condition.field) && (
+                                                <span className="settings-rule-operator">
+                                                    {operatorMap[condition.operator] || condition.operator}
+                                                </span>
+                                            )}
+                                            {chips.map((chip, chipIndex) => (
+                                                <Item key={`${chip}-${chipIndex}`} last={chipIndex === chips.length - 1}>
+                                                    <ValueChip text={chip} />
+                                                </Item>
+                                            ))}
                                         </div>
-                                        {forwardEntries.some((entry) => entry.status === 'rejected' && entry.rejectionReason) && (
-                                            <span className="rule-forward-rejected-note">
-                                                {forwardEntries
-                                                    .filter((entry) => entry.status === 'rejected' && entry.rejectionReason)
-                                                    .map((entry) => `${entry.email}: ${entry.rejectionReason}`)
-                                                    .join(' | ')}
-                                            </span>
-                                        )}
-                                        {hasPendingForward && (
-                                            <span className="rule-forward-pending-note">
-                                                Emails forward only after admin approval.
-                                            </span>
-                                        )}
-                                    </div>
+                                    </React.Fragment>
+                                );
+                            })}
+
+                            <div className="settings-rule-label">Do this:</div>
+                            <div className="settings-rule-line">
+                                {actionNodes.length === 0 && (
+                                    <span className="settings-rule-chip">No actions</span>
                                 )}
+                                {actionNodes.map((node, nodeIndex) => (
+                                    <Item key={nodeIndex} last={nodeIndex === actionNodes.length - 1}>
+                                        {node}
+                                    </Item>
+                                ))}
                             </div>
+
                         </div>
-                        <div className="settings-row-actions align-self-start">
-                                <a
-                                    className="hover-link d-flex align-items-center"
-                                    onClick={() => onEdit?.(rule)}
-                                >
-                                    <InteractiveIcon
-                                        defaultIcon={editIcon}
-                                        hoverIcon={editIconHover}
-                                        activeIcon=""
-                                        isActive={false}
-                                        alt=""
-                                        className="interactive-icon hover-image"
-                                        renderAs="img"
-                                        tooltip="Edit"
-                                    />
-                                </a>
-                                <a
-                                    className="hover-link d-flex align-items-center icon-hover-effect"
-                                    onClick={() => onDelete?.(rule._id)}
-                                >
-                                    <InteractiveIcon
-                                        defaultIcon={deleteIcon}
-                                        hoverIcon={deleteIconHover}
-                                        activeIcon=""
-                                        isActive={false}
-                                        alt=""
-                                        className="interactive-icon hover-image"
-                                        renderAs="img"
-                                        tooltip="Delete"
-                                    />
-                                </a>
+                        <div className="settings-row-actions settings-rule-actions">
+                            <a
+                                className="hover-link d-flex align-items-center"
+                                onClick={() => onEdit?.(rule)}
+                            >
+                                <InteractiveIcon
+                                    defaultIcon={editIcon}
+                                    hoverIcon={editIconHover}
+                                    activeIcon=""
+                                    isActive={false}
+                                    alt=""
+                                    className="interactive-icon hover-image"
+                                    renderAs="img"
+                                    tooltip="Edit"
+                                />
+                            </a>
+                            <a
+                                className="hover-link d-flex align-items-center icon-hover-effect"
+                                onClick={() => onDelete?.(rule._id)}
+                            >
+                                <InteractiveIcon
+                                    defaultIcon={deleteIcon}
+                                    hoverIcon={deleteIconHover}
+                                    activeIcon=""
+                                    isActive={false}
+                                    alt=""
+                                    className="interactive-icon hover-image"
+                                    renderAs="img"
+                                    tooltip="Delete"
+                                />
+                            </a>
                         </div>
                     </div>
                 );

@@ -13,6 +13,8 @@ export const editRuleSchema = z.object({
     from: z.array(z.string()).optional(),
     to: z.array(z.string()).optional(),
     subject: z.string().optional(),
+    hasWord: z.string().optional(),
+    doesNotHave: z.string().optional(),
     attachmentSize: z.enum(ATTACHMENT_SIZE_LABELS as [string, ...string[]]).optional().or(z.literal('')),
     dateRange: z.array(z.date()).max(2).optional(),
 }).superRefine((data, ctx) => {

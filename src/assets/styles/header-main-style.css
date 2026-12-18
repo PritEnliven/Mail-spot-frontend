@@ -100,10 +100,7 @@ p {
 }
 
 .left-side-bar-main nav {
-  /* height: calc(100vh - 131px); */
   height: calc(100vh - 119px);
-  /* Custom scrollbar lives on .nav-custom-scroll-content; keep nav itself
-     from also scrolling or two bars appear when folder sections collapse. */
   overflow: hidden;
   padding-top: 8px;
   padding-bottom: 8px;
@@ -326,7 +323,9 @@ p {
    (main content shell, mail details header, box title)
    ================================================================ */
 
+
 .right-side-bar-main {
+  position: relative; /* sidebar ke upar paint hoga */
   width: calc(100% - 200px);
   background-color: #ffffff;
   box-shadow: -1px 0px 4px 0px #0000001f;
@@ -336,6 +335,8 @@ p {
   border-radius: 10px 0 0 10px;
   height: 100vh;
   overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 1px;
 }
 
 .right-side-bar-main-expanded {
@@ -408,8 +409,8 @@ p {
   color: #212121;
   font-size: 14px;
   font-weight: 500;
-  line-height: normal;
-  margin: 0 0 7px 0;
+  line-height:20px;
+  /* margin: 0 0 7px 0; */
   text-overflow: ellipsis;
   max-width: 170px;
   overflow: hidden;
@@ -650,7 +651,10 @@ p {
   transform: translate(0px, 53px) !important;
   overflow: hidden;
 }
-
+.dropdown-menu.mail-profile-box{
+  border: 1px solid #BBC0C4;
+  box-shadow: 0px 1px 3px 0px #0000001F;
+}
 .profile-sec-new-box {
   width: 320px;
   height: auto;
@@ -702,7 +706,7 @@ span.powered-sec {
 .profile-sec-people::before {
   content: "";
   background-image: url(../images/profile-new-bg.svg);
-  background-size: contain;
+  background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
   width: 100%;
@@ -2624,12 +2628,10 @@ a.ck.ck-button.ck-button_with-text .ck-button__label {
 .ck.ck-dropdown .ck-dropdown__panel.ck-dropdown__panel_sme,
 .ck.ck-dropdown .ck-dropdown__panel.ck-dropdown__panel_smw,
 .ck.ck-dropdown .ck-dropdown__panel.ck-dropdown__panel_sw {
-    bottom: auto;
-    top: 30px;
     border-radius: 4px !important;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.16);
-    border: 1px solid #bbc0c4;
+    box-shadow: 0px 1px 3px 0px #00000029, 0px 0px 1px 0px #0000001A !important;
     overflow: auto;
+    border: 0;
 }
 
 /* Panel alignment (north-east / south-east) */
@@ -3261,7 +3263,7 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
 
 .ck.ck-reset.ck-dropdown__panel .ck-list .ck-button__label {
     font-family: "DM Sans", sans-serif;
-    font-size: 13px !important;
+    font-size: 12px !important;
     font-weight: 500;
     color: #212121 !important;
 }
@@ -3623,6 +3625,7 @@ button.ck.ck-button.ck-on.ck-color-grid__tile:hover {
 .ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar > .ck-toolbar__items > * {
     width: auto !important;
     margin: 0 !important;
+    line-height: 18px;
 }
 
 /* Separators: 1 x 16px, plus one at each end of the bar (like the design) */
@@ -3737,7 +3740,6 @@ body .ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-too
 body .ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button.ck-on .ck-icon.ck-button__icon,
 body .ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-toolbar__items > .ck-dropdown > .ck-dropdown__button.ck-on .ck-icon.ck-button__icon * {
     color: #0073b6 !important;
-    fill: #0073b6 !important;
 }
 
 /* Disabled */
@@ -3755,7 +3757,7 @@ body .ck-formatting-options-dropdown > .ck-dropdown__panel > .ck-toolbar .ck-too
     padding: 0;
     font-family: "DM Sans", sans-serif;
     font-size: 12px !important;
-    font-weight: 400;
+    font-weight: 500;
     line-height: 16px;
     color: #212121 !important;
 }
@@ -4000,7 +4002,7 @@ body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-opt
 :is(.compose-email-modal, .reply-mail-box) .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-options-dropdown) > .ck-dropdown__panel,
 :is(.compose-email-modal, .reply-mail-box) .ck.ck-dropdown:has(.ck-insert-table-dropdown__grid) > .ck-dropdown__panel {
     top: auto !important;
-    bottom: calc(100% + 4px) !important;
+    bottom: calc(100% + 10px) !important;
     z-index: 30 !important;
     width: max-content !important;
     min-width: 0 !important;
@@ -4050,9 +4052,9 @@ body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-opt
     top: auto !important;
     bottom: calc(100% + 4px) !important;
     overflow: visible;
-    border: 1px solid #bbc0c4;
+    border: 0;
     border-radius: 4px !important;
-    box-shadow: 0 1px 3px #00000029;
+    box-shadow: 0px 1px 3px 0px #00000029, 0px 0px 1px 0px #0000001A !important;
 }
 
 
@@ -4131,7 +4133,7 @@ body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-opt
     background: #fafafa !important;
     border: 0 !important;
     border-radius: 4px !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 2px rgba(0, 0, 0, 0.16) !important;
+    box-shadow: 0px 1px 3px 0px #00000029, 0px 0px 2px 0px #00000029 !important;
 }
 
 .ck.ck-text-colors-panel {
@@ -4150,11 +4152,11 @@ body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-opt
     height: 19px;
     font-family: "DM Sans", sans-serif !important;
     font-size: 13px;
-    font-weight: 400;
+    font-weight: 500;
     line-height: 19px;
     text-align: center;
     color: #212121;
-    background: rgba(0, 0, 0, 0.06);
+    background: #0000000F;
     border-radius: 4px;
 }
 
@@ -4175,7 +4177,7 @@ body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-opt
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 50% !important;
+    border-radius: 20px !important;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), inset 0 1px 2px rgba(0, 0, 0, 0.24) !important;
 }
 
@@ -4194,7 +4196,7 @@ body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-opt
 /* Selected: 2px inner border + 2px #212121 ring with a 2px gap (24px total) */
 .ck-text-colors-panel .ck.ck-color-grid__tile.ck-on,
 .ck-text-colors-panel .ck.ck-color-grid__tile.ck-on:hover {
-    outline: 2px solid #212121 !important;
+    outline: 1px solid #212121 !important;
     outline-offset: 2px !important;
     box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.12), inset 0 1px 2px rgba(0, 0, 0, 0.24) !important;
 }
@@ -4213,6 +4215,10 @@ body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-opt
     border: 0 !important;
     border-radius: 4px !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 0 1px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0px 1px 3px 0px #00000029, 0px 0px 1px 0px #0000001A !important;
+
+
+
 }
 
 :is(.compose-email-modal, .reply-mail-box) .ck.ck-dropdown:has(.ck-insert-table-dropdown__grid) > .ck-dropdown__panel.ck-dropdown__panel {
@@ -4333,12 +4339,31 @@ body .ck.ck-dropdown:is(.ck-alignment-dropdown, .ck-lists-dropdown, .ck-code-opt
   border-radius: 5px;
   min-width: 65px;
   line-height: 18px;
+  position: relative;
 }
 
 .btn-new:has(img) {
   padding: 5px 10px;
   gap: 8px;
 }
+/* START:: New loader  */
+.btn-new__spinner {display: none;position: absolute;top: 50%;left: 50%;width: 30px;height: 30px;margin: -10px 0 0 -10px;stroke: currentColor;}
+.btn-new__track {stroke-opacity: 0.5;}
+.btn-new.is-loading {pointer-events: none;}
+.btn-new.is-loading .btn-new__label {visibility: hidden;}
+.btn-new.is-loading .btn-new__spinner {display: block;}
+.btn-new__spin {transform-box: view-box;transform-origin: 10px 10px;will-change: transform;animation: btn-new-rot 2s linear infinite;}
+.btn-new__arc {animation: btn-new-dash 1.6s cubic-bezier(0.45, 0.05, 0.25, 1) infinite;}
+@keyframes btn-new-rot {to { transform: rotate(360deg); }}
+@keyframes btn-new-dash {0%   { stroke-dasharray: 6 94;  stroke-dashoffset: 0; } 50%  { stroke-dasharray: 66 34; stroke-dashoffset: -22; } 100% { stroke-dasharray: 6 94;  stroke-dashoffset: -100; }}
+@media (prefers-reduced-motion: reduce) {.btn-new__spin,.btn-new__arc { animation-duration: 4s; }}
+.btn-new.btn-new-bg.is-loading,
+.btn-new.btn-new-bg.is-loading:hover {
+  background-color: #0097ef;
+  border-color: #0097ef;
+  color: #fff;
+}
+/* END:: New loader  */
 
 .btn-new-bg {
   background-color: #0097ef;
@@ -5926,6 +5951,29 @@ body .flatpickr-calendar.OnlyYear .flatpickr-month {
   overflow: visible;
 }
 
+/* Mail list toolbar "More" menu: wide enough for "Mark as not important" on one line */
+#toolBarBox .more-actions-dropdown > .dropdown-menu {
+  min-width: 240px;
+}
+/* Override .react-dropdown .dropdown-item { max-width: 160px } so text and hover fill the menu width */
+#toolBarBox .more-actions-dropdown > .dropdown-menu > .dropdown-item,
+#toolBarBox .more-actions-dropdown > .dropdown-menu > .dropend > .react-subdropdown-menu {
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+/* Move to submenu: icon + folder name, full-width hover */
+#toolBarBox .more-actions-dropdown .react-subdropdown {
+  min-width: 200px;
+}
+#toolBarBox .more-actions-dropdown .react-subdropdown .dropdown-item {
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
 .more-actions-dropdown .dropdown:not(.dropend) {
   position: relative;
 }
@@ -7447,3 +7495,112 @@ input::-webkit-search-cancel-button { display: none; }
   to { clip-path: inset(-4px); opacity: 1; }
 }
 /* END:: SEARCH BAR */
+
+
+
+/* START:: Square switch */
+.square-switch {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  width: 48px;
+  min-width: 48px;
+}
+
+.square-switch input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.square-switch label {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 48px;
+  width: 48px;
+  min-width: 48px;
+  max-width: 48px;
+  height: 30px;
+  min-height: 30px;
+  max-height: 30px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-indent: -9999px;
+  white-space: nowrap;
+  background: #d0d9de;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 1px 0 #0000001f;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.square-switch label::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 26px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px 0 #0000001f;
+  transition: left 0.3s;
+}
+
+.square-switch label::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 22px;
+  background: linear-gradient(90deg, #fff 1px, #e9ebeb 7px, #e9ebeb 11px, #fff 17px);
+  clip-path: polygon(0 0, 5.2px 2.2px, 6.5px 3.4px, 7px 5px, 7px 17px, 6.5px 18.6px, 5.2px 19.8px, 0 22px, 0 0, 18px 0, 12.8px 2.2px, 11.5px 3.4px, 11px 5px, 11px 17px, 11.5px 18.6px, 12.8px 19.8px, 18px 22px, 18px 0);
+  transition: left 0.3s;
+}
+
+.square-switch input:checked + label {
+  background: #0073b6;
+}
+
+.square-switch input:checked + label::after {
+  left: 24px;
+}
+
+.square-switch input:checked + label::before {
+  left: 26px;
+}
+/* END:: Square switch */
+
+/* START:: Details Tooltip (shared by admin tables and the mail list) */
+:where(.detail-tip-recipients-trigger) { border: 0;padding: 0 4px;background: transparent;color: #0074bd;text-decoration: underline;cursor: pointer; }
+.detail-tip-recipients { position: fixed;z-index: 2000;min-width: 220px;max-width: 400px;padding: 12px 0;border-radius: 4px;background: #212121;color: #fff;font-size: 12px;box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24); }
+.detail-tip-recipients::before { content: "";position: absolute;left: var(--caret-left);width: 13px;height: 13px;border-radius: 2px;background: #212121;transform: translateX(-50%) rotate(45deg);z-index: -1; }
+.detail-tip-recipients-bottom::before { top: -3px; }
+.detail-tip-recipients-top::before { bottom: -3px; }
+.detail-tip-recipients-gradient {background:linear-gradient(180deg, #212121 60%, rgb(33 33 33 / 0) 100%), radial-gradient(30% 80% at 50% 100%, #0073b6 0%, rgb(0 115 182 / 0.6) 40%, rgb(0 115 182 / 0) 100%), radial-gradient(25% 70% at 50% 100%, rgb(33 33 33 / 0.9) 0%, rgb(33 33 33 / 0.5) 45%, rgb(33 33 33 / 0) 100%), linear-gradient(270deg, #212121 0%, #0073b6 50%); background-repeat: no-repeat; background-size: 100% 100%, 200% 100%, 200% 100%, 200% 100%;  background-position: 0 0, 100% 0, 0% 0, 100% 0; animation:recipients-wave 2.9s ease-in-out infinite alternate, recipients-breathe 2.9s ease-in-out infinite;}
+.detail-tip-recipients-gradient.detail-tip-recipients-top::before {  background: color-mix(in srgb, #212121 var(--caret-mix), #0073b6);}
+@keyframes recipients-wave {
+  from { background-position: 0 0, 100% 0, 0% 0, 100% 0; }
+  to   { background-position: 0 0, 0% 0, 100% 0, 100% 0; }
+}
+@keyframes recipients-breathe {
+  0%, 100% { background-size: 100% 100%, 200% 100%, 200% 100%, 200% 100%; }
+  50%      { background-size: 100% 100%, 200% 100%, 200% 100%, 130% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-tip-recipients-gradient { animation: none; }
+}
+.detail-tip-recipients-label { background: #FFFFFF29;border-radius: 5px;font-size: 12px;line-height: 14px;font-weight: 500;padding: 1px 5px;margin-bottom: 8px;display: inline-block; }
+.detail-tip-scroll { max-height: 200px;padding: 0 12px; }
+.detail-tip-recipients .simplebar-scrollbar:before { background-color: #717D84 !important;opacity: 1 !important; }
+.detail-tip-recipients ::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+.detail-tip-recipients ::-webkit-scrollbar-thumb { background: #bbc0c4; border: 0; border-radius: 999px; }
+/* END:: Details Tooltip */

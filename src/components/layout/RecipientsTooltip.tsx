@@ -32,6 +32,13 @@ type TooltipProps = {
     /** Trigger ka tag. */
     triggerAs?: 'button' | 'span';
     ariaLabel?: string;
+    /** Hover / focus must last this long (ms) before the tooltip opens. A click opens it at once. */
+    openDelay?: number;
+    /**
+     * CSS selector of an ancestor of the trigger (e.g. the mail row). When set, the tooltip takes
+     * that element's width and sits flush below it (or above if no room); the caret still points at the trigger.
+     */
+    anchorSelector?: string;
 };
 
 /**
@@ -46,10 +53,13 @@ const Tooltip = ({
     tooltipClassName = '',
     triggerAs = 'button',
     ariaLabel,
+    openDelay = 0,
+    anchorSelector,
 }: TooltipProps) => {
     const triggerRef = useRef<HTMLElement | null>(null);
     const panelRef = useRef<HTMLDivElement | null>(null);
     const closeTimerRef = useRef<number | null>(null);
+    const openTimerRef = useRef<number | null>(null);
     const [open, setOpen] = useState(false);
     // const [isOpen, setOpen] = useState(false);   
     // const KEEP_OPEN = true;
@@ -63,19 +73,45 @@ const Tooltip = ({
         }
     };
 
+    const cancelOpen = () => {
+        if (openTimerRef.current !== null) {
+            window.clearTimeout(openTimerRef.current);
+            openTimerRef.current = null;
+        }
+    };
+
     const show = () => {
         cancelClose();
+        cancelOpen();
         setOpen(true);
+    };
+
+    // Hover / focus: wait `openDelay` first, so a passing pointer does not open it.
+    const showAfterDelay = () => {
+        if (openDelay <= 0) {
+            show();
+            return;
+        }
+        cancelClose();
+        if (open || openTimerRef.current !== null) return;
+        openTimerRef.current = window.setTimeout(() => {
+            openTimerRef.current = null;
+            setOpen(true);
+        }, openDelay);
     };
 
     // Delay closing so the pointer can cross the gap into the tooltip.
     const hide = () => {
+        cancelOpen();
         cancelClose();
         closeTimerRef.current = window.setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
     };
 
-    // Clear any pending timer on unmount.
-    useEffect(() => cancelClose, []);
+    // Clear any pending timers on unmount.
+    useEffect(() => () => {
+        cancelClose();
+        cancelOpen();
+    }, []);
 
     // Place the tooltip below the trigger, or above if there is no room.
     useLayoutEffect(() => {
@@ -85,20 +121,45 @@ const Tooltip = ({
             setPos(null);
             return;
         }
-        const t = triggerEl.getBoundingClientRect();
-        const w = panel.offsetWidth;
-        const h = panel.offsetHeight;
-        const centerX = t.left + t.width / 2;
-        const left = Math.min(
-            Math.max(VIEWPORT_MARGIN, centerX - w / 2),
-            window.innerWidth - w - VIEWPORT_MARGIN,
-        );
-        const fitsBelow = t.bottom + GAP + h <= window.innerHeight - VIEWPORT_MARGIN;
-        const placement = fitsBelow || t.top - GAP - h < VIEWPORT_MARGIN ? 'bottom' : 'top';
-        const top = placement === 'bottom' ? t.bottom + GAP : t.top - GAP - h;
-        setPos({ top, left, caretLeft: Math.min(Math.max(14, centerX - left), w - 14), placement });
+        const anchorEl = anchorSelector ? triggerEl.closest<HTMLElement>(anchorSelector) : null;
+        const place = () => {
+            const t = triggerEl.getBoundingClientRect();
+            const centerX = t.left + t.width / 2;
+            if (anchorEl) {
+                // Full width of the anchor, flush against its bottom (or top) edge.
+                const a = anchorEl.getBoundingClientRect();
+                panel.style.width = `${a.width}px`;
+                panel.style.maxWidth = 'none';
+                const aw = panel.offsetWidth;
+                const ah = panel.offsetHeight;
+                const fits = a.bottom + ah <= window.innerHeight - VIEWPORT_MARGIN;
+                const placement = fits || a.top - ah < VIEWPORT_MARGIN ? 'bottom' : 'top';
+                setPos({
+                    top: placement === 'bottom' ? a.bottom : a.top - ah,
+                    left: a.left,
+                    caretLeft: Math.min(Math.max(14, centerX - a.left), aw - 14),
+                    placement,
+                });
+                return;
+            }
+            const w = panel.offsetWidth;
+            const h = panel.offsetHeight;
+            const left = Math.min(
+                Math.max(VIEWPORT_MARGIN, centerX - w / 2),
+                window.innerWidth - w - VIEWPORT_MARGIN,
+            );
+            const fitsBelow = t.bottom + GAP + h <= window.innerHeight - VIEWPORT_MARGIN;
+            const placement = fitsBelow || t.top - GAP - h < VIEWPORT_MARGIN ? 'bottom' : 'top';
+            const top = placement === 'bottom' ? t.bottom + GAP : t.top - GAP - h;
+            setPos({ top, left, caretLeft: Math.min(Math.max(14, centerX - left), w - 14), placement });
+        };
+        place();
+        // Content that loads after opening (e.g. AI summary) changes the size: place it again.
+        const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null;
+        observer?.observe(panel);
+        return () => observer?.disconnect();
         // `children` ko dependency nahi banaya: har render par naya hota hai (loop ho jayega).
-    }, [open]);
+    }, [open, anchorSelector]);
 
     useEffect(() => {
         if (!open) return;
@@ -140,9 +201,9 @@ const Tooltip = ({
         className: `detail-tip-recipients-trigger ${className}`.trim(),
         'aria-label': ariaLabel,
         'aria-expanded': open,
-        onMouseEnter: show,
+        onMouseEnter: showAfterDelay,
         onMouseLeave: hide,
-        onFocus: show,
+        onFocus: showAfterDelay,
         onBlur: hide,
         onClick: handleTriggerClick,
     };
@@ -208,6 +269,10 @@ type RecipientsTooltipProps = {
     tooltipClassName?: string;
     /** "gradient" has a blue glow at the bottom, "dark" is plain. */
     variant?: 'gradient' | 'dark';
+    /** Hover delay (ms) before the tooltip opens. Default 0 = open at once. */
+    openDelay?: number;
+    /** Ancestor selector to align the tooltip to (full width, flush below). */
+    anchorSelector?: string;
     /**
      * Apna HTML. Dene par tooltip ke andar default list/sections ki jagah ye dikhega.
      * Trigger "+N" hi rahega.
@@ -228,6 +293,8 @@ const RecipientsTooltip = ({
     className = '',
     tooltipClassName = '',
     variant = 'gradient',
+    openDelay = 0,
+    anchorSelector,
     children,
 }: RecipientsTooltipProps) => {
     // Kuch dikhane ko na ho (recipients khali, na sections, na apna trigger) to kuch render mat karo.
@@ -246,6 +313,8 @@ const RecipientsTooltip = ({
             className={className}
             tooltipClassName={tooltipClassName}
             ariaLabel={ariaLabel}
+            openDelay={openDelay}
+            anchorSelector={anchorSelector}
         >
             {children}
 

@@ -75,7 +75,11 @@ const CreateRuleForm = ({ isModalOpen, onReset, submitForm }: CreateRuleFormProp
     }, [isModalOpen]);
 
     const onForwardEmailSubmit = (data: any) => {
-        setValue('forwardEmails', data.forwardToEmailList || []);
+        const emails: string[] = data.forwardToEmailList || [];
+        setValue('forwardEmails', emails);
+        if (emails.length === 0) {
+            setValue('forwardIt', false);
+        }
     };
 
     const openForwardItModal = () => {

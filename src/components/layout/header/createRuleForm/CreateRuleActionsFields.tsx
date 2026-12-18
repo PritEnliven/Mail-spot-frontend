@@ -22,7 +22,7 @@ interface CreateRuleActionsFieldsProps {
     forwardEntries?: ForwardRecipientEntry[];
     validLabels: LabelOption[];
     onOpenForwardModal: () => void;
-    onReRequestForward?: (email: string) => Promise<void> | void;
+    onReRequestForward?: (email: string) => Promise<unknown> | unknown;
     reRequestingEmail?: string | null;
     idPrefix?: string;
 }

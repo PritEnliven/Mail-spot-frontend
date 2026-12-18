@@ -889,7 +889,9 @@
 
 
 
+import AppLoader from '@components/layout/AppLoader';
 import RecipientsTooltip from '@components/layout/RecipientsTooltip';
+import { useAdmin } from '@context/AdminDataContext';
 import Select2Wrapper, { type SingleOption } from '@components/ui/form/Select2Wrapper';
 import InteractiveIcon from '@components/ui/InteractiveIcon';
 import SearchFadeLoader from '@components/ui/SearchFadeLoader';
@@ -899,7 +901,7 @@ import { ExpandedPanel } from '@features/AdminOutsideMail/AdminOutsideMail';
 import type { OutsideMailParty, OutsideMailPreview } from '@features/AdminOutsideMail/OutsideMailDialog';
 import chevronDownIcon from '@images/chevron-down-icon.svg';
 import chevronDownIconHover from '@images/chevron-down-icon-hover.svg';
-import chevronUpIcon from '@images/chevron-up-icon.svg';
+// import chevronUpIcon from '@images/chevron-up-icon.svg';
 import closeIcon from '@images/close-icon.svg';
 import closeIconHover from '@images/close-icon-hover.svg';
 import dateIcon from '@images/date-icon-16.svg';
@@ -1117,6 +1119,7 @@ interface GroupState extends ViolationGroup {
 }
 
 const RuleViolationsPage = () => {
+    const { isOrgPanel } = useAdmin();
     const [searchParams, setSearchParams] = useSearchParams();
 
     // URL is the source of truth for tab, filters and paging.
@@ -1164,7 +1167,8 @@ const RuleViolationsPage = () => {
     const [groups, setGroups] = useState<GroupState[]>([]);
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
-    const [totalViolations, setTotalViolations] = useState(0);
+    // Count is still tracked; the "N violations" label that read it is commented out.
+    const [, setTotalViolations] = useState(0);
     const [loading, setLoading] = useState(true);
     const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
     const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -1590,6 +1594,8 @@ const RuleViolationsPage = () => {
 
     const renderContent = () => {
         if (loading) {
+            // Org admin panel: full-window loader instead of skeleton cards.
+            if (isOrgPanel) return <AppLoader portal />;
             return Array.from({ length: 3 }, (_, index) => (
                 <div key={`skeleton-${index}`} className="admin-rule-violation-group is-skeleton" aria-hidden="true">
                     <span className="admin-rule-skeleton admin-rule-violation-skeleton-head" />

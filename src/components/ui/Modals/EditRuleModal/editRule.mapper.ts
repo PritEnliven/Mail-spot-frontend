@@ -23,7 +23,7 @@ const KNOWN_ACTION_TYPES = new Set([
     'neverSendToSpam',
 ]);
 
-const EDITABLE_CONDITION_FIELDS = new Set(['from', 'to', 'subject', 'size', 'receivedAt']);
+const EDITABLE_CONDITION_FIELDS = new Set(['from', 'to', 'subject', 'hasWord', 'doesNotHave', 'size', 'receivedAt']);
 const MB = 1024 * 1024;
 
 const SIZE_BUCKETS: Array<{ label: AttachmentSizeLabel; apiType: string; min: number; max: number }> = [
@@ -53,6 +53,8 @@ export const emptyEditRuleFormValues = (): EditRuleFormValues => ({
     from: [],
     to: [],
     subject: '',
+    hasWord: '',
+    doesNotHave: '',
     attachmentSize: undefined,
     dateRange: [],
 });
@@ -112,6 +114,8 @@ export const formValuesFromConditions = (conditions: Condition[] = []): Partial<
     const from: string[] = [];
     const to: string[] = [];
     let subject = '';
+    let hasWord = '';
+    let doesNotHave = '';
     let attachmentSize: AttachmentSizeLabel | undefined;
     let dateRange: Date[] | undefined;
 
@@ -125,6 +129,12 @@ export const formValuesFromConditions = (conditions: Condition[] = []): Partial<
                 break;
             case 'subject':
                 if (!subject) subject = toStringList(condition.value).join(', ');
+                break;
+            case 'hasWord':
+                if (!hasWord && typeof condition.value === 'string') hasWord = condition.value;
+                break;
+            case 'doesNotHave':
+                if (!doesNotHave && typeof condition.value === 'string') doesNotHave = condition.value;
                 break;
             case 'size':
                 if (!attachmentSize) attachmentSize = sizeLabelFromCondition(condition);
@@ -141,6 +151,8 @@ export const formValuesFromConditions = (conditions: Condition[] = []): Partial<
         from: [...new Set(from)],
         to: [...new Set(to)],
         subject,
+        hasWord,
+        doesNotHave,
         attachmentSize,
         dateRange: dateRange || [],
     };
@@ -179,6 +191,12 @@ export const conditionsFromFormValues = (
             operator: originalSubject?.operator || 'contains',
             value: form.subject.trim(),
         });
+    }
+    if (form.hasWord?.trim()) {
+        next.push({ field: 'hasWord', operator: 'contains', value: form.hasWord.trim() });
+    }
+    if (form.doesNotHave?.trim()) {
+        next.push({ field: 'doesNotHave', operator: 'notContains', value: form.doesNotHave.trim() });
     }
     if (form.attachmentSize) {
         const bucket = SIZE_BUCKETS.find((item) => item.label === form.attachmentSize);

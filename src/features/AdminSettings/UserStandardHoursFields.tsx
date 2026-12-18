@@ -139,29 +139,33 @@ const UserStandardHoursFields = ({
     hint = 'Emails outside these hours appear in Out of Hours Emails for this user.',
 }: UserStandardHoursFieldsProps) => (
     <div className="admin-user-hours">
-        <h6 className="admin-setting-section-title">Standard hours</h6>
-        <p className="admin-standard-hours-modal__hint">
-            {hint}
-        </p>
-        <div className="admin-standard-hours-modal__toggle-row">
-            <span className="fs-12-commom">Enable standard hours</span>
-            <div className="switch-toggale d-flex align-items-center justify-content-center">
-                <input
+        {/* <h6 className="admin-setting-section-title">Standard hours</h6> */}
+       
+        <div className="settings-row">
+            <div className="settings-row-text">
+                <span className="settings-row-title">Enable standard hours</span>
+                <span className="settings-row-desc"> {hint}</span>
+            </div>
+            <div className="square-switch">
+                 <input
                     type="checkbox"
                     id="standardHoursEnabled"
                     checked={enabled}
                     onChange={(event) => onEnabledChange(event.target.checked)}
-                />
-                <label htmlFor="standardHoursEnabled">Toggle</label>
+            
+            />
+                <label htmlFor="standardHoursEnabled" className="switch-label">Toggle</label>
             </div>
         </div>
         {enabled && (
             <>
-                <div className="form-group form-row">
-                    <label className="control-label" htmlFor="standardHoursTimeZone">
-                        Time zone
-                    </label>
-                    <div className="input-control">
+
+                <div className="settings-row settings-row-focus">
+                    <div className="settings-row-text">
+                        <label className="settings-row-title" htmlFor="standardHoursTimeZone">Time zone</label>
+                        <span className="settings-row-desc">Time zone used for standard hours.</span>
+                    </div>
+                    <div className="input-control settings-input settings-select" data-settings-nav-field>
                         <Select2Wrapper
                             value={timeZone}
                             onChange={(value) => {
@@ -174,7 +178,10 @@ const UserStandardHoursFields = ({
                         />
                     </div>
                 </div>
-                <div className="admin-standard-hours-modal__days">
+
+
+                
+                <div className="settings-row settings-row-block admin-standard-hours-modal__days">
                     <div className="admin-standard-hours-modal__days-head">
                         <span>Working days</span>
                         <span>Hours</span>

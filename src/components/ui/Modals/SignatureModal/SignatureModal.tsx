@@ -11,6 +11,9 @@ import { useMailUI } from '@context/MailUIContext';
 import SubmitButton from '@components/ui/form/SubmitButton';
 import { showSuccess, showError } from '@components/ui/toast/toastNotification';
 import { createSignatureName } from '@services/settings/settingsService';
+import { lazy, Suspense } from 'react';
+
+const CkEditorRichText = lazy(() => import('@components/ui/CkEditor/CkEditorRichText'));
 
 interface SignatureModalProps {
     modalId: string;
@@ -18,6 +21,7 @@ interface SignatureModalProps {
     isEdit: boolean;
     signatureId?: string;
     signatureName?: string;
+    signatureBody?: string;
     isDefaultSignature?: boolean | false;
     onSuccess?: () => void;
 }
@@ -35,6 +39,7 @@ function SignatureModal({ modalId, zIndex, ...props }: SignatureModalProps) {
         defaultValues: {
             signatureName: props.signatureName || "",
             isDefaultSignature: props.isDefaultSignature || false,
+            signatureBody: props.signatureBody || "",
         },
     });
 
@@ -44,6 +49,7 @@ function SignatureModal({ modalId, zIndex, ...props }: SignatureModalProps) {
             signatureId: props.signatureId,
             signatureName: data.signatureName,
             setDefaultSignature: data.isDefaultSignature,
+            signatureBody: data.signatureBody,
         }
         const response = await createSignatureName(payload);
         if (response.statusCode === 200) {
@@ -75,7 +81,7 @@ function SignatureModal({ modalId, zIndex, ...props }: SignatureModalProps) {
             showBackdrop={true}
             backdropClassName="modal-backdrop-transparent"
             dragHandleSelector=".drag-handle"
-            width="min(100vw, 498px)"
+            width="min(100vw, 760px)"
         >
             <div className="signatur-Create-Modal modal-center-draggable" id="signaturCreateModal">
                 <div className="modal-dialog modal-dialog-centered">
@@ -137,7 +143,26 @@ function SignatureModal({ modalId, zIndex, ...props }: SignatureModalProps) {
                                     <div className="invalid-feedback d-block">{errors.signatureName.message}</div>
                                 )}
                             </div>
-                            <div className="form-group d-flex align-items-center">
+                            <div className="form-group mb-3 w-100">
+                                <label className="control-label">Signature</label>
+                                <div className="setting-quill signature-modal-editor">
+                                    <Controller
+                                        name="signatureBody"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <Suspense fallback={<div className="form-control" style={{ height: '220px' }}>Loading editor...</div>}>
+                                                <CkEditorRichText
+                                                    id="signature-modal-body"
+                                                    value={field.value}
+                                                    onChange={field.onChange}
+                                                    variant="settings"
+                                                />
+                                            </Suspense>
+                                        )}
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-group d-flex align-items-center mb-3">
                                 <div className="mail-received-check-btn me-2">
                                     <div className="blue checkbox-custom table-check">
                                         <Controller

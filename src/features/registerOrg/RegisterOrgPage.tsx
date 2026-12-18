@@ -322,7 +322,7 @@ const RegisterOrgPage = () => {
                   onClick={() => {}}
                   loading={isSubmitting}
                 >
-                  {isSubmitting ? "Creating Organization…" : "Create Organization"}
+                  Create Organization
                 </SubmitButton>
               </div>
             </form>

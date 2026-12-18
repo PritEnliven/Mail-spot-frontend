@@ -61,9 +61,6 @@
   /* -------------------- Settings -------------------- */
   .Settings-main .setting-signature-box { width: 100% !important;padding-right: 16px; }
   /* .setting-features { padding: 20px !important; } */
-   .setting-quill .ck.ck-editor__top .ck-sticky-panel .ck-sticky-panel__content { border-radius: 5px !important; margin: 0 !important; padding: 4px 8px !important; background-color: #212121 !important; width: 100%;  }
-  .Settings-main .setting-quill .ck.ck-editor__top .ck-sticky-panel { display: flex; justify-content: center; }
-  .setting-quill .ck.ck-reset.ck-editor.ck-rounded-corners { border: 0; height: auto !important; }
   .setting-quill .setting-features-sub-box{
     flex-direction: column;
   }

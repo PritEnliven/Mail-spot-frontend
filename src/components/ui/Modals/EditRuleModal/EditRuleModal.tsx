@@ -25,7 +25,6 @@ import {
     buildRuleName,
     conditionsFromFormValues,
     formValuesFromRule,
-    forwardEmailsFromActions,
 } from './editRule.mapper';
 import { editRuleSchema, type EditRuleFormValues } from './editRule.schema';
 
@@ -92,10 +91,15 @@ function EditRuleModal({ modalId, zIndex, rule, onSuccess }: EditRuleModalProps)
     };
 
     const onForwardEmailSubmit = useCallback((data: any) => {
-        setValue('forwardEmails', data.forwardToEmailList || [], {
+        const emails: string[] = data.forwardToEmailList || [];
+        setValue('forwardEmails', emails, {
             shouldDirty: true,
             shouldValidate: true,
         });
+        // Every recipient removed: turn "Forward it" off so the rule saves without a forward action
+        if (emails.length === 0) {
+            setValue('forwardIt', false, { shouldDirty: true, shouldValidate: true });
+        }
     }, [setValue]);
 
     const handleReRequestForward = useCallback(async (email: string) => {
@@ -137,10 +141,11 @@ function EditRuleModal({ modalId, zIndex, rule, onSuccess }: EditRuleModalProps)
     }, [rule._id, onSuccess]);
 
     const openForwardItModal = useCallback(() => {
+        // The form is the source of truth (it starts from the rule's emails); never fall back to
+        // the saved rule here, or recipients the user removed would reappear.
         const fromForm = (getValues('forwardEmails') || []).filter(Boolean);
-        const fromRule = forwardEmailsFromActions(currentRuleActions);
         openModal('forwardIt', {
-            initialForwardEmailList: [...new Set(fromForm.length ? fromForm : fromRule)],
+            initialForwardEmailList: [...new Set(fromForm)],
             initialForwardEntries: forwardEntriesFromActions(currentRuleActions),
             onConfirm: onForwardEmailSubmit,
             onReRequestForward: handleReRequestForward,

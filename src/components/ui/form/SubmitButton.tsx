@@ -1,4 +1,5 @@
 import { useState, type Ref } from 'react';
+import LoadingButton from './LoadingButton';
 
 interface SubmitButtonProps {
     children: React.ReactNode;
@@ -9,6 +10,7 @@ interface SubmitButtonProps {
     buttonRef?: Ref<HTMLButtonElement>;
 }
 
+/** Primary action button that shows the spinner while its async onClick runs. */
 function SubmitButton({ children, onClick, className = '', loading: propLoading = false, type = 'button', buttonRef }: SubmitButtonProps) {
     const [internalLoading, setInternalLoading] = useState(false);
     const isLoading = propLoading || internalLoading;
@@ -23,28 +25,16 @@ function SubmitButton({ children, onClick, className = '', loading: propLoading 
     };
 
     return (
-        <button
-            ref={buttonRef}
+        <LoadingButton
+            buttonRef={buttonRef}
             type={type}
-            className={`${className} ${isLoading ? '' : 'btn-new-bg'} ${isLoading ? 'disabled' : ''}`}
-            disabled={isLoading}
+            className={className}
+            loading={isLoading}
             onClick={handleClick}
         >
-            {isLoading ? (
-                <span className="d-inline-flex align-items-center gap-2">
-                    <span
-                        className="spinner-border spinner-border-sm text-light"
-                        role="status"
-                        aria-hidden="true"
-                    />
-                    {/* <span>Saving...</span> */}
-                </span>
-            ) : (
-                children
-            )}
-        </button>
+            {children}
+        </LoadingButton>
     );
 }
-
 
 export default SubmitButton;

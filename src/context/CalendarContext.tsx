@@ -297,8 +297,8 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
                 setCalendarsLoaded(true)
                 return list
             }                     
-                                   
-            return []              
+                                       
+            return []                   
         } catch (error) {
             if (requestId !== calendarsRequestIdRef.current) return []
             console.error('Failed to fetch calendars:', error)
@@ -309,7 +309,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
     const toggleCalendarVisibility = useCallback((calendarId: string) => {
         setSelectedCalendarIds((prev) => {
             const next = prev.includes(calendarId)
-                ? prev.filter((id) => id !== calendarId)
+                ? prev.filter((id) => id !== calendarId)            
                 : [...prev, calendarId]
             selectedCalendarIdsRef.current = next
             return next
@@ -373,11 +373,11 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         setEvents((prev) => {
             const without = prev.filter((item) => !eventMatchesId(item, eventId))
             const next = [...without, formatted]
-            syncMainEventSource(next)
-            return next
+            syncMainEventSource(next)  
+            return next                  
         })
 
-        setSelectedEvent((prev) => {
+        setSelectedEvent((prev) => {    
             if (!prev || String(prev.id) !== String(eventId)) return prev
             return {
                 ...prev,
@@ -469,14 +469,14 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
             const current = mainApi.getDate()
             const year = current.getFullYear()
             const month = current.getMonth() - 1
-            const day = current.getDate()
+            const day = current.getDate()                    
             const lastDayOfTargetMonth = new Date(year, month + 1, 0).getDate()
             const target = new Date(year, month, Math.min(day, lastDayOfTargetMonth))
             mainApi.gotoDate(target)
             sidebarApi?.gotoDate(target)
             return
-        }
-
+        }                                   
+                                         
         mainApi.prev()
         sidebarApi?.gotoDate(mainApi.getDate())
     }, [isCalendarAllSearchActive, exitCalendarAllSearch])
@@ -493,8 +493,8 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         clearFocusDate()
 
         const activeView = (mainApi.view.type as CalendarView) || calendarViewRef.current
-
-        if (activeView === 'timeGridDay') {
+        
+        if (activeView === 'timeGridDay') {     
             const current = mainApi.getDate()
             const year = current.getFullYear()
             const month = current.getMonth() + 1
@@ -515,14 +515,13 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
             exitCalendarAllSearch()
         }
 
-        viewAnchorDateRef.current = new Date()
-        setCalendarView('dayGridMonth')
-        mainCalendarRef.current?.getApi()?.today()
-        sidebarCalendarRef.current?.getApi()?.today()
-        applyMainView('dayGridMonth')
+        viewAnchorDateRef.current = new Date();
+        setCalendarView('dayGridMonth');
+        mainCalendarRef.current?.getApi()?.today();
+        sidebarCalendarRef.current?.getApi()?.today();
+        applyMainView('dayGridMonth');
         document.querySelector('.Calendar-main #sidebar-calendar .subcalendar-day-box')?.classList.remove('subcalendar-day-box');
-
-        resetLastClickedDate()
+        resetLastClickedDate();
     }, [resetLastClickedDate, isCalendarAllSearchActive, exitCalendarAllSearch, applyMainView, setCalendarView])
 
     const changeView = useCallback((view: CalendarView) => {
@@ -544,6 +543,7 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
                 element.classList.remove('subcalendar-day-box');
             });
         }
+
     }, [isCalendarAllSearchActive, exitCalendarAllSearch, applyMainView, setCalendarView])
 
     const value: CalendarContextType = {
@@ -577,8 +577,8 @@ export const CalendarProvider = ({ children }: { children: ReactNode }) => {
         selectedCalendarIds,
         calendarsLoaded,
         fetchCalendars,
-        toggleCalendarVisibility,
-        setCalendarVisible,
+        toggleCalendarVisibility,           
+        setCalendarVisible,                          
         removeCalendarLocally,
         upsertLiveEvent,
         removeLiveEvent,

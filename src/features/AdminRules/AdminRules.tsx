@@ -790,6 +790,7 @@ import { showError, showSuccess } from '@components/ui/toast/toastNotification';
 import { useFlatpickrMonthDropdown } from '@components/ui/useFlatpickrMonthDropdown';
 import { useAdmin } from '@context/AdminDataContext';
 import { useAdminUI } from '@context/AdminUIContext';
+import AppLoader from '@components/layout/AppLoader';
 import RuleSearchSelect, { type RuleSearchOption } from '@features/AdminAiRuleMail/RuleSearchSelect';
 import dateIcon from '@images/date-icon-16.svg';
 import editIcon from '@images/edit-icon.svg';
@@ -873,7 +874,7 @@ type ChipGroup = { key: string; label: string; chips: Array<{ key: string; label
 
 const AdminRules = () => {
     const { openModal } = useAdminUI();
-    const { adminBasePath } = useAdmin();
+    const { adminBasePath, isOrgPanel } = useAdmin();
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
 
@@ -1228,6 +1229,8 @@ const AdminRules = () => {
 
     const renderBody = () => {
         if (loading) {
+            // Org admin panel: full-window loader instead of skeleton rows.
+            if (isOrgPanel) return <AppLoader portal />;
             return Array.from({ length: Math.min(limit, 5) }, (_, index) => (
                 <tr key={`skeleton-${index}`} className="admin-rule-skeleton-row" aria-hidden="true">
                     {Array.from({ length: COLUMN_COUNT }, (__, cell) => (
